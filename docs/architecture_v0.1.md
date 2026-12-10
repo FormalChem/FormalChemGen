@@ -165,7 +165,7 @@ $$
 
 Why this formulation is unified across the HER mechanism family:
 - It avoids dividing by the quadratic leading coefficient $2(k_{-T} - k_T)$, so both purely linear cases ($k_T = k_{-T} = 0$ in `VolmerHeyrovsky` and `VH_Asymmetric`) and equal-Tafel cases ($k_T = k_{-T} > 0$) evaluate smoothly with no singularity.
-- Because positivity is required only on the sums $A = k_V + k_{-H} > 0$ and $B = k_{-V} + k_H > 0$ rather than on all four Butler–Volmer rates individually, `VT` (where $k_H = k_{-H} = 0$) satisfies the exact same theorem signature as `VolmerHeyrovsky`, `VH_Asymmetric`, and `VHT`.
+- Because positivity is required only on the sums $A = k_V + k_{-H} > 0$ and $B = k_{-V} + k_H > 0$ rather than on all four Butler–Volmer rates individually, `VT`—where the Heyrovsky branch **effective rates** are zeroed ($k_H = k_{-H} = 0$ via `kinetic_spec.has_heyrovsky = False`, while `VT.parameters` still retains the baseline `kH0` and `kmH0` parameter entries)—satisfies the exact same theorem signature as `VolmerHeyrovsky`, `VH_Asymmetric`, and `VHT`.
 - In Python (`KineticModelSpec.analytic_steady`), the algebraically identical denominator $A + B + 4k_{-T} + \mathrm{hypot}(B - A,\, 2\sqrt{C}\sqrt{D})$ avoids subtracting similarly sized rates, and also computes the steady-state linearization decay rate:
 
 $$
@@ -180,13 +180,19 @@ $$
 
 All symbols below reflect the exact runtime signatures in `formalchemgen` (`v0.1.0`). All schema records are `@dataclass(frozen=True, slots=True)` and inherit deterministic canonical JSON serialization (`to_canonical_json()`) and SHA-256 hashing (`canonical_sha256()`).
 
-### 3.1 `formalchemgen.schema` (re-exported by `formalchemgen`)
+### Top-Level Package Exports (`formalchemgen/__init__.py`)
 
-- **Helpers:**
+- **Direct re-exports from `formalchemgen.schema` (`__version__` + 16 immutable data structures):** `Dimension7D`, `LinearBound`, `Port`, `Species`, `ReactionStep`, `MechanismNode`, `Wire`, `Lineage`, `KineticModelSpec`, `MechanismGraph`, `CheckResult`, `ScreenReport`, `VerificationResult`, `SimulationTrajectoryResult`, `SimulationResult`, `DiagramArtifacts`.
+- **Lazy PEP 562 (`__getattr__`) exports (9 core operation functions):** `screen_mechanism` (from `formalchemgen.screen`), `addition`, `substitution`, `crossover` (from `formalchemgen.mutate`), `generate_certificate`, `verify_certificate` (from `formalchemgen.certificate`), `render_diagram` (from `formalchemgen.diagram`), and `simulate_mechanism`, `polarization_sweep` (from `formalchemgen.simulate`). Lazy loading keeps immutable data models and the pure-Python diagram renderer usable without eagerly importing solver backends.
+- **Module-level symbols on `formalchemgen.schema` (not re-exported at top level):** `STATUS_*` constants, `CHECK_*` constants, predefined 7D SI `Dimension7D` constants, and helper functions (`frozen_items`, `items_view`, `required_theorems_for_mechanism`).
+
+### 3.1 `formalchemgen.schema`
+
+- **Helpers (module-level in `formalchemgen.schema`):**
   - `frozen_items(entries: Mapping[str, _Value] | Iterable[tuple[str, _Value]]) -> tuple[tuple[str, _Value], ...]`
   - `items_view(entries: tuple[tuple[str, _Value], ...]) -> Mapping[str, _Value]`
   - `required_theorems_for_mechanism(graph: MechanismGraph) -> tuple[tuple[str, str], ...]`
-- **Core Immutable Data Contracts (16 types):**
+- **Core Immutable Data Contracts (16 types; directly re-exported by top-level `formalchemgen`):**
   - `Dimension7D(L=0, M=0, T=0, I=0, Theta=0, N=0, J=0)` — exact `Fraction` exponents; supports `+`, `-`, `scale(factor)`, `to_lean_expr()`
   - `LinearBound(lower=None, upper=None, strict_lower=False, strict_upper=False)` — exact `Fraction` interval with `contains(value)`
   - `Port(name, direction, quantity_kind, dimension, carrier, bounds, required=True)`
@@ -203,13 +209,13 @@ All symbols below reflect the exact runtime signatures in `formalchemgen` (`v0.1
   - `SimulationTrajectoryResult(initial_theta_h, final_theta_vac, final_theta_h, min_coverage, max_simplex_sum_err, steady_theta_err, steady_current_err, nfev, njev, tightened_retry)`
   - `SimulationResult(status, failed_check_id, checks, predicted_theta_h, predicted_current, gamma_est, t_end, trajectories)`
   - `DiagramArtifacts(json_text, dot_text, svg_text)`
-- **Predefined `Dimension7D` Constants:**
+- **Predefined `Dimension7D` Constants (module-level in `formalchemgen.schema`):**
   `DIMENSIONLESS`, `ELECTRIC_POTENTIAL`, `TEMPERATURE`, `FIRST_ORDER_RATE`, `CONCENTRATION`, `SECOND_ORDER_RATE`, `MOLAR_ENERGY`, `CURRENT_DENSITY`, `REACTION_RATE`, `SURFACE_COVERAGE`.
-- **Status Constants (14):**
+- **Status Constants (14; module-level in `formalchemgen.schema`):**
   - General / Screen: `STATUS_PASS = "PASS"`, `STATUS_SCREEN_FEASIBLE = "linear_relaxation_feasible"`, `STATUS_SCREEN_REJECTED = "rejected_by_screen"`
   - Certificate: `STATUS_CERT_VERIFIED = "certificate_verified"`, `STATUS_CERT_PREFLIGHT_FAILED = "rejected_by_preflight"`, `STATUS_CERT_GRAPH_FINGERPRINT = "rejected_by_graph_fingerprint"`, `STATUS_CERT_MISSING_THEOREM = "rejected_by_missing_theorem"`, `STATUS_CERT_HASH_LOCK = "rejected_by_hash_lock"`, `STATUS_CERT_LEAN_COMPILE = "rejected_by_lean_compile"`, `STATUS_CERT_FORBIDDEN_STATEMENT_DECL = "rejected_by_forbidden_statement_decl"`, `STATUS_CERT_TYPE_BINDING = "rejected_by_type_binding"`, `STATUS_CERT_AXIOM_AUDIT = "rejected_by_axiom_audit"`
   - Simulation: `STATUS_SIM_PASSED = "simulation_passed"`, `STATUS_SIM_REJECTED = "rejected_by_simulation"`
-- **Check ID Constants (17):**
+- **Check ID Constants (17; module-level in `formalchemgen.schema`):**
   - Screen (5): `CHECK_SCREEN_PORT_TYPE` (`"screen:port_type"`), `CHECK_SCREEN_STOICHIOMETRY` (`"screen:stoichiometry"`), `CHECK_SCREEN_SIMPLEX_STRUCTURE` (`"screen:simplex_structure"`), `CHECK_SCREEN_PARAM_BOUNDS` (`"screen:param_bounds"`), `CHECK_SCREEN_Z3_LINEAR_FEASIBILITY` (`"screen:z3_linear_feasibility"`)
   - Certificate (8): `CHECK_CERT_PREFLIGHT` (`"certificate:preflight"`), `CHECK_CERT_GRAPH_FINGERPRINT` (`"certificate:graph_fingerprint_mismatch"`), `CHECK_CERT_REQUIRED_THEOREM_MISSING` (`"certificate:required_theorem_missing"`), `CHECK_CERT_STATEMENT_HASH_MISMATCH` (`"certificate:statement_hash_mismatch"`), `CHECK_CERT_COMPILE_FAILED` (`"certificate:compile_failed"`), `CHECK_CERT_FORBIDDEN_STATEMENT_DECL` (`"certificate:forbidden_statement_decl"`), `CHECK_CERT_TYPE_BINDING_MISMATCH` (`"certificate:type_binding_mismatch"`), `CHECK_CERT_AXIOM_AUDIT_FAILED` (`"certificate:axiom_audit_failed"`)
   - Simulation (4): `CHECK_SIM_ANALYTIC_ANCHOR` (`"simulate:analytic_anchor"`), `CHECK_SIM_SIMPLEX_INVARIANCE` (`"simulate:simplex_invariance"`), `CHECK_SIM_STEADY_STATE_MISMATCH` (`"simulate:steady_state_mismatch"`), `CHECK_SIM_MULTI_INIT_CONVERGENCE` (`"simulate:multi_init_convergence"`)
@@ -324,25 +330,27 @@ Runs six deterministic fixtures derived from `VolmerHeyrovsky` and asserts exact
 
 ### 5.2 16-Case Fault-Injection & Proof-Rewrite Control Matrix (`benchmarks/mutation_benchmark.py`)
 
-The `v0.1` mutation benchmark validates end-to-end verifier soundness across **16 single-point cases**—15 adversarial/faulty mutations targeting every layer of the stack plus 1 positive control confirming that legitimate proof-only refactoring remains accepted:
+The `v0.1` mutation benchmark validates end-to-end verifier soundness over the `VHT` graph (`compose_vht_by_addition(build_volmer_heyrovsky_parent())`) across **16 exact cases**: **1 baseline + 14 single-point faults + 1 equivalent proof rewrite control**. Each case asserts exact `(status, failed_check_id)` matching against the contract constants in `formalchemgen.schema`:
 
-| # | Layer | Fault / Control Class | Injected Single-Point Change | Expected `status` | Expected `failed_check_id` |
+| # | Case ID | Layer | Injected Operation / Setup | `expected_status` | `expected_failed_check_id` |
 | ---: | --- | --- | --- | --- | --- |
-| 1 | Screen | Port dimension / kind mismatch | Mismatched `Port.dimension` or `quantity_kind` on a wired connection | `rejected_by_screen` | `screen:port_type` |
-| 2 | Screen | Element / charge imbalance | Altered reaction stoichiometry violating $E S = 0$ | `rejected_by_screen` | `screen:stoichiometry` |
-| 3 | Screen | Surface simplex violation | Non-conserving surface site count or invalid `surface_species` | `rejected_by_screen` | `screen:simplex_structure` |
-| 4 | Screen | Parameter bound / kinetic drift | Parameter outside `LinearBound` or disagreeing with `KineticModelSpec` | `rejected_by_screen` | `screen:param_bounds` |
-| 5 | Screen | Infeasible linear domain | Conflicting port/coverage linear bounds caught by Z3 `QF_LRA` | `rejected_by_screen` | `screen:z3_linear_feasibility` |
-| 6 | Certificate | Baseline provenance mismatch | Altered baseline provenance field (`formalchem_commit` / `lean_toolchain` / hash) or `axiom_profile` | `rejected_by_preflight` | `certificate:preflight` |
-| 7 | Certificate | Graph / spec fingerprint mismatch | Certificate verified against a different `MechanismGraph` or altered `graph_canonical_sha256` / `spec_sha256` | `rejected_by_graph_fingerprint` | `certificate:graph_fingerprint_mismatch` |
-| 8 | Certificate | Missing / altered theorem list | Dropped or reordered entry in `manifest["required_theorems"]` | `rejected_by_missing_theorem` | `certificate:required_theorem_missing` |
-| 9 | Certificate | Statement byte tamper (hash lock) | Direct edit to `<Prefix>Statement.lean` without updating `statement_sha256` | `rejected_by_hash_lock` | `certificate:statement_hash_mismatch` |
-| 10 | Certificate | Re-hashed statement tamper (canonical regeneration) | Edit to `<Prefix>Statement.lean` with recomputed `statement_sha256` (or attempting `verify_canonical_regeneration=False`) | `rejected_by_hash_lock` | `certificate:statement_hash_mismatch` |
-| 11 | Certificate | Broken proof compilation | Syntax/type error introduced in `<Prefix>Proof.lean` | `rejected_by_lean_compile` | `certificate:compile_failed` |
-| 12 | Certificate | Forbidden `axiom` / `opaque` declaration | Injecting an `axiom` or `opaque` declaration into the certificate module | `rejected_by_forbidden_statement_decl` | `certificate:forbidden_statement_decl` |
-| 13 | Certificate | Kernel type-binding mismatch | Proving an unfolded/weakened proposition instead of exact `Expr.const <name>_stmt []` (or wrong owning module) | `rejected_by_type_binding` | `certificate:type_binding_mismatch` |
-| 14 | Certificate | Non-standard axiom / `sorryAx` | Replacing a proof body with `sorry` so compilation succeeds but `CollectAxioms` detects `sorryAx` | `rejected_by_axiom_audit` | `certificate:axiom_audit_failed` |
-| 15 | Simulation | Outward vector field / steady mismatch | Reversing ODE sign (`rhs_sign=-1`, triggering `_simplex_exit`) or injecting wrong analytical target (`prediction_override`) | `rejected_by_simulation` | `simulate:simplex_invariance` / `simulate:steady_state_mismatch` |
-| 16 | Control | Equivalent proof-only rewrite | Valid alternative Lean proof script in `<Prefix>Proof.lean` with `<Prefix>Statement.lean` and manifest untouched | `certificate_verified` | `None` |
+| 1 | `baseline_vht` | Full pipeline | Unmodified `VHT`; asserts `screen_mechanism` $\to$ `linear_relaxation_feasible`, `generate_certificate` + `verify_certificate` $\to$ `certificate_verified` (`canonical_regeneration_verified=True`), and `simulate_mechanism` $\to$ `simulation_passed` | `PASS` | `None` |
+| 2 | `fault_stoich_h_imbalance` | Screen | Replaces `volmer_step` reaction products with `(("H_ads", 2),)` (excess H atom violating $E S = 0$) | `rejected_by_screen` | `screen:stoichiometry` |
+| 3 | `fault_charge_imbalance` | Screen | Removes `e_minus` from `volmer_step` reactants (charge imbalance violating $E S = 0$) | `rejected_by_screen` | `screen:stoichiometry` |
+| 4 | `fault_dimension_mismatch` | Screen | Changes `volmer_step` input port `kV` dimension to `Dimension7D(L=1, T=-1)` | `rejected_by_screen` | `screen:port_type` |
+| 5 | `fault_negative_rate_domain` | Screen | Sets `kV0 = Fraction(-1, 2)` in both `graph.parameters` and `graph.kinetic_spec` | `rejected_by_screen` | `screen:param_bounds` |
+| 6 | `fault_simplex_outward_rhs_lean` | Certificate | Negates the `vhtRHS` expression in `<Prefix>Statement.lean` (`-(...)`), recomputes `statement_sha256`, and verifies with `verify_canonical_regeneration=False` | `rejected_by_lean_compile` | `certificate:compile_failed` |
+| 7 | `fault_simplex_outward_rhs_sim` | Simulation | Calls `simulate_mechanism(graph, rhs_sign=-1)` to reverse ODE direction across the simplex boundary | `rejected_by_simulation` | `simulate:simplex_invariance` |
+| 8 | `fault_statement_tampered` | Certificate | Replaces `def element_charge_balanced_stmt : Prop := ElementBalanced elemMatrix stoichMatrix` with `:= True` in `<Prefix>Statement.lean` without updating `statement_sha256` | `rejected_by_hash_lock` | `certificate:statement_hash_mismatch` |
+| 9 | `fault_weak_statement_coordinated` | Certificate | Same statement weakening to `:= True` **and** recomputes `manifest["statement_sha256"]` (`sync_statement_hash=True`), caught by canonical regeneration | `rejected_by_hash_lock` | `certificate:statement_hash_mismatch` |
+| 10 | `fault_graph_fingerprint_mismatch` | Certificate | Overwrites `manifest["graph_canonical_sha256"]` with `"0" * 64` | `rejected_by_graph_fingerprint` | `certificate:graph_fingerprint_mismatch` |
+| 11 | `fault_type_binding_swap` | Certificate | Replaces `theorem steady_state_in_simplex_and_root` in `<Prefix>Proof.lean` with `theorem steady_state_in_simplex_and_root : True := trivial` | `rejected_by_type_binding` | `certificate:type_binding_mismatch` |
+| 12 | `fault_manifest_theorem_dropped` | Certificate | Pops the last entry from `manifest["required_theorems"]` | `rejected_by_missing_theorem` | `certificate:required_theorem_missing` |
+| 13 | `fault_sorry_in_proof` | Certificate | Replaces `theorem steady_state_in_simplex_and_root` in `<Prefix>Proof.lean` with `theorem steady_state_in_simplex_and_root : steady_state_in_simplex_and_root_stmt := by sorry` | `rejected_by_axiom_audit` | `certificate:axiom_audit_failed` |
+| 14 | `fault_forbidden_decl_in_statement` | Certificate | Appends `axiom cheatAxiom : False` to `<Prefix>Statement.lean`, recomputes `statement_sha256`, and verifies with `verify_canonical_regeneration=False` | `rejected_by_forbidden_statement_decl` | `certificate:forbidden_statement_decl` |
+| 15 | `fault_numeric_prediction_mismatch` | Simulation | Calls `simulate_mechanism(graph, prediction_override=(0.15, 0.0))` | `rejected_by_simulation` | `simulate:steady_state_mismatch` |
+| 16 | `control_equiv_proof_rewrite` | Control | Rewrites `intro eta\n  constructor` to `intro eta\n  refine And.intro ?_ ?_` in `<Prefix>Proof.lean` (statement and manifest untouched); asserts `verify_certificate` $\to$ `certificate_verified` (`canonical_regeneration_verified=True`) | `PASS` | `None` |
 
-*Note:* The two simulation hooks (`rhs_sign=-1` and `prediction_override`) are first-class parameters of `simulate_mechanism` in `formalchemgen/simulate.py` specifically to test simplex-invariance rejection (`simulate:simplex_invariance`) and steady-state prediction rejection (`simulate:steady_state_mismatch`) independently of the Lean certificate layer.
+*Coverage notes:*
+- The checks `certificate:preflight`, `simulate:analytic_anchor`, and `simulate:multi_init_convergence` are exercised on the positive path (`baseline_vht` runs all three; `control_equiv_proof_rewrite` also passes `certificate:preflight`) rather than via dedicated negative fault cases in this 16-case matrix.
+- The two simulation hooks (`rhs_sign=-1` and `prediction_override`) are first-class parameters of `simulate_mechanism` in `formalchemgen/simulate.py` specifically to verify `simulate:simplex_invariance` and `simulate:steady_state_mismatch` independently of the Lean certificate layer.

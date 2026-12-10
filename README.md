@@ -62,7 +62,7 @@ Every parent and derived candidate passes through five verification and analysis
    Integrates the independent 2D surface state $(\theta_{\text{vac}}, \theta_H)$ using `scipy.integrate.solve_ivp(..., method="Radau")` with an analytical Jacobian and terminal simplex-exit event across multiple initial coverages (`0.05`, `0.50`, `0.95`), verifies four analytic and directional anchors (limiting Volmer–Tafel root, detailed-balance equilibrium at $\eta = 0$, cathodic polarization response, and asymmetric $\alpha_V$ coverage shift), enforces mixed absolute + relative steady-state tolerances (`1e-6 + 1e-6 * |pred|`), and automatically performs a single stiff tolerance tightening retry (`(1e-9, 1e-12)` → `(1e-12, 1e-14)`) when needed.
 5. **Verification Benchmarks (`benchmarks/`):**
    - `benchmarks/connection_screen.py`: 6-case port, quantity-kind, domain-disjointness, and missing-driver screening benchmark asserting exact `status`, `failed_check_id`, and 5-check ordering.
-   - `benchmarks/mutation_benchmark.py`: 16-case single-point fault-injection and equivalent-proof-rewrite control benchmark exercising screening rejections, certificate tamper/bypass rejections, numerical ODE rejections, and an admissible proof-only rewrite control.
+   - `benchmarks/mutation_benchmark.py`: 16-case benchmark (`1 baseline + 14 single-point faults + 1 equivalent proof rewrite control`) exercising screening rejections, certificate tamper/bypass rejections, numerical ODE rejections, and an admissible proof-only rewrite control.
 
 ---
 
@@ -84,28 +84,29 @@ source .venv/bin/activate
 pip install -e .
 ```
 
-Native SVG generation requires no external tools. If you also want to render exported `.dot` files through Graphviz, install the optional extra:
-
-```bash
-pip install -e ".[graphviz]"
-```
+`formalchemgen/diagram.py` renders native SVG directly in pure Python and exports Graphviz `.dot` text by default without invoking any external `dot` binary. If you want to render exported `.dot` files to PNG or PDF separately, use your system's Graphviz `dot` command directly.
 
 ### Run the HER MVP Pipeline & Benchmarks
 
-Point `FORMALCHEM_ROOT` to your prebuilt `FormalChem` checkout:
+Point `FORMALCHEM_ROOT` to your prebuilt `FormalChem` checkout (or pass `--formalchem-root <path>` to the scripts that invoke Lean):
 
 ```bash
 export FORMALCHEM_ROOT=/path/to/FormalChem
 
 # 1. End-to-end HER composition, screening, Lean v4.36.0 certification, diagrams, and ODE validation
+#    CLI flags: --output-dir <DIR>, --formalchem-root <PATH>, --json
 python examples/her_composition/run_her_mvp.py
+python examples/her_composition/run_her_mvp.py --output-dir ./her_mvp_out --json
 
-# 2. 6-case Z3 / typed-port screening benchmark (supports --json)
+# 2. 6-case Z3 / typed-port screening benchmark
+#    CLI flags: --json
 python benchmarks/connection_screen.py
 python benchmarks/connection_screen.py --json
 
-# 3. 16-case single-point fault-injection & equivalent-proof-rewrite benchmark
+# 3. 16-case mutation benchmark (1 baseline + 14 single-point faults + 1 equivalent proof rewrite control)
+#    CLI flags: --formalchem-root <PATH>, --json
 python benchmarks/mutation_benchmark.py
+python benchmarks/mutation_benchmark.py --json
 ```
 
 ---
@@ -113,7 +114,7 @@ python benchmarks/mutation_benchmark.py
 ## Verification Boundaries & Trust Model
 
 - **Z3 Screen Is Necessary, Not Sufficient:** A screening status of `linear_relaxation_feasible` confirms structural port typing, exact integer conservation ($E S = 0$), parameter bounds, and linear domain feasibility under `QF_LRA`. It is **not** a global nonlinear proof of kinetic or thermodynamic correctness.
-- **Native SVG Default:** `formalchemgen.diagram` produces deterministic JSON, DOT, and native SVG with zero external `dot` dependency; Graphviz is strictly optional.
+- **Native SVG Default:** `formalchemgen.diagram` renders deterministic JSON, Graphviz `.dot` text, and pure-Python native SVG without calling an external `dot` binary (system Graphviz `dot` is only needed if you separately convert `.dot` to PNG/PDF).
 - **Lean Trusted Computing Base:** Certificate auditing trusts the host Lean `v4.36.0` kernel/toolchain and the prebuilt `FormalChem` baseline whose exact Git commit, dirty status, `lean-toolchain`, `lake-manifest.json` SHA-256, and `ChemPaperLib.olean` SHA-256 are recorded in `certificate_manifest.json`.
 - **Proof $\neq$ Empirical Truth:** In accordance with [AI-POLICY.md](AI-POLICY.md), Lean verification establishes logical consistency with declared physical assumptions (such as unit reservoir activities and idealized Langmuir/Butler–Volmer kinetics); empirical physical accuracy always requires independent simulation and experimental validation.
 
@@ -130,7 +131,7 @@ FormalChemGen/
 ├── CITATION.cff
 ├── pyproject.toml                     # Python >=3.11 package metadata (v0.1.0)
 ├── formalchemgen/
-│   ├── __init__.py                    # Public schema exports & package version
+│   ├── __init__.py                    # Top-level 16 schema types, 9 PEP 562 lazy operations & version
 │   ├── schema.py                      # Frozen contracts, 7D SI dimensions, HER kinetics, status/check IDs
 │   ├── her_models.py                  # HER species, baseline spec, VolmerHeyrovsky & LangmuirTafel parents
 │   ├── screen.py                      # Port typing, E·S = 0 conservation, simplex & Z3 QF_LRA screening
@@ -140,7 +141,7 @@ FormalChemGen/
 │   └── simulate.py                    # SciPy 2D stiff Radau ODE verifier, anchors & polarization sweep
 ├── benchmarks/
 │   ├── connection_screen.py           # 6-case port & Z3 linear-domain screening benchmark
-│   └── mutation_benchmark.py          # 16-case fault-injection & proof-rewrite control benchmark
+│   └── mutation_benchmark.py          # 16-case benchmark (1 baseline + 14 faults + 1 proof-rewrite control)
 ├── examples/
 │   └── her_composition/
 │       └── run_her_mvp.py             # End-to-end HER compositional discovery & verification script
