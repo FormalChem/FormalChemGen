@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use FormalChemGen in your research, please cite it as below."
+title: "FormalChemGen: Compositional Formalization, Mutation, and Verification Engine for Chemistry"
+type: software
+authors:
+  - family-names: "Hu"
+    given-names: "Keqin"
+    alias: "hukq16"
+  - name: "FormalChem Contributors"
+repository-code: "https://github.com/FormalChem/FormalChemGen"
+license: "Apache-2.0"
+version: "0.0.1"
+date-released: "2026-12-10"
