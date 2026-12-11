@@ -1,4 +1,4 @@
-"""Numerical steady-state checks for the reversible HER surface model."""
+"""Numerical mechanism validation and electrochemical polarization sweeps."""
 
 from dataclasses import replace
 from fractions import Fraction
@@ -6,6 +6,7 @@ from math import isfinite
 
 from scipy.integrate import solve_ivp
 
+from .sim_multidomain import simulate_oer_mechanism, simulate_reactor_mechanism
 from formalchemgen.schema import (
     CHECK_SIM_ANALYTIC_ANCHOR,
     CHECK_SIM_MULTI_INIT_CONVERGENCE,
@@ -19,6 +20,10 @@ from formalchemgen.schema import (
     SimulationResult,
     SimulationTrajectoryResult,
 )
+
+
+_HER_STARTS = (0.05, 0.50, 0.95)
+_HER_ETAS = (Fraction(0), Fraction(-5, 100), Fraction(-1, 10), Fraction(-2, 10), Fraction(-3, 10))
 
 
 def check_analytic_anchors() -> CheckResult:
@@ -65,18 +70,30 @@ def _steady_matches(trajectory, theta_pred, current_pred):
 def simulate_mechanism(
     graph: MechanismGraph, *, eta_override: Fraction | None = None,
     prediction_override: tuple[float, float] | None = None, rhs_sign: int = 1,
-    initial_coverages: tuple[float, ...] = (0.05, 0.50, 0.95),
+    initial_coverages: tuple[float, ...] = _HER_STARTS,
+    e_app_override: Fraction | float | None = None,
 ) -> SimulationResult:
-    """Integrate independent vacant and occupied site populations from each start.
-
-    eta_override selects the potential for both prediction and integration.
-    prediction_override substitutes the coverage/current comparison target.
-    rhs_sign=-1 reverses the ODE for the outward-field benchmark.
-    Evaluation counts include both attempts when a trajectory needs tighter tolerances.
-    """
+    """Validate the graph at the given overpotential or OER applied potential."""
+    spec = graph.kinetic_spec
+    if spec.family != "her_surface" and initial_coverages != _HER_STARTS:
+        raise ValueError("initial_coverages is a HER option")
+    if spec.family == "oer_surface":
+        if eta_override is not None:
+            if e_app_override is not None:
+                raise ValueError("Specify one of eta_override and e_app_override")
+            e_app_override = spec.nernst_potential() + float(eta_override)
+        return simulate_oer_mechanism(graph, e_app_override=e_app_override,
+                                      prediction_override=prediction_override, rhs_sign=rhs_sign)
+    if e_app_override is not None:
+        raise ValueError("e_app_override requires an OER mechanism")
+    if spec.family == "catalytic_reactor":
+        if eta_override is not None:
+            raise ValueError("A reactor has no electrochemical potential")
+        return simulate_reactor_mechanism(graph, prediction_override=prediction_override, rhs_sign=rhs_sign)
+    if spec.family != "her_surface":
+        raise ValueError(f"Unsupported kinetic family: {spec.family}")
     if rhs_sign not in (-1, 1):
         raise ValueError("rhs_sign must be +1 or -1")
-    spec = graph.kinetic_spec
     h_pred, i_pred, gamma = spec.analytic_steady(eta_override)
     if prediction_override is not None:
         h_pred, i_pred = prediction_override
@@ -155,10 +172,32 @@ def simulate_mechanism(
 
 def polarization_sweep(
     graph: MechanismGraph,
-    etas: tuple[Fraction, ...] = (Fraction(0), Fraction(-5, 100), Fraction(-1, 10),
-                                  Fraction(-2, 10), Fraction(-3, 10)),
+    etas: tuple[Fraction, ...] | None = None, *,
+    e_apps: tuple[Fraction | float, ...] | None = None,
 ) -> list[dict[str, float]]:
-    """Report the validated middle start at each potential; steady_err is its coverage error."""
+    """Sweep overpotentials, or supply absolute applied potentials with e_apps for OER."""
+    spec = graph.kinetic_spec
+    if spec.family == "oer_surface":
+        if etas is not None and e_apps is not None:
+            raise ValueError("Specify one of etas and e_apps")
+        if e_apps is None:
+            eq = spec.nernst_potential()
+            offsets = (0.0, 0.05, 0.10, 0.20, 0.30) if etas is None else etas
+            e_apps = tuple(eq + float(eta) for eta in offsets)
+        rows = []
+        for applied in e_apps:
+            result = simulate_mechanism(graph, e_app_override=applied)
+            if result.status != STATUS_SIM_PASSED:
+                raise ValueError(f"polarization sweep rejected at E_app={applied}: {result.failed_check_id}")
+            metrics = dict(result.extra_metrics)
+            rows.append({"E_app_V": float(applied), "eta_V": metrics["overpotential_V"],
+                         "current_pred": result.predicted_current, "current_num": metrics["current_num"],
+                         "steady_err": result.trajectories[1].steady_theta_err})
+        return rows
+    if spec.family != "her_surface" or e_apps is not None:
+        raise ValueError("Use etas for HER or e_apps for OER polarization sweeps")
+    if etas is None:
+        etas = _HER_ETAS
     rows = []
     for eta in etas:
         result = simulate_mechanism(graph, eta_override=eta)

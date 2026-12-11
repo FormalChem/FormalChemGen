@@ -9,5 +9,5 @@ authors:
   - name: "FormalChem Contributors"
 repository-code: "https://github.com/FormalChem/FormalChemGen"
 license: "Apache-2.0"
-version: "0.0.1"
-date-released: "2026-12-10"
+version: "0.2.0"
+date-released: "2026-12-11"

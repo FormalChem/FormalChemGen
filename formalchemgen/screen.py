@@ -1,14 +1,11 @@
 """Exact structural checks and a QF_LRA relaxation of mechanism connections."""
 
-from dataclasses import fields
-from fractions import Fraction
-
 import z3
 
 from .schema import (
     CHECK_SCREEN_PARAM_BOUNDS, CHECK_SCREEN_PORT_TYPE, CHECK_SCREEN_SIMPLEX_STRUCTURE,
     CHECK_SCREEN_STOICHIOMETRY, CHECK_SCREEN_Z3_LINEAR_FEASIBILITY, STATUS_SCREEN_FEASIBLE,
-    STATUS_SCREEN_REJECTED, CheckResult, MechanismGraph, ScreenReport,
+    STATUS_SCREEN_REJECTED, CheckResult, LinearBound, MechanismGraph, ScreenReport, spec_parameters,
 )
 
 
@@ -23,6 +20,8 @@ def _check_ports(graph: MechanismGraph) -> CheckResult:
                 key = (node.node_id, direction, port.name)
                 if key in ports or port.direction != direction:
                     return CheckResult(check, False, f"Ambiguous or misdirected port {key}")
+                if port.quantity_kind == "surface_coverage" and port.carrier not in graph.surface_species:
+                    return CheckResult(check, False, f"Unknown surface coverage carrier {port.carrier!r}")
                 ports[key] = port
 
     connected = set()
@@ -93,6 +92,13 @@ def _conservation_checks(graph):
         return None
 
     stoich_result = CheckResult(stoich, True, "Every reaction conserves elements, sites and charge")
+    if not columns:
+        stoich_result = CheckResult(stoich, False, "A mechanism requires at least one reaction")
+    elif graph.kinetic_spec.family == "oer_surface":
+        electrons = sum(column.get("e_minus", 0) for _, column in columns)
+        if electrons != graph.kinetic_spec.n_electrons:
+            stoich_result = CheckResult(stoich, False, f"Cycle transfers {electrons} electrons, "
+                                       f"expected {graph.kinetic_spec.n_electrons}")
     for quantity, row in rows.items():
         failure = balance(stoich, quantity, row)
         if failure:
@@ -108,6 +114,11 @@ def _conservation_checks(graph):
     simplex_result = (balance(simplex, "sites", rows["sites"])
                       or balance(simplex, "surface_sites", dict.fromkeys(surface, 1))
                       or CheckResult(simplex, True, "Reaction steps preserve the surface simplex"))
+    if graph.kinetic_spec.family == "her_surface":
+        names = {name for name, _ in columns}
+        for name in ("volmer", "heyrovsky", "tafel"):
+            if getattr(graph.kinetic_spec, f"has_{name}") != (name in names):
+                return stoich_result, CheckResult(simplex, False, f"has_{name} disagrees with reactions")
     return stoich_result, simplex_result
 
 
@@ -121,10 +132,20 @@ def _check_parameters(graph):
     for name in bounds:
         if name not in parameters:
             return CheckResult(check, False, f"Bound has no parameter {name!r}")
-    for field in fields(graph.kinetic_spec):
-        value = getattr(graph.kinetic_spec, field.name)
-        if isinstance(value, Fraction) and parameters.get(field.name) != value:
-            return CheckResult(check, False, f"Parameter {field.name} disagrees with kinetic value {value}")
+    spec = graph.kinetic_spec
+    for name, value in spec_parameters(spec):
+        if parameters.get(name) != value:
+            return CheckResult(check, False, f"Parameter {name} disagrees with kinetic value {value}")
+    referenced = {name for step in graph.all_reactions() for name in step.param_names}
+    if missing := referenced - parameters.keys():
+        return CheckResult(check, False, f"Missing reaction parameters: {sorted(missing)}")
+    if spec.family == "oer_surface":
+        if bounds["n_electrons"] != LinearBound(4, 4):
+            return CheckResult(check, False, "The OER cycle requires a fixed four-electron bound")
+        if not spec.is_wegscheider_balanced():
+            return CheckResult(check, False, "OER rate parameters violate Wegscheider balance")
+    if spec.family == "catalytic_reactor" and bounds["n_cstr_stages"] != LinearBound(1, None):
+        return CheckResult(check, False, "Expected a positive integer stage domain")
     return CheckResult(check, True, "All parameters agree with kinetics and satisfy their exact bounds")
 
 

@@ -49,6 +49,9 @@ def run_demo(output_dir, formalchem_root=None):
 
         render_diagram(graph, screen_report=screen, verification_result=cert,
                        output_dir=directory, stem="diagram")
+        for suffix in ("json", "dot", "svg"):
+            artifact = directory / f"diagram.{suffix}"
+            assert artifact.is_file(), f"Missing diagram artifact: {artifact.name}"
         sim = simulate_mechanism(graph)
         _require_status(graph, sim, STATUS_SIM_PASSED)
         mechanisms.append({

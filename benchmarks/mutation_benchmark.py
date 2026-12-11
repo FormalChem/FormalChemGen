@@ -47,9 +47,9 @@ def _screen_cases(graph):
     yield "fault_dimension_mismatch", _with_node(graph, replace(volmer, inputs=inputs)), CHECK_SCREEN_PORT_TYPE
 
     negative = Fraction(-1, 2)
-    graph = replace(graph, parameters={**graph.param_map(), "kV0": negative},
-                    kinetic_spec=replace(graph.kinetic_spec, kV0=negative))
-    yield "fault_negative_rate_domain", graph, CHECK_SCREEN_PARAM_BOUNDS
+    negative_rate = replace(graph, parameters={**graph.param_map(), "kV0": negative},
+                            kinetic_spec=replace(graph.kinetic_spec, kV0=negative))
+    yield "fault_negative_rate_domain", negative_rate, CHECK_SCREEN_PARAM_BOUNDS
 
 
 def _replace_once(text, old, new):
@@ -162,6 +162,7 @@ def _run(directory, formalchem_root):
     cert_case("control_equiv_proof_rewrite", STATUS_PASS,
               proof_edit=lambda text: _replace_once(text, "intro eta\n  constructor",
                                                     "intro eta\n  refine And.intro ?_ ?_"))
+    assert len(results) == 16, f"Expected 16 cases, got {len(results)}"
     return results
 
 

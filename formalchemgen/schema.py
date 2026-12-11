@@ -5,8 +5,9 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, fields, is_dataclass
+from dataclasses import dataclass, fields, is_dataclass, replace
 from fractions import Fraction
 from types import MappingProxyType
 from typing import Literal, TypeVar
@@ -131,6 +132,11 @@ MOLAR_ENERGY = Dimension7D(L=2, M=1, T=-2, N=-1)
 CURRENT_DENSITY = Dimension7D(L=-2, I=1)
 REACTION_RATE = CONCENTRATION + FIRST_ORDER_RATE
 SURFACE_COVERAGE = DIMENSIONLESS
+MOLAR_ENTROPY = Dimension7D(L=2, M=1, T=-2, Theta=-1, N=-1)
+MOLAR_CHARGE = Dimension7D(T=1, I=1, N=-1)
+PRESSURE = Dimension7D(L=-1, M=1, T=-2)
+RECIPROCAL_PRESSURE = Dimension7D(L=1, M=-1, T=2)
+TIME_DIM = Dimension7D(T=1)
 
 
 @dataclass(frozen=True, slots=True)
@@ -311,6 +317,197 @@ class KineticModelSpec(_Canonical):
 
 
 @dataclass(frozen=True, slots=True)
+class OERKineticSpec(_Canonical):
+    family: Literal["oer_surface"] = "oer_surface"
+    E0: Fraction = Fraction(123, 100)
+    R_gas: Fraction = Fraction(8314, 1000)
+    T_temp: Fraction = Fraction(298)
+    n_electrons: int = 4
+    F_faraday: Fraction = Fraction(96485)
+    Q_quotient: Fraction = Fraction(1)
+    E_app: Fraction = Fraction(128, 100)
+    A_fwd: tuple[Fraction, ...] = (Fraction(10**6),) * 4
+    Ea_fwd: tuple[Fraction, ...] = tuple(map(Fraction, (35000, 38000, 40000, 37000)))
+    A_rev: tuple[Fraction, ...] = (Fraction(10**6),) * 4
+    Ea_rev: tuple[Fraction, ...] = tuple(map(Fraction, (38000, 37000, 35000, 40000)))
+    alpha: tuple[Fraction, ...] = (Fraction(1, 2),) * 4
+
+    def __post_init__(self):
+        if self.family != "oer_surface" or type(self.n_electrons) is not int:
+            raise ValueError("Expected oer_surface with an integer electron count")
+        for name in ("E0", "R_gas", "T_temp", "F_faraday", "Q_quotient", "E_app"):
+            object.__setattr__(self, name, _fraction(getattr(self, name)))
+        for name in ("A_fwd", "Ea_fwd", "A_rev", "Ea_rev", "alpha"):
+            values = tuple(_fraction(v) for v in getattr(self, name))
+            if len(values) != 4:
+                raise ValueError(f"{name} requires one value for each of four steps")
+            object.__setattr__(self, name, values)
+
+    def nernst_potential(self) -> float:
+        slope = self.R_gas * self.T_temp / (self.n_electrons * self.F_faraday)
+        return float(self.E0) - float(slope) * math.log(self.Q_quotient)
+
+    def overpotential(self, e_app_override=None) -> float:
+        applied = self.E_app if e_app_override is None else e_app_override
+        return float(applied) - self.nernst_potential()
+
+    def effective_rates(self, e_app_override=None) -> tuple[tuple[float, ...], tuple[float, ...]]:
+        rt = float(self.R_gas * self.T_temp)
+        drive = float(self.F_faraday) * self.overpotential(e_app_override) / rt
+        forward = tuple(float(a) * math.exp(-float(ea) / rt + float(alpha) * drive)
+                        for a, ea, alpha in zip(self.A_fwd, self.Ea_fwd, self.alpha))
+        reverse = tuple(float(a) * math.exp(-float(ea) / rt - float(1 - alpha) * drive)
+                        for a, ea, alpha in zip(self.A_rev, self.Ea_rev, self.alpha))
+        return forward, reverse
+
+    def is_wegscheider_balanced(self) -> bool:
+        return (math.prod(self.A_fwd) == math.prod(self.A_rev)
+                and sum(self.Ea_fwd) == sum(self.Ea_rev))
+
+    def _edge_fluxes(self, theta, e_app_override):
+        if len(theta) != 4:
+            raise ValueError("The OER cycle requires four coverages")
+        u, v = self.effective_rates(e_app_override)
+        return tuple(u[i] * theta[i] - v[i] * theta[(i + 1) % 4] for i in range(4))
+
+    def surface_rhs_4d(self, theta, *, e_app_override=None,
+                       rhs_sign=1) -> tuple[float, float, float, float]:
+        flux = self._edge_fluxes(theta, e_app_override)
+        return tuple(rhs_sign * (flux[i - 1] - flux[i]) for i in range(4))
+
+    def net_current(self, theta, *, e_app_override=None) -> float:
+        return math.fsum(self._edge_fluxes(theta, e_app_override))
+
+    def analytic_steady(self, e_app_override=None) -> tuple[tuple[float, ...], float, float, float]:
+        import numpy as np
+
+        u, v = self.effective_rates(e_app_override)
+        scale = max(*u, *v)
+        u = tuple(rate / scale for rate in u)
+        v = tuple(rate / scale for rate in v)
+        weights = []
+        jacobian = np.zeros((4, 4))
+        for i in range(4):
+            j, k, m = (i + 1) % 4, (i + 2) % 4, (i + 3) % 4
+            weights.append(u[j] * u[k] * u[m] + v[i] * u[k] * u[m]
+                           + v[i] * v[j] * u[m] + v[i] * v[j] * v[k])
+            jacobian[i, i] = -u[i] - v[i - 1]
+            jacobian[i, i - 1] = u[i - 1]
+            jacobian[i, j] = v[i]
+        total = math.fsum(weights)
+        # For balanced parameters, log(prod(u)/prod(v)) = 4 F eta / RT.
+        # expm1 retains the small difference between large one-way fluxes near equilibrium.
+        if self.is_wegscheider_balanced():
+            affinity = float(4 * self.F_faraday / (self.R_gas * self.T_temp)) * self.overpotential(e_app_override)
+            if affinity >= 0:
+                difference = -math.prod(u) * math.expm1(-affinity)
+            else:
+                difference = math.prod(v) * math.expm1(affinity)
+        else:
+            difference = math.prod(u) - math.prod(v)
+        flux = scale * (difference / total)
+        # Restrict the Jacobian to sum(theta) = const, eliminating the conserved mode.
+        tangent = jacobian[:3, :3] - jacobian[:3, 3:4]
+        gamma = scale * float(min(abs(np.linalg.eigvals(tangent).real)))
+        return tuple(w / total for w in weights), flux, 4.0 * flux, gamma
+
+
+@dataclass(frozen=True, slots=True)
+class ReactorKineticSpec(_Canonical):
+    family: Literal["catalytic_reactor"] = "catalytic_reactor"
+    A0: Fraction = Fraction(10**6)
+    Ea: Fraction = Fraction(45000)
+    R_gas: Fraction = Fraction(8314, 1000)
+    T_temp: Fraction = Fraction(450)
+    K_A: Fraction = Fraction(2)
+    K_I: Fraction = Fraction(1)
+    p_A: Fraction = Fraction(1)
+    p_I: Fraction = Fraction(1, 2)
+    p_ref: Fraction = Fraction(1)
+    conversion_X: Fraction = Fraction(4, 5)
+    n_cstr_stages: int = 3
+    semenov_psi: Fraction = Fraction(3, 10)
+
+    def __post_init__(self):
+        if self.family != "catalytic_reactor":
+            raise ValueError("Expected catalytic_reactor family")
+        if type(self.n_cstr_stages) is not int or self.n_cstr_stages < 1:
+            raise ValueError("Expected a positive integer number of reactor stages")
+        for field in fields(self):
+            if field.name not in ("family", "n_cstr_stages"):
+                object.__setattr__(self, field.name, _fraction(getattr(self, field.name)))
+
+    def thermal_regime(self, crit_tol: float = 1e-12) -> Literal["safe", "critical", "runaway"]:
+        margin = math.exp(-1.0) - float(self.semenov_psi)
+        if abs(margin) <= crit_tol:
+            return "critical"
+        return "safe" if margin > 0 else "runaway"
+
+    def analytic_metrics(self) -> dict[str, float | str]:
+        k_surf = float(self.A0) * math.exp(-float(self.Ea / (self.R_gas * self.T_temp)))
+        ads_a, ads_i = self.K_A * self.p_A, self.K_I * self.p_I
+        denominator = 1 + ads_a + ads_i
+        k_eff = k_surf * float(self.K_A * self.p_ref / denominator)
+        if self.conversion_X <= Fraction(1, 2):
+            log_ratio = -math.log1p(-float(self.conversion_X))
+        else:
+            log_ratio = -math.log(1 - self.conversion_X)
+        stages = self.n_cstr_stages
+        critical = math.exp(-1.0)
+        return {
+            "k_surf": k_surf, "theta_A": float(ads_a / denominator),
+            "theta_I": float(ads_i / denominator), "theta_vac": float(1 / denominator),
+            "k_eff": k_eff, "tau_pfr": log_ratio / k_eff,
+            "tau_ncstr": stages * math.expm1(log_ratio / stages) / k_eff,
+            "semenov_crit": critical, "thermal_margin": critical - float(self.semenov_psi),
+            "thermal_regime": self.thermal_regime(),
+        }
+
+
+KineticSpec = KineticModelSpec | OERKineticSpec | ReactorKineticSpec
+
+
+def spec_parameters(spec: KineticSpec) -> tuple[tuple[str, Fraction], ...]:
+    params = {}
+    for field in fields(spec):
+        value = getattr(spec, field.name)
+        if isinstance(value, Fraction) or type(value) is int:
+            params[field.name] = Fraction(value)
+        elif isinstance(value, tuple):
+            params.update((f"{field.name}_{i}", v) for i, v in enumerate(value))
+    return frozen_items(params)
+
+
+def spec_with_updates(spec: KineticSpec, updates: Mapping[str, Fraction]) -> KineticSpec:
+    changes = {}
+    remaining = dict(updates)
+    for field in fields(spec):
+        name = field.name
+        value = getattr(spec, name)
+        if isinstance(value, tuple):
+            changes[name] = tuple(_fraction(remaining.pop(f"{name}_{i}", v)) for i, v in enumerate(value))
+        elif name in remaining:
+            updated = remaining.pop(name)
+            if isinstance(value, bool) and type(updated) is bool:
+                changes[name] = updated
+            elif type(value) is int:
+                exact = _fraction(updated)
+                if exact.denominator != 1:
+                    raise ValueError(f"{name} requires an integer")
+                changes[name] = int(exact)
+            elif isinstance(value, Fraction):
+                changes[name] = _fraction(updated)
+            else:
+                raise ValueError(f"Invalid update to {name}")
+    if remaining:
+        raise ValueError(f"Unknown kinetic parameters: {sorted(remaining)}")
+    result = replace(spec, **changes)
+    if isinstance(result, OERKineticSpec) and not result.is_wegscheider_balanced():
+        raise ValueError("Updated rates violate Wegscheider balance")
+    return result
+
+
+@dataclass(frozen=True, slots=True)
 class MechanismGraph(_Canonical):
     name: str
     species: tuple[Species, ...]
@@ -319,10 +516,12 @@ class MechanismGraph(_Canonical):
     surface_species: tuple[str, ...]
     parameters: tuple[tuple[str, Fraction], ...]
     parameter_bounds: tuple[tuple[str, LinearBound], ...]
-    kinetic_spec: KineticModelSpec
+    kinetic_spec: KineticSpec
     lineage: Lineage
 
     def __post_init__(self):
+        if not isinstance(self.kinetic_spec, KineticSpec):
+            raise TypeError("Expected a supported kinetic specification")
         _tuples(self, "species", "nodes", "wires", "surface_species")
         _entries(self, "parameters", "parameter_bounds")
         object.__setattr__(self, "parameters", tuple((k, _fraction(v)) for k, v in self.parameters))
@@ -350,9 +549,31 @@ _THEOREM_NAMES = (
 
 
 def required_theorems_for_mechanism(graph: MechanismGraph) -> tuple[tuple[str, str], ...]:
-    if graph.kinetic_spec.family != "her_surface":
+    families = {
+        "her_surface": _THEOREM_NAMES,
+        "oer_surface": (
+            "oer_element_charge_balanced", "oer_port_dimensions_consistent",
+            "oer_nernst_arrhenius_bv_pos", "oer_king_altman_simplex_and_steady",
+            "oer_equilibrium_zero_flux",
+        ),
+        "catalytic_reactor": (
+            "reactor_element_site_balanced", "reactor_port_dimensions_consistent",
+            "reactor_arrhenius_langmuir_bounds", "reactor_pfr_beats_ncstr",
+            "reactor_semenov_runaway_boundary",
+        ),
+    }
+    if graph.kinetic_spec.family not in families:
         raise ValueError(f"unsupported mechanism family: {graph.kinetic_spec.family!r}")
-    return tuple((name, f"{name}_stmt") for name in _THEOREM_NAMES)
+    return tuple((name, f"{name}_stmt") for name in families[graph.kinetic_spec.family])
+
+
+def certificate_module_prefix(graph: MechanismGraph) -> str:
+    return f"M{graph.canonical_sha256()[:12]}"
+
+
+def candidate_artifact_dirname(graph: MechanismGraph) -> str:
+    slug = re.sub(r"[^A-Za-z0-9_-]+", "_", graph.name).strip("_-")[:240] or "candidate"
+    return f"{slug}_{graph.canonical_sha256()[:12]}"
 
 
 STATUS_PASS = "PASS"
@@ -369,12 +590,17 @@ STATUS_CERT_TYPE_BINDING = "rejected_by_type_binding"
 STATUS_CERT_AXIOM_AUDIT = "rejected_by_axiom_audit"
 STATUS_SIM_PASSED = "simulation_passed"
 STATUS_SIM_REJECTED = "rejected_by_simulation"
+STATUS_REPAIR_VERIFIED = "repaired_verified"
+STATUS_REPAIR_EXHAUSTED = "repair_exhausted"
+STATUS_REPAIR_TAMPER_REJECTED = "rejected_statement_tamper"
 
 CHECK_SCREEN_PORT_TYPE = "screen:port_type"
 CHECK_SCREEN_STOICHIOMETRY = "screen:stoichiometry"
 CHECK_SCREEN_SIMPLEX_STRUCTURE = "screen:simplex_structure"
 CHECK_SCREEN_PARAM_BOUNDS = "screen:param_bounds"
 CHECK_SCREEN_Z3_LINEAR_FEASIBILITY = "screen:z3_linear_feasibility"
+CHECK_STOICHIOMETRY = CHECK_SCREEN_STOICHIOMETRY
+CHECK_PARAM_BOUNDS = CHECK_SCREEN_PARAM_BOUNDS
 CHECK_CERT_PREFLIGHT = "certificate:preflight"
 CHECK_CERT_GRAPH_FINGERPRINT = "certificate:graph_fingerprint_mismatch"
 CHECK_CERT_REQUIRED_THEOREM_MISSING = "certificate:required_theorem_missing"
@@ -463,9 +689,11 @@ class SimulationResult(_Canonical):
     gamma_est: float
     t_end: float
     trajectories: tuple[SimulationTrajectoryResult, ...]
+    extra_metrics: tuple[tuple[str, float], ...] = ()
 
     def __post_init__(self):
         _tuples(self, "checks", "trajectories")
+        _entries(self, "extra_metrics")
 
 
 @dataclass(frozen=True, slots=True)
@@ -473,3 +701,60 @@ class DiagramArtifacts(_Canonical):
     json_text: str
     dot_text: str
     svg_text: str
+
+
+@dataclass(frozen=True, slots=True)
+class RepairAttemptRecord(_Canonical):
+    attempt: int
+    proof_sha256: str
+    statement_sha256_unchanged: bool
+    manifest_sha256_unchanged: bool
+    verification_status: str
+    failed_check_id: str | None
+    diagnostic_excerpt: str
+
+
+@dataclass(frozen=True, slots=True)
+class RepairReport(_Canonical):
+    status: str
+    statement_sha256: str
+    attempts: tuple[RepairAttemptRecord, ...]
+    final_verification: VerificationResult
+
+    def __post_init__(self):
+        _tuples(self, "attempts")
+
+
+@dataclass(frozen=True, slots=True)
+class DiscoveryCandidate(_Canonical):
+    name: str
+    family: str
+    operator: str
+    parents: tuple[str, ...]
+    graph_sha256: str
+    screen_status: str
+    cert_status: str | None
+    sim_status: str | None
+    objectives: tuple[tuple[str, float], ...]
+    pareto_optimal: bool
+
+    def __post_init__(self):
+        _tuples(self, "parents")
+        _entries(self, "objectives")
+
+
+@dataclass(frozen=True, slots=True)
+class DiscoveryReport(_Canonical):
+    family: str
+    total_generated: int
+    pruned_by_screen: int
+    cert_verified_count: int
+    sim_passed_count: int
+    primary_key: str
+    objective_directions: tuple[tuple[str, Literal["maximize", "minimize"]], ...]
+    candidates: tuple[DiscoveryCandidate, ...]
+    pareto_front: tuple[str, ...]
+
+    def __post_init__(self):
+        _tuples(self, "candidates", "pareto_front")
+        _entries(self, "objective_directions")
