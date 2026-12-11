@@ -1,4 +1,4 @@
-"""Generate HER statements and audit Lean certificates against a frozen graph."""
+"""Generate mechanism statements and audit Lean certificates against a frozen graph."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 import time
 
+from . import cert_multidomain
 from .schema import (
     CHECK_CERT_AXIOM_AUDIT_FAILED, CHECK_CERT_COMPILE_FAILED,
     CHECK_CERT_FORBIDDEN_STATEMENT_DECL, CHECK_CERT_GRAPH_FINGERPRINT,
@@ -102,14 +103,16 @@ def _matrix(rows):
     return "![" + ", ".join("![" + ", ".join(map(str, row)) + "]" for row in rows) + "]"
 
 
-def _matrices(graph):
+def _matrices(graph, *, include_charge=True):
     species = graph.species
     names = {s.name for s in species}
     if len(names) != len(species):
         raise ValueError("duplicate species in element matrix")
     elements = sorted({symbol for s in species for symbol, _ in s.composition})
     rows = [[s.composition_map().get(symbol, 0) for s in species] for symbol in elements]
-    rows.extend(([s.sites for s in species], [s.charge for s in species]))
+    rows.append([s.sites for s in species])
+    if include_charge:
+        rows.append([s.charge for s in species])
     if any(type(x) is not int for row in rows for x in row):
         raise ValueError("the element matrix requires integer counts")
     reactions = graph.all_reactions()
@@ -127,7 +130,7 @@ def stoichMatrix : StoichMatrix (Fin {len(species)}) (Fin {len(reactions)}) :=
   {_matrix(stoich)}"""
 
 
-def _port_statement(graph):
+def _wire_equalities(graph):
     outputs = {(n.node_id, p.name): p.dimension for n in graph.nodes for p in n.outputs}
     inputs = {(n.node_id, p.name): p.dimension for n in graph.nodes for p in n.inputs}
     equalities = []
@@ -135,7 +138,13 @@ def _port_statement(graph):
         source = outputs[wire.source_node, wire.source_port]
         target = inputs[wire.target_node, wire.target_port]
         equalities.append(f"{source.to_lean_expr()} = {target.to_lean_expr()}")
-    return " ∧\n  ".join(equalities) or "True"
+    return equalities
+
+
+def _check_render_inputs(graph, module_prefix):
+    _check_prefix(module_prefix)
+    if len(graph.node_map()) != len(graph.nodes):
+        raise ValueError("duplicate node_id in mechanism graph")
 
 
 def _bv_steps(spec):
@@ -157,7 +166,13 @@ def _bv_statement(spec):
 
 
 def render_statement_lean(graph: MechanismGraph, module_prefix: str) -> str:
-    _check_prefix(module_prefix)
+    _check_render_inputs(graph, module_prefix)
+    family = graph.kinetic_spec.family
+    wires = _wire_equalities(graph)
+    if family != "her_surface":
+        matrices = _matrices(graph, include_charge=family != "catalytic_reactor")
+        return cert_multidomain.render_statement(graph, matrices, wires)
+    dimensions = " ∧\n  ".join(wires) or "True"
     rates = "∀ kV kmV kH kmH kT kmT : ℝ,\n    0 < kV + kmH ∧ 0 < kmV + kH ∧ 0 ≤ kT ∧ 0 ≤ kmT →"
     return f"""import ChemPaperLib.Foundations.Units
 import ChemPaperLib.Foundations.Stoichiometry
@@ -187,7 +202,7 @@ def vhtSteady (kV kmV kH kmH kT kmT : ℝ) : ℝ :=
 def element_charge_balanced_stmt : Prop := ElementBalanced elemMatrix stoichMatrix
 
 def port_dimensions_consistent_stmt : Prop :=
-  {_port_statement(graph)}
+  {dimensions}
 
 def bv_rates_positive_and_ratio_stmt : Prop :=
   {_bv_statement(graph.kinetic_spec)}
@@ -209,7 +224,9 @@ end
 
 
 def render_proof_lean(graph: MechanismGraph, module_prefix: str) -> str:
-    _check_prefix(module_prefix)
+    _check_render_inputs(graph, module_prefix)
+    if graph.kinetic_spec.family != "her_surface":
+        return cert_multidomain.render_proof(graph, module_prefix)
     dimensions = "exact True.intro"
     if graph.wires:
         dimensions = ("funext i <;> cases i <;>\n"
@@ -425,7 +442,7 @@ def _lean_run(env, directory, args, stdin=None):
                        ELAN_TOOLCHAIN=env["lean_toolchain"])
     return subprocess.run([env["lean_bin"], "-R", directory, *args], cwd=directory,
                           env=process_env, input=stdin, text=True, encoding="utf-8",
-                          capture_output=True, timeout=60)
+                          capture_output=True, timeout=180)
 
 
 def verify_certificate(
@@ -531,14 +548,14 @@ def verify_certificate(
             names = tuple(n for n, _ in required)
             if sorted(n for n, _ in report) != sorted(names):
                 raise ValueError("incomplete kernel axiom report")
-            axioms = tuple((n, tuple(sorted(axs))) for n, axs in report)
-            verified = names
             checks.append(CheckResult(stage, True, "All certificate declarations use only standard axioms"))
 
         if not regenerated:
             stage = CHECK_CERT_STATEMENT_HASH_MISMATCH
-            checks[hash_check] = CheckResult(stage, False, hash_message)
+            checks[hash_check] = CheckResult(stage, False, "Canonical regeneration required; verification incomplete")
             return result(stage)
+        axioms = tuple((n, tuple(sorted(axs))) for n, axs in report)
+        verified = names
         return result()
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
         checks.append(CheckResult(stage, False, str(exc)))

@@ -6,12 +6,17 @@ from .schema import (
     CheckResult, DiagramArtifacts, Dimension7D, KineticModelSpec, LinearBound, Lineage,
     MechanismGraph, MechanismNode, Port, ReactionStep, ScreenReport, SimulationResult,
     SimulationTrajectoryResult, Species, VerificationResult, Wire,
+    DiscoveryCandidate, DiscoveryReport, OERKineticSpec, ReactorKineticSpec,
+    RepairAttemptRecord, RepairReport,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 # Keep the immutable models and diagram renderer usable without loading the solvers.
 _OPERATIONS = {
+    "run_discovery": "discover",
+    "run_proof_repair_loop": "repair",
+    "DiagnosticProofRepairer": "repair",
     "screen_mechanism": "screen",
     "addition": "mutate",
     "substitution": "mutate",
@@ -27,7 +32,8 @@ __all__ = (
     "__version__", "CheckResult", "DiagramArtifacts", "Dimension7D", "KineticModelSpec",
     "LinearBound", "Lineage", "MechanismGraph", "MechanismNode", "Port", "ReactionStep",
     "ScreenReport", "SimulationResult", "SimulationTrajectoryResult", "Species",
-    "VerificationResult", "Wire", *_OPERATIONS,
+    "VerificationResult", "Wire", "DiscoveryCandidate", "DiscoveryReport", "OERKineticSpec",
+    "ReactorKineticSpec", "RepairAttemptRecord", "RepairReport", *_OPERATIONS,
 )
 
 

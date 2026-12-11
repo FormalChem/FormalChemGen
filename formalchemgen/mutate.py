@@ -1,10 +1,10 @@
 """Pure structural edits of immutable mechanism graphs."""
 
-from dataclasses import fields, replace
+from dataclasses import replace
 from fractions import Fraction
 
 from .her_models import build_asymmetric_bv_drive_node, build_tafel_branch_node
-from .schema import Lineage, MechanismGraph, MechanismNode, Wire, frozen_items
+from .schema import Lineage, MechanismGraph, MechanismNode, Wire, frozen_items, spec_parameters, spec_with_updates
 from .screen import _check_ports
 
 
@@ -17,15 +17,19 @@ def _merged_species(base, incoming):
     return tuple(species.values())
 
 
+def _sync_family_flags(spec, reactions):
+    if spec.family != "her_surface":
+        return {}
+    names = {reaction.name for reaction in reactions}
+    return {f"has_{name}": name in names for name in ("volmer", "heyrovsky", "tafel")}
+
+
 def _child(base, nodes, wires, lineage, name, *, species, surface, params, bounds, kinetics):
     """Synchronize exact kinetic fields and graph parameters in either update direction."""
     parameters = dict(base.parameters)
     changes = dict(kinetics or {})
     params = dict(frozen_items(params))
-    for field in fields(base.kinetic_spec):
-        key = field.name
-        if not isinstance(getattr(base.kinetic_spec, key), Fraction):
-            continue
+    for key, _ in spec_parameters(base.kinetic_spec):
         if key in params:
             if key in changes and changes[key] != params[key]:
                 raise ValueError(f"Conflicting kinetic and parameter updates for {key!r}")
@@ -38,15 +42,13 @@ def _child(base, nodes, wires, lineage, name, *, species, surface, params, bound
     if parameters.keys() != limits.keys():
         raise ValueError(f"Unpaired parameters and bounds: {sorted(parameters.keys() ^ limits.keys())}")
 
-    reactions = {reaction.name for node in nodes for reaction in node.reactions}
-    for reaction in ("volmer", "heyrovsky", "tafel"):
-        flag = f"has_{reaction}"
-        active = reaction in reactions
+    reactions = (reaction for node in nodes for reaction in node.reactions)
+    for flag, active in _sync_family_flags(base.kinetic_spec, reactions).items():
         if flag in changes and changes[flag] != active:
             raise ValueError(f"{flag} disagrees with the reaction nodes")
         changes[flag] = active
 
-    spec = replace(base.kinetic_spec, **changes)
+    spec = spec_with_updates(base.kinetic_spec, changes)
     graph = replace(base, name=name, nodes=nodes, wires=wires, species=species,
                     surface_species=surface, parameters=parameters, parameter_bounds=limits,
                     kinetic_spec=spec, lineage=lineage)
@@ -74,8 +76,12 @@ def addition(base: MechanismGraph, branch_node: MechanismNode, new_wires, *, new
 
 
 def _signature(ports):
-    return frozen_items((p.name, (p.direction, p.quantity_kind, p.dimension, p.carrier, p.required))
+    return frozen_items((p.name, (p.direction, p.quantity_kind, p.dimension, p.carrier, p.bounds, p.required))
                         for p in ports)
+
+
+def _node_content(node):
+    return node.kind, _signature(node.inputs), _signature(node.outputs), node.reactions
 
 
 def substitution(base: MechanismGraph, target_node_id: str, replacement_node: MechanismNode, *,
@@ -98,7 +104,7 @@ def substitution(base: MechanismGraph, target_node_id: str, replacement_node: Me
     graph = _child(base, nodes, wires, lineage, name or f"{base.name}+{new_id}",
                    species=base.species, surface=base.surface_species, params=param_updates or (),
                    bounds=(), kinetics=kinetic_updates)
-    if (replace(replacement_node, node_id=target_node_id) == old
+    if (_node_content(replacement_node) == _node_content(old)
             and graph.parameters == base.parameters and graph.kinetic_spec == base.kinetic_spec):
         raise ValueError("Substitution must change node content, parameters or kinetics")
     return graph
@@ -138,10 +144,21 @@ def crossover(parent_a: MechanismGraph, parent_b: MechanismGraph, replace_node_i
     params.update((k, v) for k, v in (kinetic_updates or {}).items() if k in params)
     lineage = Lineage("crossover", (parent_a.name, parent_b.name),
                       f"Replaced {replace_node_id_in_a} with {donor.node_id} from {parent_b.name}")
-    return _child(parent_a, (*kept, donor), (*wires, *wire_rewrites), lineage,
+    graph = _child(parent_a, (*kept, donor), (*wires, *wire_rewrites), lineage,
                   name or f"{parent_a.name}+{parent_b.name}", species=_merged_species(parent_a, parent_b.species),
                   surface=tuple(dict.fromkeys((*parent_a.surface_species, *parent_b.surface_species))),
                   params=params, bounds=bounds, kinetics=kinetic_updates)
+    # Normalize the recipient ID before comparing wiring to the transplanted node.
+    old_wires = {replace(w, source_node=donor.node_id if w.source_node == replace_node_id_in_a else w.source_node,
+                         target_node=donor.node_id if w.target_node == replace_node_id_in_a else w.target_node)
+                 for w in parent_a.wires}
+    if (_node_content(donor) == _node_content(parent_a.node_map()[replace_node_id_in_a])
+            and set(graph.wires) == old_wires and graph.species == parent_a.species
+            and graph.surface_species == parent_a.surface_species
+            and graph.parameters == parent_a.parameters and graph.parameter_bounds == parent_a.parameter_bounds
+            and graph.kinetic_spec == parent_a.kinetic_spec):
+        raise ValueError("Crossover must change the mechanism")
+    return graph
 
 
 def _tafel_wires(branch):
