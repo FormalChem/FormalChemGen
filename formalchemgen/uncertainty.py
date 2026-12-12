@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from fractions import Fraction
-from math import isfinite, prod
+from math import inf, isfinite, nextafter, prod
 from typing import Literal
 
 from .intervals import (
@@ -111,6 +111,22 @@ _OBSERVABLES = {
     "oer_surface": {"oer_current": FIRST_ORDER_RATE, "overpotential": ELECTRIC_POTENTIAL},
     "catalytic_reactor": {"k_eff": FIRST_ORDER_RATE, "tau_pfr": TIME_DIM, "tau_ncstr": TIME_DIM,
                           "thermal_margin": DIMENSIONLESS, "theta_A": DIMENSIONLESS},
+}
+
+NH3_OBSERVABLE_UNITS = {
+    "nh3_thermal": {
+        "tof_nh3": "s^-1", "alpha_N2": "1", "beta_H2": "1", "gamma_NH3": "1", "rho_NIER": "1",
+        "kie_H2_D2": "1", "theta_N_total": "1", "theta_NHx": "1", "theta_H": "1",
+        "nier_zero_h2_rate": "s^-1", "lattice_n15_fraction": "1", "fugacity_coeff_N2": "1",
+        "phi_V": "1", "phi_H_minus": "1",
+    },
+    "nh3_electro": {
+        "faradaic_efficiency": "1", "j_nrr": "A*m^-2", "j_her": "A*m^-2", "j_lih": "A*m^-2",
+        "j_total": "A*m^-2", "j_loss": "A*m^-2", "selectivity_ratio": "1",
+        "nh3_yield_rate": "mol*m^-2*s^-1", "nh3_conc_ppb": "ppb", "nh3_moles_nmol": "nmol",
+        "underpotential_shift": "V", "eta_loss": "1", "f_loss": "1", "fe_ceiling": "1",
+        "r_loss": "mol*m^-2*s^-1",
+    },
 }
 
 
@@ -263,11 +279,14 @@ def predict_interval(
 ) -> IntervalPrediction:
     spec = graph.kinetic_spec
     family = spec.family
-    dimensions = _OBSERVABLES[family]
+    nh3 = family in NH3_OBSERVABLE_UNITS
+    dimensions = NH3_OBSERVABLE_UNITS[family] if nh3 else _OBSERVABLES[family]
+    if observable is None and getattr(spec, "vacancy_pinned", False):
+        observable = "nier_zero_h2_rate"
     observable = next(iter(dimensions)) if observable is None else observable
     if observable not in dimensions:
         raise ValueError(f"unknown observable for {family}: {observable}")
-    unit = dimension_to_si_unit(dimensions[observable])
+    unit = dimensions[observable] if nh3 else dimension_to_si_unit(dimensions[observable])
     if discrepancy and (discrepancy.observable_quantity, discrepancy.observable_unit) != (observable, unit):
         raise ValueError("discrepancy quantity and unit must match the prediction")
 
@@ -289,7 +308,18 @@ def predict_interval(
         if name == "n_cstr_stages" and (iv.lower.denominator != 1 or iv.upper.denominator != 1):
             raise ValueError("stage counts require integer endpoints")
 
-    if family == "her_surface":
+    if nh3:
+        from .nh3_thermal_models import evaluate_thermal
+        from .nh3_electro_models import evaluate_electro
+        evaluate = evaluate_thermal if family == "nh3_thermal" else evaluate_electro
+        result = evaluate(graph, box)
+        if result.status != "certified":
+            raise ArithmeticError(f"{result.status}: {result.reason}")
+        if observable not in result.observables:
+            raise ValueError(f"{observable} undefined for {spec.mechanism_kind} at these conditions")
+        value = result.observables[observable]
+        model = RatInterval(value.lower, value.upper)
+    elif family == "her_surface":
         model = _her(spec, box, observable)
     elif family == "oer_surface":
         model = _oer(box, set(explicit), observable)
@@ -297,7 +327,8 @@ def predict_interval(
         model = _reactor(box, observable)
     # A non-dyadic rational singleton need not contain its binary simulation
     # value. Use a deterministic reporting grid independent of the simulation.
-    model = _dyadic_enclosure(model)
+    if not nh3:
+        model = _dyadic_enclosure(model)
     total, increment = apply_discrepancy(model, discrepancy)
     return IntervalPrediction(
         observable, unit, tuple((key, box[key]) for key in conditions),
@@ -323,4 +354,16 @@ def check_interval_encloses_nominal(
     else:
         key = "overpotential_V" if observable == "overpotential" else observable
         value = dict(sim_result.extra_metrics)[key]
-    return isfinite(value) and prediction.model_lower <= Fraction(value) <= prediction.model_upper
+    if not isfinite(value):
+        return False
+    if graph.kinetic_spec.family in NH3_OBSERVABLE_UNITS:
+        # A closed rational singleton such as 25/27 has no binary64 member.
+        # Compare only the floating simulation on its own outward-rounded grid.
+        # The rational prediction used for disjointness remains untouched.
+        lo, hi = float(prediction.model_lower), float(prediction.model_upper)
+        if lo > prediction.model_lower:
+            lo = nextafter(lo, -inf)
+        if hi < prediction.model_upper:
+            hi = nextafter(hi, inf)
+        return lo <= value <= hi
+    return prediction.model_lower <= Fraction(value) <= prediction.model_upper

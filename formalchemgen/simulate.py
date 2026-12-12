@@ -6,7 +6,7 @@ from math import isfinite
 
 from scipy.integrate import solve_ivp
 
-from .sim_multidomain import simulate_oer_mechanism, simulate_reactor_mechanism
+from .sim_multidomain import simulate_nh3_mechanism, simulate_oer_mechanism, simulate_reactor_mechanism
 from formalchemgen.schema import (
     CHECK_SIM_ANALYTIC_ANCHOR,
     CHECK_SIM_MULTI_INIT_CONVERGENCE,
@@ -77,6 +77,10 @@ def simulate_mechanism(
     spec = graph.kinetic_spec
     if spec.family != "her_surface" and initial_coverages != _HER_STARTS:
         raise ValueError("initial_coverages is a HER option")
+    if spec.family in ("nh3_thermal", "nh3_electro"):
+        if eta_override is not None or e_app_override is not None:
+            raise ValueError("Use the NH3 kinetic specification for operating conditions")
+        return simulate_nh3_mechanism(graph, prediction_override=prediction_override, rhs_sign=rhs_sign)
     if spec.family == "oer_surface":
         if eta_override is not None:
             if e_app_override is not None:
