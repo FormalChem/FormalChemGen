@@ -327,6 +327,12 @@ def solve_frumkin(s, a_HH, a_TS=I(0, 2), *, subdivisions=128, assisted=False, bu
         a, scale, barrier = iv(a_HH), iv(s), iv(a_TS)
         if a.lower <= -4 or scale.lower < 0:
             raise ArithmeticError("nonmonotone_or_nonphysical")
+        if a.lower < 0:
+            # For x = a*h, (1+x)*exp(x) has its minimum at -2, or at
+            # the left endpoint if the entire range lies to its right.
+            x = max(Q(-2), a.lower)
+            if (exp_interval_pos(x)*(1+x) + scale).lower <= 0:
+                raise ArithmeticError("frumkin_derivative_not_positive")
         count = subdivisions if a.width else 1
         work = _work.get()
         work.reserve(count, int(count > 1))

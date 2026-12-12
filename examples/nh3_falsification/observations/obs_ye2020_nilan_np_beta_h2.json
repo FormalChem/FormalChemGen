@@ -1,6 +1,6 @@
 {
-  "bound_interpretation": "hard_bound",
-  "coverage_factor": null,
+  "bound_interpretation": "standard_uncertainty",
+  "coverage_factor": "1",
   "data_sha256": "ceaa2b80f4d752622957a67ac41746d6c65ea95cf779fdc2ab06b39152587a2a",
   "dataset_doi": "10.1038/s41586-020-2464-9",
   "dataset_license": "not specified in audit",

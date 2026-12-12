@@ -157,9 +157,7 @@
       }
     },
     "criterion": "set_disjointness",
-    "falsified_ref_ids": [
-      "fcg:9169390f791a07579150aef034c5209a48b444b40723bffaac5b96214ffed4de"
-    ],
+    "falsified_ref_ids": [],
     "schema": "discrimination_result@1",
     "witness_conditions": {
       "T_temp": {

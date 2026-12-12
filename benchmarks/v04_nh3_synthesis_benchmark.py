@@ -134,12 +134,17 @@ def evidence(output, card):
         validate_lab_contract(obs)
         assert len(obs) == 14 and obs["data_sha256"] == lab_canonical_sha256(src)
         assert obs["dataset_doi"] == src["doi"] and row["certificates_untouched"]
-        if src["source_group"] in ("du2022", "fu2023", "li2024", "hodgetts2026"):
+        if src["source_group"] == "andersen2019_choi2020":
+            assert obs["uncertainty_type"] == "instrument_spec"
+            assert (obs["bound_interpretation"], obs["coverage_factor"]) == ("hard_bound", None)
+            assert row["verdict"] == "falsified_hard_bound"
+        elif src["source_group"] in ("du2022", "fu2023", "li2024", "hodgetts2026"):
             assert (obs["bound_interpretation"], obs["coverage_factor"]) == ("expanded_uncertainty", "2")
             assert row["verdict"] == "inconsistent_at_coverage"
         else:
-            assert (obs["bound_interpretation"], obs["coverage_factor"]) == ("hard_bound", None)
-            assert row["verdict"] == ("consistent" if "gamma_nh3" in ident else "falsified_hard_bound")
+            assert obs["uncertainty_type"] == "assumed"
+            assert (obs["bound_interpretation"], obs["coverage_factor"]) == ("standard_uncertainty", "1")
+            assert row["verdict"] == ("consistent" if "gamma_nh3" in ident else "inconsistent_at_coverage")
         if "hunter" in ident:
             assert (obs["quantity"], obs["unit"]) == ("lattice_n15_fraction", "1")
         inputs = read(output / "results/inputs" / (ident + ".json"))
@@ -163,7 +168,9 @@ def evidence(output, card):
                 assert low == 0 and high == Q(25, 27) < Q(obs["value_lower"]) == Q(94, 100)
         assert any(m["verdict"] == "consistent" for m in row["comparisons"])
     assert len(groups) == 10 and len(cert_ids) == len(list((output / "results/discrepancy_certs").glob("*.json")))
-    assert card["certificates_untouched"] and card["counts"]["inconclusive"] == 0
+    assert card["certificates_untouched"]
+    assert card["counts"] == dict(falsified_hard_bound=2, inconsistent_at_coverage=12,
+                                  consistent=2, inconclusive=0)
     print(f"  {len(cert_ids)} bundles, {card['counts']}")
 
 

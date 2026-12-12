@@ -192,10 +192,7 @@
       }
     },
     "criterion": "set_disjointness",
-    "falsified_ref_ids": [
-      "fcg:0453707a0e5655fff1900573a039c4b02781d63bac18a33e77bedb520dade07b",
-      "fcg:fada6e02463ec1f2d2d1a728052ac8914f0c7cb6e8c94d89201adeee61fd37cc"
-    ],
+    "falsified_ref_ids": [],
     "schema": "discrimination_result@1",
     "witness_conditions": {
       "nanoparticle": {

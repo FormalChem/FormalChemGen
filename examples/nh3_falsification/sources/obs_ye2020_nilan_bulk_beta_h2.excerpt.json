@@ -1,7 +1,7 @@
 {
   "assumed_margin": "0",
   "conditions_si": {},
-  "conversion": "Point order. Assumed model delta once. Rate reference 400 deg C, 0.1 MPa. Partial pressure scan not tabulated.",
+  "conversion": "Ni/LaN order range across nanoparticles and bulk. Bulk calibration uses 1.4. Assumed model delta once. Rate reference 400 deg C, 0.1 MPa. Partial pressure scan not tabulated.",
   "doi": "10.1038/s41586-020-2464-9",
   "locator": "Nature 583, 391-395, reaction orders (audit cross-check, regression table unavailable)",
   "model_delta": "0.15",
@@ -13,7 +13,12 @@
     "rate_reference_MPa": "0.1"
   },
   "quantity": "beta_H2",
+  "raw_value_morphologies": [
+    "np",
+    "bulk"
+  ],
   "raw_values": [
+    "1.2",
     "1.4"
   ],
   "related": [],

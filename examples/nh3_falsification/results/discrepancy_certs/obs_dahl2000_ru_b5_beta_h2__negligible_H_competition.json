@@ -21,14 +21,14 @@
       "upper": "25000"
     }
   },
-  "empirical_verdict": "falsified_hard_bound",
+  "empirical_verdict": "inconsistent_at_coverage",
   "envelope_H": "-21650635094610966169/2521650635094610966169",
   "envelope_L": "-86602540378443864677/10086602540378443864677",
   "initial_bound_d0": null,
   "input_bound_dU": null,
   "input_digests": {
     "mechanism_ref_sha256": "68c09d226a2b7770007144cfe945d03915e99102edafc0ee2797119bffcbe650",
-    "observations_sha256": "261f6f130d8c90afe8d541622f324bc3476ab8716fefc92a7ab9c35aac35e08e",
+    "observations_sha256": "9563d545fa7a09666b221fc2e9898d00ceaa3db93c62a9ce49735e082f0be9ce",
     "parameter_intervals_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "lean_certificate_path": null,

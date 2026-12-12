@@ -23,6 +23,7 @@
   "model_delta": "0",
   "pmcid": "PMC4389256",
   "protocol": {},
+  "proxy_source": "Kitano 2015 Table 3 (DOI 10.1038/ncomms7731) supplies the Ru powder and Ru/MgO control values. Dahl 2000 supports the negative sign only.",
   "quantity": "beta_H2",
   "raw_values": [
     "-0.72",

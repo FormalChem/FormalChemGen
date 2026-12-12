@@ -157,10 +157,7 @@
       }
     },
     "criterion": "set_disjointness",
-    "falsified_ref_ids": [
-      "fcg:85594de123084a31d381ec8aaa8eaa25484562c23da585abec4e9217c91ae5c5",
-      "fcg:ad81dc358011044c420815d050036e83a39c835ba4737efcd067c064f1a6a39f"
-    ],
+    "falsified_ref_ids": [],
     "schema": "discrimination_result@1",
     "witness_conditions": {
       "T_temp": {

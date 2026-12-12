@@ -112,9 +112,7 @@
       }
     },
     "criterion": "set_disjointness",
-    "falsified_ref_ids": [
-      "fcg:e16c30af56def7f4e8e941b3b5bf2887a3055b65d9f842ec1c2ab2f9fda7c322"
-    ],
+    "falsified_ref_ids": [],
     "schema": "discrimination_result@1",
     "witness_conditions": {
       "T_temp": {

@@ -1,4 +1,8 @@
 {
+  "assumed_interval_ML": [
+    "0.15",
+    "1"
+  ],
   "assumed_margin": "0",
   "conditions_si": {
     "T_temp": [
@@ -17,10 +21,10 @@
       "Pa"
     ]
   },
-  "conversion": "NH, NH2, NH3 (% ML). Sum/100 excludes atomic N. Apply model delta once.",
+  "conversion": "NH, NH2, NH3 sum to 36.7% ML, excluding atomic N. Audit section 5 uses a conservative lower limit of 0.15 ML including XPS calibration allowance.",
   "doi": "10.1038/s41586-023-06844-5",
   "locator": "Nature 625, 282-286, AP-XPS main text",
-  "model_delta": "0.184",
+  "model_delta": "0",
   "pmcid": "PMC10781625",
   "protocol": {
     "pressure_mbar": 200,

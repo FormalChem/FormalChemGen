@@ -1,7 +1,7 @@
 {
-  "bound_interpretation": "hard_bound",
-  "coverage_factor": null,
-  "data_sha256": "4bf087c6a3fe283489b86020bec144ec2a3369c242dcc13ada288131165f94d8",
+  "bound_interpretation": "standard_uncertainty",
+  "coverage_factor": "1",
+  "data_sha256": "7fdda22c882ec98699919c33df7f8ac5495fd06909aaecdc8ea0444862c125e2",
   "dataset_doi": "10.1038/s41586-023-06844-5",
   "dataset_license": "not specified in audit",
   "observation_id": "obs_goodwin2024_fe210_theta_nhx",
@@ -27,6 +27,6 @@
   "source": "sources/obs_goodwin2024_fe210_theta_nhx.excerpt.json",
   "uncertainty_type": "assumed",
   "unit": "1",
-  "value_lower": "367/1000",
-  "value_upper": "367/1000"
+  "value_lower": "3/20",
+  "value_upper": "1"
 }

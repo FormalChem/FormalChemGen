@@ -1,4 +1,8 @@
 {
+  "assumed_interval_ML": [
+    "0",
+    "0.03"
+  ],
   "assumed_margin": "0",
   "conditions_si": {
     "T_temp": [
@@ -17,10 +21,10 @@
       "Pa"
     ]
   },
-  "conversion": "N, NH2, NH3 (% ML). Near noise floor, [0,sum/100]. Apply model delta once.",
+  "conversion": "N, NH2, NH3 sum to 0.7% ML. Audit section 5 uses an upper limit of 0.03 ML, more than four times the sum, to allow for XPS calibration.",
   "doi": "10.1038/s41586-023-06844-5",
   "locator": "Nature 625, 282-286, AP-XPS main text",
-  "model_delta": "0.023",
+  "model_delta": "0",
   "pmcid": "PMC10781625",
   "protocol": {
     "pressure_mbar": 500,

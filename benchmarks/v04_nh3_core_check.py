@@ -158,6 +158,8 @@ def adsorption():
                 h = brentq(lambda t: t*math.exp(float(x)*t)-s*(1-t), 0., 1., xtol=1e-15)
                 assert float(r.theta.lower)-1e-15 <= h <= float(r.theta.upper)+1e-15
     assert solve_frumkin(1, -4).status == UNKNOWN
+    # At a = -3, h = 2/3 the residual slope is 1/10 - exp(-2) < 0.
+    assert solve_frumkin(Q(1, 10), -3).status == UNKNOWN
     assert solve_frumkin(1, 0).theta == iv(Q(1, 2))
 
 

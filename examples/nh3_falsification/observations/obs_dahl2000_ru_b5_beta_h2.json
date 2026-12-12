@@ -1,7 +1,7 @@
 {
-  "bound_interpretation": "hard_bound",
-  "coverage_factor": null,
-  "data_sha256": "39a2b83231913e48be2847ca62e11fcb17aea5dd3e52ca0d8e47f6676fb3508f",
+  "bound_interpretation": "standard_uncertainty",
+  "coverage_factor": "1",
+  "data_sha256": "17b1fce36df730ba4d472879da47e0097901d9eef5519455d49ded4079f77f93",
   "dataset_doi": "10.1038/ncomms7731",
   "dataset_license": "not specified in audit",
   "observation_id": "obs_dahl2000_ru_b5_beta_h2",

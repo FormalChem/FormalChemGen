@@ -1,7 +1,7 @@
 {
   "cert_id": "obs_goodwin2024_ru1013_theta_n__N_saturated",
   "checker_backend": "python_interval",
-  "delta_bound": "23/1000",
+  "delta_bound": "0",
   "delta_semantics": "observable_residual",
   "delta_space": "linear",
   "domain": {
@@ -21,14 +21,14 @@
       "upper": "12500"
     }
   },
-  "empirical_verdict": "falsified_hard_bound",
-  "envelope_H": "10184480285861496269895101483739530525410735642141/10080098737243569579452454930000000000000000000000",
-  "envelope_L": "77766365932565013901659547413563811154707805499/80640789897948556635619639520000000000000000000",
+  "empirical_verdict": "inconsistent_at_coverage",
+  "envelope_H": "9952638014904894169567695020349530525410735642141/10080098737243569579452454930000000000000000000000",
+  "envelope_L": "79621104100217830704278799122523811154707805499/80640789897948556635619639520000000000000000000",
   "initial_bound_d0": null,
   "input_bound_dU": null,
   "input_digests": {
     "mechanism_ref_sha256": "9046233be4a7a31600f9f98f4d5df1c30bfa3df9eba843d29edbf809327131f9",
-    "observations_sha256": "7ad6d7acc09880c09d807b4bafe0e5a734f2211b0b68b9823589fb2ca8cae9f9",
+    "observations_sha256": "13d2ca12e27b9bb475eb8170b5532a1e392d9fd5d17aa3633625a9b40a0c0ca2",
     "parameter_intervals_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "lean_certificate_path": null,

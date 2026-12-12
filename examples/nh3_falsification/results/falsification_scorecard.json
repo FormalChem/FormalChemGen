@@ -4,15 +4,15 @@
   "checker_backend": "python_interval",
   "comparison_counts": {
     "consistent": 21,
-    "falsified_hard_bound": 14,
+    "falsified_hard_bound": 2,
     "inconclusive": 0,
-    "inconsistent_at_coverage": 5
+    "inconsistent_at_coverage": 17
   },
   "counts": {
     "consistent": 2,
-    "falsified_hard_bound": 10,
+    "falsified_hard_bound": 2,
     "inconclusive": 0,
-    "inconsistent_at_coverage": 4
+    "inconsistent_at_coverage": 12
   },
   "family_extension": {
     "downstream_enum_update_required": true,
@@ -82,7 +82,7 @@
       "verdict": "falsified_hard_bound"
     },
     {
-      "bound_interpretation": "hard_bound",
+      "bound_interpretation": "standard_uncertainty",
       "certificates_untouched": true,
       "comparisons": [
         {
@@ -93,7 +93,7 @@
             "-86602540378443864677/10086602540378443864677",
             "-21650635094610966169/2521650635094610966169"
           ],
-          "verdict": "falsified_hard_bound"
+          "verdict": "inconsistent_at_coverage"
         },
         {
           "cert_id": "obs_dahl2000_ru_b5_beta_h2__H_poisoned_direct",
@@ -118,7 +118,7 @@
       ],
       "observation_id": "obs_dahl2000_ru_b5_beta_h2",
       "quantity": "beta_H2",
-      "verdict": "falsified_hard_bound"
+      "verdict": "inconsistent_at_coverage"
     },
     {
       "bound_interpretation": "expanded_uncertainty",
@@ -189,7 +189,7 @@
       "verdict": "inconsistent_at_coverage"
     },
     {
-      "bound_interpretation": "hard_bound",
+      "bound_interpretation": "standard_uncertainty",
       "certificates_untouched": true,
       "comparisons": [
         {
@@ -200,7 +200,7 @@
             "0",
             "0"
           ],
-          "verdict": "falsified_hard_bound"
+          "verdict": "inconsistent_at_coverage"
         },
         {
           "cert_id": "obs_goodwin2024_fe210_theta_nhx__accumulated_NHx",
@@ -215,10 +215,10 @@
       ],
       "observation_id": "obs_goodwin2024_fe210_theta_nhx",
       "quantity": "theta_NHx",
-      "verdict": "falsified_hard_bound"
+      "verdict": "inconsistent_at_coverage"
     },
     {
-      "bound_interpretation": "hard_bound",
+      "bound_interpretation": "standard_uncertainty",
       "certificates_untouched": true,
       "comparisons": [
         {
@@ -229,7 +229,7 @@
             "79621104100217830704278799122523811154707805499/80640789897948556635619639520000000000000000000",
             "9952638014904894169567695020349530525410735642141/10080098737243569579452454930000000000000000000000"
           ],
-          "verdict": "falsified_hard_bound"
+          "verdict": "inconsistent_at_coverage"
         },
         {
           "cert_id": "obs_goodwin2024_ru1013_theta_n__clean",
@@ -244,7 +244,7 @@
       ],
       "observation_id": "obs_goodwin2024_ru1013_theta_n",
       "quantity": "theta_N_total",
-      "verdict": "falsified_hard_bound"
+      "verdict": "inconsistent_at_coverage"
     },
     {
       "bound_interpretation": "expanded_uncertainty",
@@ -276,7 +276,7 @@
       "verdict": "inconsistent_at_coverage"
     },
     {
-      "bound_interpretation": "hard_bound",
+      "bound_interpretation": "standard_uncertainty",
       "certificates_untouched": true,
       "comparisons": [
         {
@@ -287,7 +287,7 @@
             "0",
             "0"
           ],
-          "verdict": "falsified_hard_bound"
+          "verdict": "inconsistent_at_coverage"
         },
         {
           "cert_id": "obs_hunter2013_co3mo3n_inie__mobile_lattice",
@@ -302,10 +302,10 @@
       ],
       "observation_id": "obs_hunter2013_co3mo3n_inie",
       "quantity": "lattice_n15_fraction",
-      "verdict": "falsified_hard_bound"
+      "verdict": "inconsistent_at_coverage"
     },
     {
-      "bound_interpretation": "hard_bound",
+      "bound_interpretation": "standard_uncertainty",
       "certificates_untouched": true,
       "comparisons": [
         {
@@ -316,7 +316,7 @@
             "1",
             "1"
           ],
-          "verdict": "falsified_hard_bound"
+          "verdict": "inconsistent_at_coverage"
         },
         {
           "cert_id": "obs_kitano2015_ru_c12a7_alpha_n2_assumed__weak_N_assisted",
@@ -326,7 +326,7 @@
             "1",
             "1"
           ],
-          "verdict": "falsified_hard_bound"
+          "verdict": "inconsistent_at_coverage"
         },
         {
           "cert_id": "obs_kitano2015_ru_c12a7_alpha_n2_assumed__cage_buffer",
@@ -341,10 +341,10 @@
       ],
       "observation_id": "obs_kitano2015_ru_c12a7_alpha_n2_assumed",
       "quantity": "alpha_N2",
-      "verdict": "falsified_hard_bound"
+      "verdict": "inconsistent_at_coverage"
     },
     {
-      "bound_interpretation": "hard_bound",
+      "bound_interpretation": "standard_uncertainty",
       "certificates_untouched": true,
       "comparisons": [
         {
@@ -355,7 +355,7 @@
             "-12187223910367220693525807957/34469221265034678766384613034",
             "-2437444782073401917458654993/6893844253006992048272264738"
           ],
-          "verdict": "falsified_hard_bound"
+          "verdict": "inconsistent_at_coverage"
         },
         {
           "cert_id": "obs_kitano2015_ru_c12a7_beta_h2_assumed__weak_N_assisted",
@@ -365,7 +365,7 @@
             "-761234532028059498110938055/11489740421678226255461537678",
             "-2283703596083967388100281173/34469221265034960241361323690"
           ],
-          "verdict": "falsified_hard_bound"
+          "verdict": "inconsistent_at_coverage"
         },
         {
           "cert_id": "obs_kitano2015_ru_c12a7_beta_h2_assumed__cage_buffer",
@@ -380,7 +380,7 @@
       ],
       "observation_id": "obs_kitano2015_ru_c12a7_beta_h2_assumed",
       "quantity": "beta_H2",
-      "verdict": "falsified_hard_bound"
+      "verdict": "inconsistent_at_coverage"
     },
     {
       "bound_interpretation": "expanded_uncertainty",
@@ -412,7 +412,7 @@
       "verdict": "inconsistent_at_coverage"
     },
     {
-      "bound_interpretation": "hard_bound",
+      "bound_interpretation": "standard_uncertainty",
       "certificates_untouched": true,
       "comparisons": [
         {
@@ -423,7 +423,7 @@
             "-361686251342050825315075869/1057535571817158565272587834",
             "-32880568303822202567755383/96139597437924305578691822"
           ],
-          "verdict": "falsified_hard_bound"
+          "verdict": "inconsistent_at_coverage"
         },
         {
           "cert_id": "obs_ye2020_nilan_bulk_beta_h2__single_metal_assisted",
@@ -433,7 +433,7 @@
             "-52201241520705756590294813/1057535571817158565272587834",
             "-52201241520699159520528157/1057535571817167361365610042"
           ],
-          "verdict": "falsified_hard_bound"
+          "verdict": "inconsistent_at_coverage"
         },
         {
           "cert_id": "obs_ye2020_nilan_bulk_beta_h2__matched_direct",
@@ -458,10 +458,10 @@
       ],
       "observation_id": "obs_ye2020_nilan_bulk_beta_h2",
       "quantity": "beta_H2",
-      "verdict": "falsified_hard_bound"
+      "verdict": "inconsistent_at_coverage"
     },
     {
-      "bound_interpretation": "hard_bound",
+      "bound_interpretation": "standard_uncertainty",
       "certificates_untouched": true,
       "comparisons": [
         {
@@ -490,7 +490,7 @@
       "verdict": "consistent"
     },
     {
-      "bound_interpretation": "hard_bound",
+      "bound_interpretation": "standard_uncertainty",
       "certificates_untouched": true,
       "comparisons": [
         {
@@ -501,7 +501,7 @@
             "-361686251342050825315075869/1057535571817158565272587834",
             "-32880568303822202567755383/96139597437924305578691822"
           ],
-          "verdict": "falsified_hard_bound"
+          "verdict": "inconsistent_at_coverage"
         },
         {
           "cert_id": "obs_ye2020_nilan_np_beta_h2__single_metal_assisted",
@@ -511,7 +511,7 @@
             "-52201241520705756590294813/1057535571817158565272587834",
             "-52201241520699159520528157/1057535571817167361365610042"
           ],
-          "verdict": "falsified_hard_bound"
+          "verdict": "inconsistent_at_coverage"
         },
         {
           "cert_id": "obs_ye2020_nilan_np_beta_h2__matched_direct",
@@ -536,10 +536,10 @@
       ],
       "observation_id": "obs_ye2020_nilan_np_beta_h2",
       "quantity": "beta_H2",
-      "verdict": "falsified_hard_bound"
+      "verdict": "inconsistent_at_coverage"
     },
     {
-      "bound_interpretation": "hard_bound",
+      "bound_interpretation": "standard_uncertainty",
       "certificates_untouched": true,
       "comparisons": [
         {

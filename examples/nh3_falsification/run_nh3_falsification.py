@@ -59,11 +59,20 @@ def protocol_conditions(src):
 
 
 def observation(ident, src):
-    """All reported spreads are expanded before clipping FE to its physical range."""
+    """Only instrument limits are hard bounds. Assumed envelopes carry unit coverage."""
     values = list(map(Q, src["raw_values"]))
     q = src["quantity"]
     margin = Q(src["assumed_margin"])
     spread = src["reported_plus_minus"]
+    uncertainty = src["uncertainty_type"]
+    if spread is not None:
+        interpretation, coverage = "expanded_uncertainty", "2"
+    elif uncertainty == "instrument_spec":
+        interpretation, coverage = "hard_bound", None
+    elif uncertainty == "assumed":
+        interpretation, coverage = "standard_uncertainty", "1"
+    else:
+        raise ValueError(f"missing spread for {uncertainty}")
     lower, upper = min(values)-margin, max(values)+margin
     if spread is not None:
         x, = values
@@ -78,8 +87,8 @@ def observation(ident, src):
             raise ValueError("Andersen charge premise insufficient")
         lower, upper = 0, Q(1, 1000)
     elif q in ("theta_N_total", "theta_NHx"):
-        upper = sum(values)/100
-        lower = 0 if q == "theta_N_total" else upper
+        # The one-sided AP-XPS limits already include the calibration allowance.
+        lower, upper = map(Q, src["assumed_interval_ML"])
     elif q == "lattice_n15_fraction":
         lower, upper = lower/100, upper/100
     domain = {k: dict(lower=str(Q(lo)), upper=str(Q(hi)), unit=unit)
@@ -87,9 +96,8 @@ def observation(ident, src):
     domain.update(protocol_conditions(src))
     record = dict(schema="observable_observation@1", observation_id=ident, quantity=q,
                   unit=src["unit"], operating_conditions=domain, value_lower=str(lower),
-                  value_upper=str(upper), uncertainty_type=src["uncertainty_type"],
-                  bound_interpretation="expanded_uncertainty" if spread is not None else "hard_bound",
-                  coverage_factor="2" if spread is not None else None, dataset_doi=src["doi"],
+                  value_upper=str(upper), uncertainty_type=uncertainty,
+                  bound_interpretation=interpretation, coverage_factor=coverage, dataset_doi=src["doi"],
                   dataset_license="not specified in audit", data_sha256=lab_canonical_sha256(src),
                   source=f"sources/{ident}.excerpt.json")
     validate_lab_contract(record)
@@ -182,7 +190,11 @@ def scenarios(ident, src):
         return [("N_saturated", th.NH3_AssociativeDistal(K_N2=1000, p_NH3=0), ()), ("clean", clean, ())]
     if group == "ye2020":
         key = ident.replace("gamma_nh3", "beta_h2")
-        beta = Q(read(HERE / "sources" / (key + ".excerpt.json"))["raw_values"][0])
+        # Use the sample's beta for calibration even when the evidence spans both morphologies.
+        beta_src = read(HERE / "sources" / (key + ".excerpt.json"))
+        samples = beta_src.get("raw_value_morphologies", [beta_src["protocol"]["morphology"]])
+        orders = dict(zip(samples, beta_src["raw_values"], strict=True))
+        beta = Q(orders[protocol["morphology"]])
         direct, distal = calibrated_pair(beta)
         pair = [("matched_direct", direct, ()), ("matched_distal", distal, ())]
         if src["quantity"] == "gamma_NH3":

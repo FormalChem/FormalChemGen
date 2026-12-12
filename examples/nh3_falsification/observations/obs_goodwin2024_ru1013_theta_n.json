@@ -1,7 +1,7 @@
 {
-  "bound_interpretation": "hard_bound",
-  "coverage_factor": null,
-  "data_sha256": "ab35b066a56c313c7430c27ed976dff12cbda616436d18e445923d4da1764f49",
+  "bound_interpretation": "standard_uncertainty",
+  "coverage_factor": "1",
+  "data_sha256": "d6e1d9d1ed98f87ae4f4fb9e326164ae09141a45fd381f13ff941073e002389e",
   "dataset_doi": "10.1038/s41586-023-06844-5",
   "dataset_license": "not specified in audit",
   "observation_id": "obs_goodwin2024_ru1013_theta_n",
@@ -28,5 +28,5 @@
   "uncertainty_type": "assumed",
   "unit": "1",
   "value_lower": "0",
-  "value_upper": "7/1000"
+  "value_upper": "3/100"
 }

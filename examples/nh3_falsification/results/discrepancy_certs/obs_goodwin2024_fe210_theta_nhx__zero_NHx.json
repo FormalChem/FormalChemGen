@@ -1,7 +1,7 @@
 {
   "cert_id": "obs_goodwin2024_fe210_theta_nhx__zero_NHx",
   "checker_backend": "python_interval",
-  "delta_bound": "23/125",
+  "delta_bound": "0",
   "delta_semantics": "observable_residual",
   "delta_space": "linear",
   "domain": {
@@ -21,14 +21,14 @@
       "upper": "5000"
     }
   },
-  "empirical_verdict": "falsified_hard_bound",
-  "envelope_H": "23/125",
-  "envelope_L": "-23/125",
+  "empirical_verdict": "inconsistent_at_coverage",
+  "envelope_H": "0",
+  "envelope_L": "0",
   "initial_bound_d0": null,
   "input_bound_dU": null,
   "input_digests": {
     "mechanism_ref_sha256": "c58d458324141c11c4a4da17d8d1f8f76d811ad15628995e211371076f0bd30e",
-    "observations_sha256": "77569c5ad6ec5bcbb9c3e00d9a2044534b9b62bf8dfb511d8f25dc29552874e4",
+    "observations_sha256": "ba2f18bc5c94c912ec259cf58e8bc2e2dbb09458003530867fdde3e2fb027dc8",
     "parameter_intervals_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "lean_certificate_path": null,

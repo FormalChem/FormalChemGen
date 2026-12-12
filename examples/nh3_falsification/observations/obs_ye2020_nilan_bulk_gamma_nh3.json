@@ -1,7 +1,7 @@
 {
-  "bound_interpretation": "hard_bound",
-  "coverage_factor": null,
-  "data_sha256": "ab733eefecc1e8c60a0aeaf2ecad59a8fa94d7ee3a7ac9066f865a7abd145f49",
+  "bound_interpretation": "standard_uncertainty",
+  "coverage_factor": "1",
+  "data_sha256": "32b536a2cdd26963171d64c4fd92dc07a12de6745fd8785b31802bd873b13510",
   "dataset_doi": "10.1038/s41586-020-2464-9",
   "dataset_license": "not specified in audit",
   "observation_id": "obs_ye2020_nilan_bulk_gamma_nh3",
@@ -18,5 +18,5 @@
   "uncertainty_type": "assumed",
   "unit": "1",
   "value_lower": "-9/5",
-  "value_upper": "-9/5"
+  "value_upper": "-17/10"
 }

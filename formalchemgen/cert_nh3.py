@@ -261,14 +261,19 @@ _AQUEOUS = ("""∀ j k c ε : ℝ, 0 < j → 0 < k → 0 < c → 0 < ε →
 rw [div_lt_iff₀ (by positivity)] at h ⊢
 linarith""")
 
-_BULK = ("""(∀ U E j side : ℝ, E < U → (if U ≤ E then j/(j+side) else 0) = 0) ∧
-(∀ η side : ℚ, η = 8/100 → 0 ≤ side → 1/(1+η+side) ≤ 25/27 ∧ (25:ℚ)/27 < 94/100)""",
+# Without stored Li, the NRR current cannot exceed the deposition current.
+_BULK = ("""(∀ U E jDep jN side : ℝ, E < U → (0 < jDep → U ≤ E) →
+  0 ≤ jN → jN ≤ jDep → jN = 0 ∧ jN/(jN+side) = 0) ∧
+(∀ jN jLoss : ℚ, 0 < jN → (8/100)*jN ≤ jLoss →
+  jN/(jN+jLoss) ≤ 25/27 ∧ (25/27 : ℚ) < 94/100)""",
 """constructor
-· intro U E j side h
-  simp [not_le.mpr h]
-· intro η side h hs
-  subst η
-  exact ⟨(div_le_iff₀ (by positivity)).2 (by linarith), by norm_num⟩""")
+· intro U E jDep jN side hu hdep hn hbalance
+  have hd : jDep ≤ 0 := not_lt.mp fun h => (not_le.mpr hu) (hdep h)
+  have hz : jN = 0 := le_antisymm (hbalance.trans hd) hn
+  exact ⟨hz, by simp [hz]⟩
+· intro jN jLoss hn hl
+  have hd : 0 < jN+jLoss := by linarith
+  exact ⟨(div_le_iff₀ hd).2 (by linarith), by norm_num⟩""")
 
 _ALLOY = ("""∀ R T F a E k supply side : ℝ, 0 < R → 0 < T → 0 < F → 0 < a → a < 1 →
   0 < k → 0 < supply → 0 ≤ side →

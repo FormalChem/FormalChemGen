@@ -18,7 +18,7 @@
   "input_bound_dU": null,
   "input_digests": {
     "mechanism_ref_sha256": "8778667eb7d7389429a4a0e1f1eb6508eba0b6c7439fdb9325ba80aaa4c0257f",
-    "observations_sha256": "27a6d24e7906d603f68190bd506ff8b94349636a60a11f039604be9a8f7149d0",
+    "observations_sha256": "345461a8354bb3df2be0032d4c1a0cd025b95821f57eadf9539ae7c3de45373e",
     "parameter_intervals_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "lean_certificate_path": null,
