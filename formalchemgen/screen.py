@@ -15,6 +15,9 @@ def _check_ports(graph: MechanismGraph) -> CheckResult:
     if len(graph.node_map()) != len(graph.nodes):
         return CheckResult(check, False, "Duplicate node ID")
     for node in graph.nodes:
+        ids = [c.constraint_id for c in node.derived_constraints]
+        if len(set(ids)) != len(ids):
+            return CheckResult(check, False, f"Duplicate constraint ID on {node.node_id}")
         for direction, group in (("in", node.inputs), ("out", node.outputs)):
             for port in group:
                 key = (node.node_id, direction, port.name)
@@ -132,6 +135,17 @@ def _check_parameters(graph):
     for name in bounds:
         if name not in parameters:
             return CheckResult(check, False, f"Bound has no parameter {name!r}")
+    for node in graph.nodes:
+        seen = set()
+        for declaration in node.calibrated_params:
+            name = declaration.parameter
+            if name in seen or name not in parameters:
+                return CheckResult(check, False, f"Duplicate or unknown calibrated parameter {name!r} on {node.node_id}")
+            seen.add(name)
+            lo, hi = declaration.lower, declaration.upper
+            if (lo is not None and hi is not None and lo > hi
+                    or any(x is not None and not bounds[name].contains(x) for x in (lo, hi))):
+                return CheckResult(check, False, f"Inadmissible calibration interval for {name!r} on {node.node_id}")
     spec = graph.kinetic_spec
     for name, value in spec_parameters(spec):
         if parameters.get(name) != value:

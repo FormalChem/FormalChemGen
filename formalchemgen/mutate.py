@@ -81,6 +81,7 @@ def _signature(ports):
 
 
 def _node_content(node):
+    # Descriptive metadata and multiscale declarations alone do not constitute a mutation.
     return node.kind, _signature(node.inputs), _signature(node.outputs), node.reactions
 
 
@@ -173,10 +174,13 @@ def compose_vht_by_addition(vh_parent: MechanismGraph) -> MechanismGraph:
 def mutate_vh_asymmetric_by_substitution(
     vh_parent: MechanismGraph, alpha_v: Fraction = Fraction(7, 20),
 ) -> MechanismGraph:
+    old = vh_parent.node_map()["bv_drive"]
     drive = build_asymmetric_bv_drive_node(alpha_v)
-    metadata = dict(vh_parent.node_map()["bv_drive"].metadata)
+    metadata = dict(old.metadata)
     metadata.update(alpha_V=str(Fraction(alpha_v)), alpha_H=str(vh_parent.kinetic_spec.alpha_H))
-    drive = replace(drive, metadata=metadata)
+    # Changing a transfer coefficient retains the parent's topology and declarations.
+    drive = replace(drive, label=old.label, metadata=metadata, scale_layer=old.scale_layer,
+                    derived_constraints=old.derived_constraints, calibrated_params=old.calibrated_params)
     return substitution(vh_parent, "bv_drive", drive, param_updates={"alpha_V": alpha_v},
                         name="VH_Asymmetric")
 

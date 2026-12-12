@@ -1,5 +1,11 @@
 """Lean statements and proofs for the four-step OER cycle and catalytic reactor."""
 
+from textwrap import indent
+
+from .certificate import (
+    _CYCLE_PROOF, _SURFACE_HEADER, _SURFACE_OPEN, _site_conservation,
+    _site_conservation_proof, _surface_net,
+)
 from .schema import (
     DIMENSIONLESS, ELECTRIC_POTENTIAL, FIRST_ORDER_RATE, MOLAR_CHARGE, MOLAR_ENERGY,
     MOLAR_ENTROPY, PRESSURE, RECIPROCAL_PRESSURE, TEMPERATURE, TIME_DIM,
@@ -45,7 +51,6 @@ def oer_equilibrium_zero_flux_stmt : Prop :=
   ∀ u v : Fin 4 → ℝ, (∀ i, 0 < u i) → (∀ i, 0 < v i) →
     ((∏ i, u i) = (∏ i, v i) → oerNetFlux u v = 0) ∧
     ((∏ i, v i) < (∏ i, u i) → 0 < oerNetFlux u v)
-end
 """
 
 
@@ -140,7 +145,6 @@ def reactor_semenov_runaway_boundary_stmt : Prop :=
       (semenovResidual ψ θ = 0 ↔ θ = lo ∨ θ = hi) ∧
       (0 < semenovResidual ψ θ ↔ θ < lo ∨ hi < θ) ∧
       (semenovResidual ψ θ < 0 ↔ lo < θ ∧ θ < hi))
-end
 """
 
 
@@ -162,24 +166,138 @@ theorem reactor_pfr_beats_ncstr : reactor_pfr_beats_ncstr_stmt := by
         (mul_nonneg (hK 1).le (hp 1))))
   exact ⟨hEff, tauPFRFirstOrder_lt_tauNCSTRFirstOrder hEff hX hN⟩
 
-theorem reactor_semenov_runaway_boundary : reactor_semenov_runaway_boundary_stmt :=
-  ⟨semenov_mul_exp_le, fun _ h => semenov_no_steady_of_gt h,
+theorem reactor_semenov_runaway_boundary : reactor_semenov_runaway_boundary_stmt := by
+  exact ⟨semenov_mul_exp_le, fun _ h => semenov_no_steady_of_gt h,
     fun _ h => semenov_unique_steady_of_eq h, fun _ h hc => semenov_two_steady_of_lt h hc⟩
 """
 
 
-_OER_IMPORTS = """import ChemPaperLib.SurfaceAndCatalysis.Simplex
+_OER_IMPORTS = """import ChemPaperLib.Composition.OpenNetworks
+import ChemPaperLib.SurfaceAndCatalysis.Simplex
 import ChemPaperLib.Electrochemistry.ButlerVolmer
 import ChemPaperLib.Electrochemistry.NernstEquation"""
 
 _OER_OPEN = """open ChemPaperLib.SurfaceAndCatalysis ChemPaperLib.Electrochemistry
 open ChemPaperLib.Kinetics.ArrheniusLaw NernstEquation"""
 
-_REACTOR_IMPORTS = """import ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm
+_REACTOR_IMPORTS = """import ChemPaperLib.Composition.WiringDiagrams
+import ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm
 import ChemPaperLib.ChemicalEngineering.Reactors"""
 
 _REACTOR_OPEN = """open ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm
 open ChemPaperLib.Kinetics.ArrheniusLaw ChemPaperLib.ChemicalEngineering.Reactors"""
+
+
+_OER_COMPOSITION = f"""open OpenNetworks
+
+def oerCoeff (s : Side) (t p : Fin 4) : ℕ :=
+  match s with
+  | .input => oerSurfaceNet.input p t
+  | .output => oerSurfaceNet.output p t
+
+abbrev oerHalf (offset : Fin 4) : Network (Fin 4) (Fin 4) where
+  Place := Fin 4
+  Transition := Fin 2
+  stoich s t := Finsupp.equivFunOnFinite.symm (oerCoeff s (offset + Fin.castLE (by decide) t))
+  inlet := Function.Embedding.refl _
+  outlet := Function.Embedding.refl _
+
+abbrev oerFirstHalf := oerHalf 0
+abbrev oerSecondHalf := oerHalf 2
+abbrev oerJoined := OpenNetworks.compose oerFirstHalf oerSecondHalf
+
+def oer_surface_site_conservation_stmt : Prop :=
+  {_site_conservation('oerSurfaceNet')}
+
+-- The open-network coefficients and the Petri-net cycle are parallel claims.
+-- This conjunction makes no identification of the two network formalisms.
+def oer_open_network_composition_and_cycle_stmt : Prop :=
+  (∀ (s : Side) (t : Fin 2 ⊕ Fin 2) (p : Fin 4),
+    oerJoined.stoich s t (leftPlace oerFirstHalf oerSecondHalf p) =
+      oerCoeff s (t.elim (fun i => (0 : Fin 4) + Fin.castLE (by decide) i)
+                         (fun i => (2 : Fin 4) + Fin.castLE (by decide) i)) p) ∧
+  CyclicallyRealizable oerSurfaceNet ![1, 1, 1, 1]
+"""
+
+_OER_COMPOSITION_PROOFS = f"""open OpenNetworks
+
+theorem oer_surface_site_conservation : oer_surface_site_conservation_stmt := by
+{indent(_site_conservation_proof('oerSurfaceNet'), '  ')}
+
+theorem oer_open_network_composition_and_cycle : oer_open_network_composition_and_cycle_stmt := by
+  constructor
+  · intro s t p
+    have h := OpenNetworks.compose_stoich oerFirstHalf oerSecondHalf s
+    cases t with
+    | inl i => exact (h.1 i p).trans (Finsupp.equivFunOnFinite_symm_apply_apply _ _)
+    | inr i =>
+      rw [show leftPlace oerFirstHalf oerSecondHalf p = rightPlace oerFirstHalf oerSecondHalf p from
+        glue_boundary oerFirstHalf.outlet oerSecondHalf.inlet p]
+      exact (h.2 i p).trans (Finsupp.equivFunOnFinite_symm_apply_apply _ _)
+  ·
+{indent(_CYCLE_PROOF, '    ')}
+"""
+
+_WIRING_OPEN = """open WiringDiagrams CategoryTheory
+attribute [local instance 2000] Classical.propDecidable"""
+
+_REACTOR_COMPOSITION = f"""-- The active branch uses adsorb_A and surface_isom. The forward projection
+-- has no return transition from the inhibited state reached by adsorb_I.
+def reactor_surface_site_conservation_and_cycle_stmt : Prop :=
+  ({_site_conservation('reactorSurfaceNet')}) ∧
+  CyclicallyRealizable reactorSurfaceNet ![1, 0, 1]
+
+{_WIRING_OPEN}
+
+-- Input 0 is k_eff. Outputs 0 and 1 are tau_pfr and tau_ncstr.
+abbrev sizingInterface : Interface := ⟨1, 2⟩
+abbrev sizingShell : Diagram Unit sizingInterface :=
+  fun _ => ⟨sizingInterface, 𝟙 _, 𝟙 _⟩
+abbrev sizingBranches : Diagram (Fin 2) (sizingShell ()).box :=
+  fun j => ⟨⟨1, 1⟩, singleWire (0 : Fin 1) 0, singleWire 0 j⟩
+abbrev sizingSystems : Assignment sizingBranches := fun _ => singleWire 0 0
+abbrev sizingPorts : System sizingInterface := .ofRel Set.univ
+abbrev shellSystems : Assignment sizingShell := fun _ => sizingPorts
+abbrev expandedSizing :=
+  eval (substitute sizingShell () sizingBranches)
+    (paste sizingShell () sizingBranches shellSystems sizingSystems)
+
+-- Port reachability only. Dimensions and the Semenov boundary have separate theorems.
+def reactor_wiring_reachability_stmt : Prop :=
+  expandedSizing = WiringDiagrams.eval sizingShell shellSystems ∧
+  ∀ y : Fin 2, ((0 : Fin 1), y) ∈ expandedSizing.rel
+"""
+
+_REACTOR_COMPOSITION_PROOFS = f"""theorem reactor_surface_site_conservation_and_cycle : reactor_surface_site_conservation_and_cycle_stmt := by
+  constructor
+  ·
+{indent(_site_conservation_proof('reactorSurfaceNet'), '    ')}
+  ·
+{indent(_CYCLE_PROOF, '    ')}
+
+{_WIRING_OPEN}
+
+theorem reactor_wiring_reachability : reactor_wiring_reachability_stmt := by
+  have hinner : eval sizingBranches sizingSystems = sizingPorts := by
+    apply RelCat.Hom.ext
+    ext ⟨x, y⟩
+    constructor
+    · intro _
+      trivial
+    · intro _
+      exact ⟨y, 0, ⟨@Subsingleton.elim (Fin 1) inferInstance x 0, rfl⟩, 0, ⟨rfl, rfl⟩, rfl, rfl⟩
+  have hu : Function.update shellSystems () (eval sizingBranches sizingSystems) = shellSystems := by
+    funext i
+    cases i
+    rw [Function.update_self]
+    exact hinner
+  have h := WiringDiagrams.eval_substitute sizingShell () sizingBranches shellSystems sizingSystems
+  rw [hu] at h
+  refine ⟨h, ?_⟩
+  rw [show expandedSizing = sizingPorts from h.trans (eval_identity sizingPorts)]
+  intro y
+  trivial
+"""
 
 
 def render_statement(graph: MechanismGraph, matrices: str, wires: list[str]) -> str:
@@ -188,9 +306,16 @@ def render_statement(graph: MechanismGraph, matrices: str, wires: list[str]) -> 
     thermal_energy = (MOLAR_ENTROPY, TEMPERATURE, MOLAR_ENERGY)
     if family == "oer_surface":
         imports, namespaces, statements = _OER_IMPORTS, _OER_OPEN, _OER_STATEMENTS
+        net, composition = "oerSurfaceNet", _OER_COMPOSITION
         identities = ((MOLAR_CHARGE, ELECTRIC_POTENTIAL, MOLAR_ENERGY), thermal_energy)
     elif family == "catalytic_reactor":
         imports, namespaces, statements = _REACTOR_IMPORTS, _REACTOR_OPEN, _REACTOR_STATEMENTS
+        net, composition = "reactorSurfaceNet", _REACTOR_COMPOSITION
+        # Bind the named ports of the fixed Lean sizing diagram to this graph.
+        driven = {w.target_node for w in graph.wires if w.target_port == w.carrier == "k_eff"}
+        if not any(n.node_id in driven and {"tau_pfr", "tau_ncstr"}.issubset(p.name for p in n.outputs)
+                   for n in graph.nodes):
+            raise ValueError("missing reactor sizing connection from k_eff to tau_pfr and tau_ncstr")
         identities = ((RECIPROCAL_PRESSURE, PRESSURE, DIMENSIONLESS),
                       (FIRST_ORDER_RATE, TIME_DIM, DIMENSIONLESS), thermal_energy)
     else:
@@ -198,7 +323,8 @@ def render_statement(graph: MechanismGraph, matrices: str, wires: list[str]) -> 
     physical = [f"{a.to_lean_expr()} + {b.to_lean_expr()} = {c.to_lean_expr()}"
                 for a, b, c in identities]
     dimensions = " ∧\n  ".join([*wires, *physical])
-    return f"""import ChemPaperLib.Foundations.Units
+    return f"""{_SURFACE_HEADER}
+import ChemPaperLib.Foundations.Units
 import ChemPaperLib.Foundations.Stoichiometry
 import ChemPaperLib.Kinetics.ArrheniusLaw
 {imports}
@@ -208,6 +334,7 @@ import Mathlib.Data.Fin.VecNotation
 noncomputable section
 open ChemPaperLib.Foundations.Units ChemPaperLib.Foundations.Stoichiometry
 {namespaces}
+{_SURFACE_OPEN}
 
 {matrices}
 
@@ -216,7 +343,12 @@ def {balance_stmt} : Prop := ElementBalanced elemMatrix stoichMatrix
 def {ports_stmt} : Prop :=
   {dimensions}
 
-{statements}"""
+{statements}
+{_surface_net(graph, net)}
+
+{composition}
+end
+"""
 
 
 def render_proof(graph: MechanismGraph, module_prefix: str) -> str:
@@ -224,8 +356,10 @@ def render_proof(graph: MechanismGraph, module_prefix: str) -> str:
     (balance, balance_stmt), (ports, ports_stmt) = required_theorems_for_mechanism(graph)[:2]
     if family == "oer_surface":
         namespaces, proofs = _OER_OPEN, _OER_PROOFS
+        composition = _OER_COMPOSITION_PROOFS
     elif family == "catalytic_reactor":
         namespaces, proofs = _REACTOR_OPEN, _REACTOR_PROOFS
+        composition = _REACTOR_COMPOSITION_PROOFS
     else:
         raise ValueError(f"unsupported mechanism family: {family!r}")
     return f"""import {module_prefix}Statement
@@ -234,6 +368,7 @@ import Mathlib.Tactic.LinearCombination
 
 open ChemPaperLib.Foundations.Units
 {namespaces}
+{_SURFACE_OPEN}
 
 theorem {balance} : {balance_stmt} := by
   intro e r
@@ -242,7 +377,9 @@ theorem {balance} : {balance_stmt} := by
 theorem {ports} : {ports_stmt} := by
   unfold {ports_stmt}
   repeat' apply And.intro
-  all_goals funext i <;> cases i <;>
-    norm_num [base, Pi.add_apply, Pi.smul_apply, Pi.zero_apply]
+  all_goals
+    funext i
+    cases i <;> norm_num [base, Pi.add_apply, Pi.smul_apply, Pi.zero_apply]
 
-{proofs}"""
+{proofs}
+{composition}"""

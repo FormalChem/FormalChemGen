@@ -3,6 +3,7 @@
 import math
 import tempfile
 from collections.abc import Callable, Mapping, Sequence
+from contextlib import nullcontext
 from dataclasses import replace
 from fractions import Fraction
 from numbers import Real
@@ -116,6 +117,7 @@ def run_discovery(
     verify_certificates: bool = True,
     formalchem_root: Path | str | None = None,
     diagram_dir: Path | str | None = None,
+    cert_dir: Path | str | None = None,
 ) -> DiscoveryReport:
     """Rank passing graphs lexicographically and mark all nondominated objective vectors."""
     if not candidates:
@@ -131,7 +133,7 @@ def run_discovery(
     eligible, rejected = [], []
     diagram_evidence = {}
     all_keys = None
-    with tempfile.TemporaryDirectory() as tmp:
+    with (tempfile.TemporaryDirectory() if cert_dir is None else nullcontext(cert_dir)) as tmp:
         for digest, graph in unique.items():
             screen = screen_mechanism(graph)
             verification = simulation = None
@@ -141,11 +143,22 @@ def run_discovery(
             else:
                 if verify_certificates:
                     directory = Path(tmp) / candidate_artifact_dirname(graph)
-                    manifest = generate_certificate(graph, directory, certificate_module_prefix(graph),
+                    prefix = certificate_module_prefix(graph)
+                    manifest = generate_certificate(graph, directory, prefix,
                                                     formalchem_root=formalchem_root)
                     verification = verify_certificate(directory, manifest, graph, formalchem_root=formalchem_root,
                                                       verify_canonical_regeneration=True)
                     verified += verification.status == STATUS_CERT_VERIFIED
+                    if cert_dir is not None and verification.status == STATUS_CERT_VERIFIED:
+                        # Lean imports require the prefixed filenames. Publish portable
+                        # relative aliases only after kernel verification succeeds.
+                        with tempfile.TemporaryDirectory(dir=directory) as staging:
+                            for alias, target in (("Statement.lean", prefix + "Statement.lean"),
+                                                  ("Proof.lean", prefix + "Proof.lean"),
+                                                  ("manifest.json", manifest.name)):
+                                link = Path(staging) / alias
+                                link.symlink_to(target)
+                                link.replace(directory / alias)
                 if verification is None or verification.status == STATUS_CERT_VERIFIED:
                     simulation = simulate_mechanism(graph)
                     if simulation.status == STATUS_SIM_PASSED:
