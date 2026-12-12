@@ -1,0 +1,27 @@
+{
+  "bound_interpretation": "hard_bound",
+  "coverage_factor": null,
+  "data_sha256": "b3a7557a1a9efdfa1d6bc8076870d643816b5cc32c14dbe6190fd6405f096051",
+  "dataset_doi": "10.1038/s41586-019-1260-x",
+  "dataset_license": "not specified in audit",
+  "observation_id": "obs_andersen2019_aq_enrr_fe_upper",
+  "operating_conditions": {
+    "T_temp": {
+      "lower": "298",
+      "unit": "K",
+      "upper": "298"
+    },
+    "charge_min": {
+      "lower": "637/500",
+      "unit": "C",
+      "upper": "637/500"
+    }
+  },
+  "quantity": "faradaic_efficiency",
+  "schema": "observable_observation@1",
+  "source": "sources/obs_andersen2019_aq_enrr_fe_upper.excerpt.json",
+  "uncertainty_type": "instrument_spec",
+  "unit": "1",
+  "value_lower": "0",
+  "value_upper": "1/1000"
+}

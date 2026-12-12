@@ -1,0 +1,22 @@
+{
+  "bound_interpretation": "hard_bound",
+  "coverage_factor": null,
+  "data_sha256": "eeecb0c43ecf97e93313a582e57426e5b1af431f85ba0d4cf14b1af44db8606a",
+  "dataset_doi": "10.1038/s41586-020-2464-9",
+  "dataset_license": "not specified in audit",
+  "observation_id": "obs_ye2020_nilan_bulk_beta_h2",
+  "operating_conditions": {
+    "nanoparticle": {
+      "lower": "0",
+      "unit": "1",
+      "upper": "0"
+    }
+  },
+  "quantity": "beta_H2",
+  "schema": "observable_observation@1",
+  "source": "sources/obs_ye2020_nilan_bulk_beta_h2.excerpt.json",
+  "uncertainty_type": "assumed",
+  "unit": "1",
+  "value_lower": "7/5",
+  "value_upper": "7/5"
+}

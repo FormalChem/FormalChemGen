@@ -1,0 +1,572 @@
+{
+  "aggregation": "First hypothesis per observation. Comparison counts include controls.",
+  "certificates_untouched": true,
+  "checker_backend": "python_interval",
+  "comparison_counts": {
+    "consistent": 21,
+    "falsified_hard_bound": 14,
+    "inconclusive": 0,
+    "inconsistent_at_coverage": 5
+  },
+  "counts": {
+    "consistent": 2,
+    "falsified_hard_bound": 10,
+    "inconclusive": 0,
+    "inconsistent_at_coverage": 4
+  },
+  "family_extension": {
+    "downstream_enum_update_required": true,
+    "families": [
+      "nh3_thermal",
+      "nh3_electro"
+    ],
+    "producer": "FormalChemGen@0.4.0"
+  },
+  "observations": [
+    {
+      "bound_interpretation": "hard_bound",
+      "certificates_untouched": true,
+      "comparisons": [
+        {
+          "cert_id": "obs_andersen2019_aq_enrr_conc_upper__high_selectivity_aqueous_CHE",
+          "hypothesis": "high_selectivity_aqueous_CHE",
+          "mechanism_ref_id": "fcg:c5c20621117dd87fb222100941169823b7ac0a3f1c761c592dc817feafd21738",
+          "model_interval": [
+            "408744/25",
+            "408744/25"
+          ],
+          "verdict": "falsified_hard_bound"
+        },
+        {
+          "cert_id": "obs_andersen2019_aq_enrr_conc_upper__HER_dominated_aqueous_CHE",
+          "hypothesis": "HER_dominated_aqueous_CHE",
+          "mechanism_ref_id": "fcg:a7f9e43ab7b42e02680ca0b096a1cded8d977f4d8d7271e4a76c14ff98ebdb76",
+          "model_interval": [
+            "51093/31250",
+            "51093/31250"
+          ],
+          "verdict": "consistent"
+        }
+      ],
+      "observation_id": "obs_andersen2019_aq_enrr_conc_upper",
+      "quantity": "nh3_conc_ppb",
+      "verdict": "falsified_hard_bound"
+    },
+    {
+      "bound_interpretation": "hard_bound",
+      "certificates_untouched": true,
+      "comparisons": [
+        {
+          "cert_id": "obs_andersen2019_aq_enrr_fe_upper__high_selectivity_aqueous_CHE",
+          "hypothesis": "high_selectivity_aqueous_CHE",
+          "mechanism_ref_id": "fcg:c5c20621117dd87fb222100941169823b7ac0a3f1c761c592dc817feafd21738",
+          "model_interval": [
+            "30/31",
+            "30/31"
+          ],
+          "verdict": "falsified_hard_bound"
+        },
+        {
+          "cert_id": "obs_andersen2019_aq_enrr_fe_upper__HER_dominated_aqueous_CHE",
+          "hypothesis": "HER_dominated_aqueous_CHE",
+          "mechanism_ref_id": "fcg:a7f9e43ab7b42e02680ca0b096a1cded8d977f4d8d7271e4a76c14ff98ebdb76",
+          "model_interval": [
+            "3/20003",
+            "3/20003"
+          ],
+          "verdict": "consistent"
+        }
+      ],
+      "observation_id": "obs_andersen2019_aq_enrr_fe_upper",
+      "quantity": "faradaic_efficiency",
+      "verdict": "falsified_hard_bound"
+    },
+    {
+      "bound_interpretation": "hard_bound",
+      "certificates_untouched": true,
+      "comparisons": [
+        {
+          "cert_id": "obs_dahl2000_ru_b5_beta_h2__negligible_H_competition",
+          "hypothesis": "negligible_H_competition",
+          "mechanism_ref_id": "fcg:9169390f791a07579150aef034c5209a48b444b40723bffaac5b96214ffed4de",
+          "model_interval": [
+            "-86602540378443864677/10086602540378443864677",
+            "-21650635094610966169/2521650635094610966169"
+          ],
+          "verdict": "falsified_hard_bound"
+        },
+        {
+          "cert_id": "obs_dahl2000_ru_b5_beta_h2__H_poisoned_direct",
+          "hypothesis": "H_poisoned_direct",
+          "mechanism_ref_id": "fcg:54df12c20e564cf5adb9a2ad830c9f5887a3c77f5e6354aa2f06c7c101d66a9a",
+          "model_interval": [
+            "-1/2",
+            "-1/2"
+          ],
+          "verdict": "consistent"
+        },
+        {
+          "cert_id": "obs_dahl2000_ru_b5_beta_h2__H_poisoned_assisted",
+          "hypothesis": "H_poisoned_assisted",
+          "mechanism_ref_id": "fcg:effa00418d863cd9bb13d107da215fd0f74e6056b9d1ebdbca2368a2c9681634",
+          "model_interval": [
+            "-7/16",
+            "-7/16"
+          ],
+          "verdict": "consistent"
+        }
+      ],
+      "observation_id": "obs_dahl2000_ru_b5_beta_h2",
+      "quantity": "beta_H2",
+      "verdict": "falsified_hard_bound"
+    },
+    {
+      "bound_interpretation": "expanded_uncertainty",
+      "certificates_untouched": true,
+      "comparisons": [
+        {
+          "cert_id": "obs_du2022_linrr_highfe__bulk_loss_8_percent",
+          "hypothesis": "bulk_loss_8_percent",
+          "mechanism_ref_id": "fcg:382e52ffbe7c1bf07d23cfb69b9453e09f10ea85fb198161d51434260fff168d",
+          "model_interval": [
+            "0",
+            "25/27"
+          ],
+          "verdict": "inconsistent_at_coverage"
+        },
+        {
+          "cert_id": "obs_du2022_linrr_highfe__unthrottled_HER",
+          "hypothesis": "unthrottled_HER",
+          "mechanism_ref_id": "fcg:fd09788bc13e3614210a4ed9392799562520f444b2dd6d8cf8bd2f9cb081a953",
+          "model_interval": [
+            "9/11",
+            "9/11"
+          ],
+          "verdict": "inconsistent_at_coverage"
+        },
+        {
+          "cert_id": "obs_du2022_linrr_highfe__low_loss_alloy",
+          "hypothesis": "low_loss_alloy",
+          "mechanism_ref_id": "fcg:945225d77f71b043fddeb877ae956a662c43af2ebea9887552d36be2936b2657",
+          "model_interval": [
+            "889390591922356687105650/907803403760803820847763",
+            "14230249470757706993999550/14524854460172861133879541"
+          ],
+          "verdict": "consistent"
+        }
+      ],
+      "observation_id": "obs_du2022_linrr_highfe",
+      "quantity": "faradaic_efficiency",
+      "verdict": "inconsistent_at_coverage"
+    },
+    {
+      "bound_interpretation": "expanded_uncertainty",
+      "certificates_untouched": true,
+      "comparisons": [
+        {
+          "cert_id": "obs_fu2023_hor_flow_fe__sacrificial_anode_required",
+          "hypothesis": "sacrificial_anode_required",
+          "mechanism_ref_id": "fcg:cb845b8226e4eabb087907a201daa5328715c491888c93d051572324abdbb8bb",
+          "model_interval": [
+            "0",
+            "0"
+          ],
+          "verdict": "inconsistent_at_coverage"
+        },
+        {
+          "cert_id": "obs_fu2023_hor_flow_fe__permissive_alloy",
+          "hypothesis": "permissive_alloy",
+          "mechanism_ref_id": "fcg:cf2ccc120a82cacea11219021f5eb5d761edf3017e36326019669e031f552cd1",
+          "model_interval": [
+            "5929270612815711247371/11921041225631422494742",
+            "94868329805051379959997/95868329805051379959997"
+          ],
+          "verdict": "consistent"
+        }
+      ],
+      "observation_id": "obs_fu2023_hor_flow_fe",
+      "quantity": "faradaic_efficiency",
+      "verdict": "inconsistent_at_coverage"
+    },
+    {
+      "bound_interpretation": "hard_bound",
+      "certificates_untouched": true,
+      "comparisons": [
+        {
+          "cert_id": "obs_goodwin2024_fe210_theta_nhx__zero_NHx",
+          "hypothesis": "zero_NHx",
+          "mechanism_ref_id": "fcg:25082b401d11b29d153a80d08ae354a1d9511f6fbb784997477f86d5fe26f248",
+          "model_interval": [
+            "0",
+            "0"
+          ],
+          "verdict": "falsified_hard_bound"
+        },
+        {
+          "cert_id": "obs_goodwin2024_fe210_theta_nhx__accumulated_NHx",
+          "hypothesis": "accumulated_NHx",
+          "mechanism_ref_id": "fcg:ae6069ad8d247a1a478ddda0d1ca7fd305dd72a62f57ef2802f8f258df25d508",
+          "model_interval": [
+            "2193792239930007031639/10000000000000000000000",
+            "442132864284556298441/2000000000000000000000"
+          ],
+          "verdict": "consistent"
+        }
+      ],
+      "observation_id": "obs_goodwin2024_fe210_theta_nhx",
+      "quantity": "theta_NHx",
+      "verdict": "falsified_hard_bound"
+    },
+    {
+      "bound_interpretation": "hard_bound",
+      "certificates_untouched": true,
+      "comparisons": [
+        {
+          "cert_id": "obs_goodwin2024_ru1013_theta_n__N_saturated",
+          "hypothesis": "N_saturated",
+          "mechanism_ref_id": "fcg:e16c30af56def7f4e8e941b3b5bf2887a3055b65d9f842ec1c2ab2f9fda7c322",
+          "model_interval": [
+            "79621104100217830704278799122523811154707805499/80640789897948556635619639520000000000000000000",
+            "9952638014904894169567695020349530525410735642141/10080098737243569579452454930000000000000000000000"
+          ],
+          "verdict": "falsified_hard_bound"
+        },
+        {
+          "cert_id": "obs_goodwin2024_ru1013_theta_n__clean",
+          "hypothesis": "clean",
+          "mechanism_ref_id": "fcg:25082b401d11b29d153a80d08ae354a1d9511f6fbb784997477f86d5fe26f248",
+          "model_interval": [
+            "17726893149443663/10000000000000000000000",
+            "17726959951704389/10000000000000000000000"
+          ],
+          "verdict": "consistent"
+        }
+      ],
+      "observation_id": "obs_goodwin2024_ru1013_theta_n",
+      "quantity": "theta_N_total",
+      "verdict": "falsified_hard_bound"
+    },
+    {
+      "bound_interpretation": "expanded_uncertainty",
+      "certificates_untouched": true,
+      "comparisons": [
+        {
+          "cert_id": "obs_hodgetts2026_gali_alloy_fe__bulk_deposition_required",
+          "hypothesis": "bulk_deposition_required",
+          "mechanism_ref_id": "fcg:8206fecfeddb1eb45c446a3ee89874356d535332e72066aecd34ca9a48f78f8b",
+          "model_interval": [
+            "0",
+            "0"
+          ],
+          "verdict": "inconsistent_at_coverage"
+        },
+        {
+          "cert_id": "obs_hodgetts2026_gali_alloy_fe__alloy_window_witness",
+          "hypothesis": "alloy_window_witness",
+          "mechanism_ref_id": "fcg:0e8c40c938048c53a6fdf2099cb019d65df82b8cc5feed96d0e40cae81920b32",
+          "model_interval": [
+            "2142301090238104327137400/2207728948306247482417203",
+            "214230109023810432718400/220772894830624748246473"
+          ],
+          "verdict": "consistent"
+        }
+      ],
+      "observation_id": "obs_hodgetts2026_gali_alloy_fe",
+      "quantity": "faradaic_efficiency",
+      "verdict": "inconsistent_at_coverage"
+    },
+    {
+      "bound_interpretation": "hard_bound",
+      "certificates_untouched": true,
+      "comparisons": [
+        {
+          "cert_id": "obs_hunter2013_co3mo3n_inie__zero_exchange",
+          "hypothesis": "zero_exchange",
+          "mechanism_ref_id": "fcg:d4bd6574ada46e4ccc3fc28c5f9a87b4ca1429ba012b922537723aba9ccaa4f5",
+          "model_interval": [
+            "0",
+            "0"
+          ],
+          "verdict": "falsified_hard_bound"
+        },
+        {
+          "cert_id": "obs_hunter2013_co3mo3n_inie__mobile_lattice",
+          "hypothesis": "mobile_lattice",
+          "mechanism_ref_id": "fcg:de926b83ad958fc531b5e629e11083d5a3a4126e8ccbf94940400a68f9d34d5e",
+          "model_interval": [
+            "1194424565238632918103/10000000000000000000000",
+            "2498400555983274156733/20000000000000000000000"
+          ],
+          "verdict": "consistent"
+        }
+      ],
+      "observation_id": "obs_hunter2013_co3mo3n_inie",
+      "quantity": "lattice_n15_fraction",
+      "verdict": "falsified_hard_bound"
+    },
+    {
+      "bound_interpretation": "hard_bound",
+      "certificates_untouched": true,
+      "comparisons": [
+        {
+          "cert_id": "obs_kitano2015_ru_c12a7_alpha_n2_assumed__weak_N_dissociation",
+          "hypothesis": "weak_N_dissociation",
+          "mechanism_ref_id": "fcg:85594de123084a31d381ec8aaa8eaa25484562c23da585abec4e9217c91ae5c5",
+          "model_interval": [
+            "1",
+            "1"
+          ],
+          "verdict": "falsified_hard_bound"
+        },
+        {
+          "cert_id": "obs_kitano2015_ru_c12a7_alpha_n2_assumed__weak_N_assisted",
+          "hypothesis": "weak_N_assisted",
+          "mechanism_ref_id": "fcg:ad81dc358011044c420815d050036e83a39c835ba4737efcd067c064f1a6a39f",
+          "model_interval": [
+            "1",
+            "1"
+          ],
+          "verdict": "falsified_hard_bound"
+        },
+        {
+          "cert_id": "obs_kitano2015_ru_c12a7_alpha_n2_assumed__cage_buffer",
+          "hypothesis": "cage_buffer",
+          "mechanism_ref_id": "fcg:37b824ad8225841575dcbf5fed6cc4fb99a948ffdf470a7eddb545fb21247c46",
+          "model_interval": [
+            "23/52",
+            "23/52"
+          ],
+          "verdict": "consistent"
+        }
+      ],
+      "observation_id": "obs_kitano2015_ru_c12a7_alpha_n2_assumed",
+      "quantity": "alpha_N2",
+      "verdict": "falsified_hard_bound"
+    },
+    {
+      "bound_interpretation": "hard_bound",
+      "certificates_untouched": true,
+      "comparisons": [
+        {
+          "cert_id": "obs_kitano2015_ru_c12a7_beta_h2_assumed__weak_N_dissociation",
+          "hypothesis": "weak_N_dissociation",
+          "mechanism_ref_id": "fcg:85594de123084a31d381ec8aaa8eaa25484562c23da585abec4e9217c91ae5c5",
+          "model_interval": [
+            "-12187223910367220693525807957/34469221265034678766384613034",
+            "-2437444782073401917458654993/6893844253006992048272264738"
+          ],
+          "verdict": "falsified_hard_bound"
+        },
+        {
+          "cert_id": "obs_kitano2015_ru_c12a7_beta_h2_assumed__weak_N_assisted",
+          "hypothesis": "weak_N_assisted",
+          "mechanism_ref_id": "fcg:ad81dc358011044c420815d050036e83a39c835ba4737efcd067c064f1a6a39f",
+          "model_interval": [
+            "-761234532028059498110938055/11489740421678226255461537678",
+            "-2283703596083967388100281173/34469221265034960241361323690"
+          ],
+          "verdict": "falsified_hard_bound"
+        },
+        {
+          "cert_id": "obs_kitano2015_ru_c12a7_beta_h2_assumed__cage_buffer",
+          "hypothesis": "cage_buffer",
+          "mechanism_ref_id": "fcg:37b824ad8225841575dcbf5fed6cc4fb99a948ffdf470a7eddb545fb21247c46",
+          "model_interval": [
+            "25/26",
+            "25/26"
+          ],
+          "verdict": "consistent"
+        }
+      ],
+      "observation_id": "obs_kitano2015_ru_c12a7_beta_h2_assumed",
+      "quantity": "beta_H2",
+      "verdict": "falsified_hard_bound"
+    },
+    {
+      "bound_interpretation": "expanded_uncertainty",
+      "certificates_untouched": true,
+      "comparisons": [
+        {
+          "cert_id": "obs_li2024_diglyme_300h_fe__THF_polymer_required",
+          "hypothesis": "THF_polymer_required",
+          "mechanism_ref_id": "fcg:cb845b8226e4eabb087907a201daa5328715c491888c93d051572324abdbb8bb",
+          "model_interval": [
+            "0",
+            "0"
+          ],
+          "verdict": "inconsistent_at_coverage"
+        },
+        {
+          "cert_id": "obs_li2024_diglyme_300h_fe__permissive_alloy",
+          "hypothesis": "permissive_alloy",
+          "mechanism_ref_id": "fcg:cf2ccc120a82cacea11219021f5eb5d761edf3017e36326019669e031f552cd1",
+          "model_interval": [
+            "5929270612815711247371/11921041225631422494742",
+            "94868329805051379959997/95868329805051379959997"
+          ],
+          "verdict": "consistent"
+        }
+      ],
+      "observation_id": "obs_li2024_diglyme_300h_fe",
+      "quantity": "faradaic_efficiency",
+      "verdict": "inconsistent_at_coverage"
+    },
+    {
+      "bound_interpretation": "hard_bound",
+      "certificates_untouched": true,
+      "comparisons": [
+        {
+          "cert_id": "obs_ye2020_nilan_bulk_beta_h2__single_metal",
+          "hypothesis": "single_metal",
+          "mechanism_ref_id": "fcg:0453707a0e5655fff1900573a039c4b02781d63bac18a33e77bedb520dade07b",
+          "model_interval": [
+            "-361686251342050825315075869/1057535571817158565272587834",
+            "-32880568303822202567755383/96139597437924305578691822"
+          ],
+          "verdict": "falsified_hard_bound"
+        },
+        {
+          "cert_id": "obs_ye2020_nilan_bulk_beta_h2__single_metal_assisted",
+          "hypothesis": "single_metal_assisted",
+          "mechanism_ref_id": "fcg:fada6e02463ec1f2d2d1a728052ac8914f0c7cb6e8c94d89201adeee61fd37cc",
+          "model_interval": [
+            "-52201241520705756590294813/1057535571817158565272587834",
+            "-52201241520699159520528157/1057535571817167361365610042"
+          ],
+          "verdict": "falsified_hard_bound"
+        },
+        {
+          "cert_id": "obs_ye2020_nilan_bulk_beta_h2__matched_direct",
+          "hypothesis": "matched_direct",
+          "mechanism_ref_id": "fcg:a842697d04ed035585fbdab8f748eed295700019da04dedf985408e45352fe31",
+          "model_interval": [
+            "7/5",
+            "7/5"
+          ],
+          "verdict": "consistent"
+        },
+        {
+          "cert_id": "obs_ye2020_nilan_bulk_beta_h2__matched_distal",
+          "hypothesis": "matched_distal",
+          "mechanism_ref_id": "fcg:eba2698073249e8c55dd221ab8e17facf39484c1c8b1c602db7bc8a13741d400",
+          "model_interval": [
+            "7/5",
+            "7/5"
+          ],
+          "verdict": "consistent"
+        }
+      ],
+      "observation_id": "obs_ye2020_nilan_bulk_beta_h2",
+      "quantity": "beta_H2",
+      "verdict": "falsified_hard_bound"
+    },
+    {
+      "bound_interpretation": "hard_bound",
+      "certificates_untouched": true,
+      "comparisons": [
+        {
+          "cert_id": "obs_ye2020_nilan_bulk_gamma_nh3__matched_direct",
+          "hypothesis": "matched_direct",
+          "mechanism_ref_id": "fcg:a842697d04ed035585fbdab8f748eed295700019da04dedf985408e45352fe31",
+          "model_interval": [
+            "-2",
+            "-2"
+          ],
+          "verdict": "consistent"
+        },
+        {
+          "cert_id": "obs_ye2020_nilan_bulk_gamma_nh3__matched_distal",
+          "hypothesis": "matched_distal",
+          "mechanism_ref_id": "fcg:eba2698073249e8c55dd221ab8e17facf39484c1c8b1c602db7bc8a13741d400",
+          "model_interval": [
+            "-5/3",
+            "-5/3"
+          ],
+          "verdict": "consistent"
+        }
+      ],
+      "observation_id": "obs_ye2020_nilan_bulk_gamma_nh3",
+      "quantity": "gamma_NH3",
+      "verdict": "consistent"
+    },
+    {
+      "bound_interpretation": "hard_bound",
+      "certificates_untouched": true,
+      "comparisons": [
+        {
+          "cert_id": "obs_ye2020_nilan_np_beta_h2__single_metal",
+          "hypothesis": "single_metal",
+          "mechanism_ref_id": "fcg:0453707a0e5655fff1900573a039c4b02781d63bac18a33e77bedb520dade07b",
+          "model_interval": [
+            "-361686251342050825315075869/1057535571817158565272587834",
+            "-32880568303822202567755383/96139597437924305578691822"
+          ],
+          "verdict": "falsified_hard_bound"
+        },
+        {
+          "cert_id": "obs_ye2020_nilan_np_beta_h2__single_metal_assisted",
+          "hypothesis": "single_metal_assisted",
+          "mechanism_ref_id": "fcg:fada6e02463ec1f2d2d1a728052ac8914f0c7cb6e8c94d89201adeee61fd37cc",
+          "model_interval": [
+            "-52201241520705756590294813/1057535571817158565272587834",
+            "-52201241520699159520528157/1057535571817167361365610042"
+          ],
+          "verdict": "falsified_hard_bound"
+        },
+        {
+          "cert_id": "obs_ye2020_nilan_np_beta_h2__matched_direct",
+          "hypothesis": "matched_direct",
+          "mechanism_ref_id": "fcg:d993ef2f031f723cb20dd84ff2a040b58140f706f99e2c3ee66f4dc5bfea4750",
+          "model_interval": [
+            "6/5",
+            "6/5"
+          ],
+          "verdict": "consistent"
+        },
+        {
+          "cert_id": "obs_ye2020_nilan_np_beta_h2__matched_distal",
+          "hypothesis": "matched_distal",
+          "mechanism_ref_id": "fcg:16e0ed85f7ed6cdd8ed7ddf02e108ad42dd159d28928975b5edc6f3a65e72327",
+          "model_interval": [
+            "6/5",
+            "6/5"
+          ],
+          "verdict": "consistent"
+        }
+      ],
+      "observation_id": "obs_ye2020_nilan_np_beta_h2",
+      "quantity": "beta_H2",
+      "verdict": "falsified_hard_bound"
+    },
+    {
+      "bound_interpretation": "hard_bound",
+      "certificates_untouched": true,
+      "comparisons": [
+        {
+          "cert_id": "obs_ye2020_nilan_np_gamma_nh3__matched_direct",
+          "hypothesis": "matched_direct",
+          "mechanism_ref_id": "fcg:d993ef2f031f723cb20dd84ff2a040b58140f706f99e2c3ee66f4dc5bfea4750",
+          "model_interval": [
+            "-28/15",
+            "-28/15"
+          ],
+          "verdict": "consistent"
+        },
+        {
+          "cert_id": "obs_ye2020_nilan_np_gamma_nh3__matched_distal",
+          "hypothesis": "matched_distal",
+          "mechanism_ref_id": "fcg:16e0ed85f7ed6cdd8ed7ddf02e108ad42dd159d28928975b5edc6f3a65e72327",
+          "model_interval": [
+            "-23/15",
+            "-23/15"
+          ],
+          "verdict": "consistent"
+        }
+      ],
+      "observation_id": "obs_ye2020_nilan_np_gamma_nh3",
+      "quantity": "gamma_NH3",
+      "verdict": "consistent"
+    }
+  ],
+  "proof_status": "not_run"
+}

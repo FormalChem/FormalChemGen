@@ -1,0 +1,181 @@
+{
+  "assumed_kinetics": {
+    "cb845b8226e4eabb087907a201daa5328715c491888c93d051572324abdbb8bb": {
+      "E_H": "0",
+      "E_N": "0",
+      "F_faraday": "96485",
+      "R_gas": "4157231309/500000000",
+      "T_temp": "298",
+      "U": "0",
+      "U_eq_bulk": "0",
+      "a_Li": "1/10",
+      "a_N2": "1",
+      "alpha_H": "1/2",
+      "alpha_N": "1/2",
+      "area": "1/10000",
+      "c_H": "1",
+      "c_SEI": "1/100",
+      "duration": "3600",
+      "eta_loss": "2/25",
+      "family": "nh3_electro",
+      "h_coeff": "1",
+      "k_H": "1/1000000",
+      "k_N": "1/1000000",
+      "k_alloy": "0",
+      "lambda_LiH": "1",
+      "mechanism_kind": "NH3_LiSEI_UnderpotentialAlloy",
+      "n_coeff": "1",
+      "r_LiH": "0",
+      "site_pool_layout": "alloy_sei",
+      "solution_mass": "1/100"
+    },
+    "cf2ccc120a82cacea11219021f5eb5d761edf3017e36326019669e031f552cd1": {
+      "E_H": "0",
+      "E_N": "0",
+      "F_faraday": "96485",
+      "R_gas": "4157231309/500000000",
+      "T_temp": "298",
+      "U": "0",
+      "U_eq_bulk": "0",
+      "a_Li": "1/10",
+      "a_N2": "1",
+      "alpha_H": "1/2",
+      "alpha_N": "1/2",
+      "area": "1/10000",
+      "c_H": "1",
+      "c_SEI": "1/100",
+      "duration": "3600",
+      "eta_loss": "2/25",
+      "family": "nh3_electro",
+      "h_coeff": "1",
+      "k_H": "1/1000000",
+      "k_N": "1/1000000",
+      "k_alloy": "1/1000000",
+      "lambda_LiH": "1",
+      "mechanism_kind": "NH3_LiSEI_UnderpotentialAlloy",
+      "n_coeff": "1",
+      "r_LiH": "0",
+      "site_pool_layout": "alloy_sei",
+      "solution_mass": "1/100"
+    }
+  },
+  "discrimination_result": {
+    "candidate_ref_ids": [
+      "fcg:cb845b8226e4eabb087907a201daa5328715c491888c93d051572324abdbb8bb",
+      "fcg:cf2ccc120a82cacea11219021f5eb5d761edf3017e36326019669e031f552cd1"
+    ],
+    "condition_domain": {
+      "HOR_anode": {
+        "lower": "1",
+        "unit": "1",
+        "upper": "1"
+      },
+      "T_temp": {
+        "lower": "298",
+        "unit": "K",
+        "upper": "298"
+      },
+      "area": {
+        "lower": "1/400",
+        "unit": "m^2",
+        "upper": "1/400"
+      }
+    },
+    "criterion": "set_disjointness",
+    "falsified_ref_ids": [],
+    "schema": "discrimination_result@1",
+    "witness_conditions": {
+      "HOR_anode": {
+        "lower": "1",
+        "unit": "1",
+        "upper": "1"
+      },
+      "T_temp": {
+        "lower": "298",
+        "unit": "K",
+        "upper": "298"
+      },
+      "area": {
+        "lower": "1/400",
+        "unit": "m^2",
+        "upper": "1/400"
+      }
+    }
+  },
+  "mechanism_refs": [
+    {
+      "cert_status": "not_run",
+      "equation_sha256": null,
+      "family": "nh3_electro",
+      "graph_sha256": "cb845b8226e4eabb087907a201daa5328715c491888c93d051572324abdbb8bb",
+      "mechanism_ref_id": "fcg:cb845b8226e4eabb087907a201daa5328715c491888c93d051572324abdbb8bb",
+      "module_prefix": "Mcb845b8226e4",
+      "name": "NH3_LiSEI_UnderpotentialAlloy",
+      "required_theorems": [
+        "nh3_electro_element_charge_balanced",
+        "nh3_electro_port_dimensions_consistent",
+        "nh3_electro_nernst_bv_pos",
+        "nh3_electro_simplex_and_fe_range",
+        "nh3_electro_surface_site_conservation",
+        "nh3_electro_ammonia_main_cycle_realizable",
+        "nh3_electro_mechanism_structural_law"
+      ],
+      "schema": "mechanism_ref@1",
+      "screen_status": "pass",
+      "sibling_repo_ref": "FormalChemGen@0.4.0",
+      "source_type": "formalchemgen",
+      "spec_sha256": "3b00aa777d197160f6222a19f7af2df5da10250cfbbc25fa8156fe6b8f9fd6fd"
+    },
+    {
+      "cert_status": "not_run",
+      "equation_sha256": null,
+      "family": "nh3_electro",
+      "graph_sha256": "cf2ccc120a82cacea11219021f5eb5d761edf3017e36326019669e031f552cd1",
+      "mechanism_ref_id": "fcg:cf2ccc120a82cacea11219021f5eb5d761edf3017e36326019669e031f552cd1",
+      "module_prefix": "Mcf2ccc120a82",
+      "name": "NH3_LiSEI_UnderpotentialAlloy",
+      "required_theorems": [
+        "nh3_electro_element_charge_balanced",
+        "nh3_electro_port_dimensions_consistent",
+        "nh3_electro_nernst_bv_pos",
+        "nh3_electro_simplex_and_fe_range",
+        "nh3_electro_surface_site_conservation",
+        "nh3_electro_ammonia_main_cycle_realizable",
+        "nh3_electro_mechanism_structural_law"
+      ],
+      "schema": "mechanism_ref@1",
+      "screen_status": "pass",
+      "sibling_repo_ref": "FormalChemGen@0.4.0",
+      "source_type": "formalchemgen",
+      "spec_sha256": "662a4a9001b577304cc6d8ef941a7df258121ea01d4679ccf2b0563235bb122f"
+    }
+  ],
+  "parameter_intervals_by_ref": {
+    "fcg:cb845b8226e4eabb087907a201daa5328715c491888c93d051572324abdbb8bb": [
+      {
+        "basis": "assumed",
+        "graph_sha256": "cb845b8226e4eabb087907a201daa5328715c491888c93d051572324abdbb8bb",
+        "lower": "0",
+        "mechanism_ref_id": "fcg:cb845b8226e4eabb087907a201daa5328715c491888c93d051572324abdbb8bb",
+        "parameter": "k_alloy",
+        "provenance": "sacrificial_anode_required implies no NRR supply in this protocol",
+        "schema": "parameter_interval@1",
+        "unit": "mol*m^-2*s^-1",
+        "upper": "0"
+      }
+    ],
+    "fcg:cf2ccc120a82cacea11219021f5eb5d761edf3017e36326019669e031f552cd1": [
+      {
+        "basis": "assumed",
+        "graph_sha256": "cf2ccc120a82cacea11219021f5eb5d761edf3017e36326019669e031f552cd1",
+        "lower": "0",
+        "mechanism_ref_id": "fcg:cf2ccc120a82cacea11219021f5eb5d761edf3017e36326019669e031f552cd1",
+        "parameter": "eta_loss",
+        "provenance": "Uncalibrated loss ratio",
+        "schema": "parameter_interval@1",
+        "unit": "1",
+        "upper": "1"
+      }
+    ]
+  }
+}

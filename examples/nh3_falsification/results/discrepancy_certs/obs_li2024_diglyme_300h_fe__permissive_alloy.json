@@ -1,0 +1,49 @@
+{
+  "cert_id": "obs_li2024_diglyme_300h_fe__permissive_alloy",
+  "checker_backend": "python_interval",
+  "delta_bound": "0",
+  "delta_semantics": "observable_residual",
+  "delta_space": "linear",
+  "domain": {
+    "T_temp": {
+      "lower": "298",
+      "unit": "K",
+      "upper": "298"
+    },
+    "area": {
+      "lower": "1/400",
+      "unit": "m^2",
+      "upper": "1/400"
+    },
+    "diglyme": {
+      "lower": "1",
+      "unit": "1",
+      "upper": "1"
+    },
+    "duration": {
+      "lower": "1080000",
+      "unit": "s",
+      "upper": "1080000"
+    }
+  },
+  "empirical_verdict": "consistent",
+  "envelope_H": "94868329805051379959997/95868329805051379959997",
+  "envelope_L": "5929270612815711247371/11921041225631422494742",
+  "initial_bound_d0": null,
+  "input_bound_dU": null,
+  "input_digests": {
+    "mechanism_ref_sha256": "485f2370f038f0f036eeb54b6ee8ef394eacffd360b9fdbd9d0df7375b73cb17",
+    "observations_sha256": "e80ee25509d101b646566c559b0f3e32638d15f6468db47214ef4d352460fe17",
+    "parameter_intervals_sha256": "fc630494aeb95d5ecdf1e6b22afe99da119430411e8b8ff4f30a9ff593361007"
+  },
+  "lean_certificate_path": null,
+  "lipschitz_Lu": null,
+  "lipschitz_Lx": null,
+  "mechanism_ref_id": "fcg:cf2ccc120a82cacea11219021f5eb5d761edf3017e36326019669e031f552cd1",
+  "observation_ids": [
+    "obs_li2024_diglyme_300h_fe"
+  ],
+  "proof_status": "not_run",
+  "schema": "model_discrepancy_cert@1",
+  "trajectory_bound_dX": null
+}

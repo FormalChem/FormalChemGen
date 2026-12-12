@@ -1,0 +1,43 @@
+{
+  "assumed_margin": "0",
+  "conditions_si": {
+    "T_temp": [
+      298,
+      298,
+      "K"
+    ]
+  },
+  "conversion": "Detection limit <10 ppb, closed outer bound. Approximate 4.4 nmol at 7.5 mL.",
+  "doi": "10.1038/s41586-019-1260-x",
+  "locator": "Nature 570, 504-508, Fig. 1 and Methods (DTU PDF)",
+  "model_delta": "0",
+  "pmcid": null,
+  "protocol": {
+    "KOH_M": "0.1",
+    "actual_charge_C": null,
+    "cell_mL": "7.5",
+    "metals": [
+      "Ru",
+      "Re",
+      "Rh"
+    ],
+    "nh3_moles_nmol_upper": "22/5",
+    "pressure_bar": 1
+  },
+  "quantity": "nh3_conc_ppb",
+  "raw_values": [
+    "10"
+  ],
+  "related": [
+    {
+      "doi": "10.1038/s41467-020-19130-z",
+      "pmcid": "PMC7641139",
+      "role": "aqueous contamination audit"
+    }
+  ],
+  "replicates": null,
+  "reported_plus_minus": null,
+  "source_group": "andersen2019_choi2020",
+  "uncertainty_type": "instrument_spec",
+  "unit": "ppb"
+}

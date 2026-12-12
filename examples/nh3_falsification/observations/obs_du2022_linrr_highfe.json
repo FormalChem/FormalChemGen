@@ -1,0 +1,27 @@
+{
+  "bound_interpretation": "expanded_uncertainty",
+  "coverage_factor": "2",
+  "data_sha256": "41eb41e12ae0fd3f1bd8da05e6cc09d6edc01c54ae1dcf7b6032770a507f91b1",
+  "dataset_doi": "10.1038/s41586-022-05108-y",
+  "dataset_license": "not specified in audit",
+  "observation_id": "obs_du2022_linrr_highfe",
+  "operating_conditions": {
+    "a_N2": {
+      "lower": "15",
+      "unit": "1",
+      "upper": "15"
+    },
+    "duration": {
+      "lower": "86400",
+      "unit": "s",
+      "upper": "86400"
+    }
+  },
+  "quantity": "faradaic_efficiency",
+  "schema": "observable_observation@1",
+  "source": "sources/obs_du2022_linrr_highfe.excerpt.json",
+  "uncertainty_type": "replicate_spread",
+  "unit": "1",
+  "value_lower": "47/50",
+  "value_upper": "1"
+}

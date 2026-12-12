@@ -1,0 +1,32 @@
+{
+  "bound_interpretation": "hard_bound",
+  "coverage_factor": null,
+  "data_sha256": "ab35b066a56c313c7430c27ed976dff12cbda616436d18e445923d4da1764f49",
+  "dataset_doi": "10.1038/s41586-023-06844-5",
+  "dataset_license": "not specified in audit",
+  "observation_id": "obs_goodwin2024_ru1013_theta_n",
+  "operating_conditions": {
+    "T_temp": {
+      "lower": "523",
+      "unit": "K",
+      "upper": "523"
+    },
+    "p_H2": {
+      "lower": "37500",
+      "unit": "Pa",
+      "upper": "37500"
+    },
+    "p_N2": {
+      "lower": "12500",
+      "unit": "Pa",
+      "upper": "12500"
+    }
+  },
+  "quantity": "theta_N_total",
+  "schema": "observable_observation@1",
+  "source": "sources/obs_goodwin2024_ru1013_theta_n.excerpt.json",
+  "uncertainty_type": "assumed",
+  "unit": "1",
+  "value_lower": "0",
+  "value_upper": "7/1000"
+}

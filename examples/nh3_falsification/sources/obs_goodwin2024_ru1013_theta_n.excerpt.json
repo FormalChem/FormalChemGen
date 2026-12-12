@@ -1,0 +1,41 @@
+{
+  "assumed_margin": "0",
+  "conditions_si": {
+    "T_temp": [
+      523,
+      523,
+      "K"
+    ],
+    "p_H2": [
+      37500,
+      37500,
+      "Pa"
+    ],
+    "p_N2": [
+      12500,
+      12500,
+      "Pa"
+    ]
+  },
+  "conversion": "N, NH2, NH3 (% ML). Near noise floor, [0,sum/100]. Apply model delta once.",
+  "doi": "10.1038/s41586-023-06844-5",
+  "locator": "Nature 625, 282-286, AP-XPS main text",
+  "model_delta": "0.023",
+  "pmcid": "PMC10781625",
+  "protocol": {
+    "pressure_mbar": 500,
+    "surface": "Ru(10-13)"
+  },
+  "quantity": "theta_N_total",
+  "raw_values": [
+    "0.5",
+    "0.1",
+    "0.1"
+  ],
+  "related": [],
+  "replicates": null,
+  "reported_plus_minus": null,
+  "source_group": "goodwin2024",
+  "uncertainty_type": "assumed",
+  "unit": "1"
+}

@@ -244,6 +244,9 @@ def render_statement_lean(graph: MechanismGraph, module_prefix: str) -> str:
     _check_render_inputs(graph, module_prefix)
     family = graph.kinetic_spec.family
     wires = _wire_equalities(graph)
+    if family in ("nh3_thermal", "nh3_electro"):
+        from . import cert_nh3
+        return cert_nh3.render_statement(graph, _matrices(graph), wires)
     if family != "her_surface":
         from . import cert_multidomain
 
@@ -317,6 +320,9 @@ end
 
 def render_proof_lean(graph: MechanismGraph, module_prefix: str) -> str:
     _check_render_inputs(graph, module_prefix)
+    if graph.kinetic_spec.family in ("nh3_thermal", "nh3_electro"):
+        from . import cert_nh3
+        return cert_nh3.render_proof(graph, module_prefix)
     if graph.kinetic_spec.family != "her_surface":
         from . import cert_multidomain
 
@@ -432,6 +438,13 @@ _PROVENANCE = ("formalchem_commit", "formalchem_dirty", "lean_toolchain",
                "lake_manifest_sha256", "chempaperlib_olean_sha256")
 
 
+def certificate_modules(graph, prefix):
+    _check_prefix(prefix)
+    if graph.kinetic_spec.family in ("nh3_thermal", "nh3_electro"):
+        return prefix, prefix + "_check"
+    return prefix + "Statement", prefix + "Proof"
+
+
 def generate_certificate(
     graph: MechanismGraph, cert_dir: Path | str, module_prefix: str, *,
     formalchem_root: Path | str | None = None,
@@ -443,7 +456,7 @@ def generate_certificate(
     environment = preflight_lean_env(root)
     statement = render_statement_lean(graph, module_prefix).encode("utf-8")
     proof = render_proof_lean(graph, module_prefix).encode("utf-8")
-    stmt_mod, proof_mod = module_prefix + "Statement", module_prefix + "Proof"
+    stmt_mod, proof_mod = certificate_modules(graph, module_prefix)
     manifest = {
         **{key: environment[key] for key in _PROVENANCE},
         "statement_module": stmt_mod,
@@ -471,24 +484,23 @@ def generate_certificate(
     return directory / manifest_name
 
 
-def _manifest_prefix(manifest):
+def _manifest_prefix(manifest, graph):
     statement = manifest["statement_module"]
-    if not isinstance(statement, str) or not statement.endswith("Statement"):
-        raise ValueError("invalid statement_module")
-    prefix = statement.removesuffix("Statement")
-    _check_prefix(prefix)
-    proof = prefix + "Proof"
-    if (manifest["proof_module"], manifest["statement_file"], manifest["proof_file"]) != (
-        proof, statement + ".lean", proof + ".lean",
+    _check_prefix(statement)
+    prefix = (statement if graph.kinetic_spec.family in ("nh3_thermal", "nh3_electro")
+              else statement.removesuffix("Statement"))
+    stmt, proof = certificate_modules(graph, prefix)
+    if (statement, manifest["proof_module"], manifest["statement_file"], manifest["proof_file"]) != (
+        stmt, proof, stmt + ".lean", proof + ".lean",
     ):
         raise ValueError("inconsistent module names or source filenames")
     return prefix
 
 
-def _audit_source(prefix, required):
+def _audit_source(statement, proof, required):
     # prefix is validated and the pairs come only from the frozen schema.
     pairs = ", ".join(f"(`{theorem}, `{stmt})" for theorem, stmt in required)
-    return f"""import {prefix}Proof
+    return f"""import {proof}
 import Lean.Util.CollectAxioms
 import Lean.Elab.Command
 
@@ -496,8 +508,8 @@ open Lean Elab Command
 
 run_cmd do
   let env ← getEnv
-  let stmtMod := `{prefix}Statement
-  let proofMod := `{prefix}Proof
+  let stmtMod := `{statement}
+  let proofMod := `{proof}
   let mut localDecls : Array Name := #[]
   for mod in #[stmtMod, proofMod] do
     let some idx := env.header.moduleNames.idxOf? mod
@@ -544,7 +556,8 @@ def _lean_run(env, directory, args, stdin=None):
     paths = (*env["library_paths"], directory)
     process_env = dict(os.environ, LEAN_PATH=os.pathsep.join(map(str, paths)),
                        ELAN_TOOLCHAIN=env["lean_toolchain"])
-    return subprocess.run([env["lean_bin"], "-R", directory, *args], cwd=directory,
+    return subprocess.run([env["lean_bin"], "-DautoImplicit=false", "-DrelaxedAutoImplicit=false",
+                           "-R", directory, *args], cwd=directory,
                           env=process_env, input=stdin, text=True, encoding="utf-8",
                           capture_output=True, timeout=180)
 
@@ -578,7 +591,8 @@ def verify_certificate(
         if path.parent == Path("."):
             path = directory / path
         manifest = json.loads(path.read_text(encoding="utf-8"))
-        prefix = _manifest_prefix(manifest)
+        prefix = _manifest_prefix(manifest, expected_graph)
+        nh3 = expected_graph.kinetic_spec.family in ("nh3_thermal", "nh3_electro")
         for key in _PROVENANCE:
             if type(manifest[key]) is not type(env[key]) or manifest[key] != env[key]:
                 raise ValueError(f"baseline mismatch: {key}")
@@ -605,7 +619,7 @@ def verify_certificate(
         statement.decode("utf-8")
         if statement_sha != manifest.get("statement_sha256"):
             raise ValueError("statement SHA-256 mismatch")
-        if verify_canonical_regeneration:
+        if verify_canonical_regeneration or nh3:
             canonical = render_statement_lean(expected_graph, prefix).encode("utf-8")
             if canonical != statement:
                 raise ValueError("statement differs from canonical regeneration")
@@ -619,6 +633,8 @@ def verify_certificate(
         # Use a private copy of exactly the inspected sources. Concurrent verifications
         # and old .olean files in the supplied directory cannot influence the imports.
         proof = (directory / manifest["proof_file"]).read_bytes()
+        if nh3 and proof != render_proof_lean(expected_graph, prefix).encode("utf-8"):
+            raise ValueError("NH3 proof or imports differ from the frozen template")
         with tempfile.TemporaryDirectory(prefix="formalchemgen-lean-") as temporary:
             build = Path(temporary)
             for module, source in ((manifest["statement_module"], statement),
@@ -631,7 +647,8 @@ def verify_certificate(
             checks.append(CheckResult(stage, True, "Compiled statement and proof modules"))
 
             stage = CHECK_CERT_FORBIDDEN_STATEMENT_DECL
-            run = _lean_run(env, build, ["--json", "--stdin"], _audit_source(prefix, required))
+            audit = _audit_source(manifest["statement_module"], manifest["proof_module"], required)
+            run = _lean_run(env, build, ["--json", "--stdin"], audit)
             messages = [json.loads(line) for line in run.stdout.splitlines() if line]
             infos = [m["data"] for m in messages if m.get("severity") == "information"]
             errors = [m["data"] for m in messages if m.get("severity") == "error"]

@@ -17,7 +17,9 @@ from .schema import (
     MechanismGraph, certificate_module_prefix, collect_multiscale_assumptions,
     required_theorems_for_mechanism, structural_sha256,
 )
-from .uncertainty import IntervalPrediction, ModelDiscrepancySpec, ParameterIntervalSpec, predict_interval
+from .uncertainty import (
+    NH3_OBSERVABLE_UNITS, IntervalPrediction, ModelDiscrepancySpec, ParameterIntervalSpec, predict_interval,
+)
 
 
 RAT = re.compile(r"^-?[0-9]+(/[1-9][0-9]*)?$")
@@ -102,7 +104,8 @@ _FIELDS = {
         mechanism_ref_id=_text, source_type=("formalchemgen", "standalone_literature"),
         graph_sha256=_DIGEST_OR_NULL, spec_sha256=_DIGEST_OR_NULL, equation_sha256=_DIGEST_OR_NULL,
         family=("her_surface", "oer_surface", "catalytic_reactor", "elementary_kinetics",
-                "electrolysis_polarization"), name=_text, module_prefix=_nullable(_matches(MODULE_PREFIX)),
+                "electrolysis_polarization", "nh3_thermal", "nh3_electro"),
+        name=_text, module_prefix=_nullable(_matches(MODULE_PREFIX)),
         required_theorems=_strings, sibling_repo_ref=_text,
         screen_status=("pass", "fail", "unknown", "not_applicable"), cert_status=("verified", "failed", "not_run"),
     ),
@@ -216,6 +219,45 @@ def _check_observations(certificate, observations):
         raise ValueError("empirical verdict does not match observations")
 
 
+_NH3_UNITS = {
+    "nh3_thermal": dict(T_temp="K", p_N2="Pa", p_H2="Pa", p_NH3="Pa", exchange_time="s", n15_feed="1"),
+    "nh3_electro": dict(T_temp="K", U="V", a_N2="1", c_H="1", c_SEI="1", duration="s",
+                        area="m^2", solution_mass="kg"),
+}
+# Protocol predicates are independently checked by the experiment adapter.
+# They cannot be silently passed to the solver as continuous kinetic axes.
+_NH3_PROTOCOL = {
+    "nh3_thermal": {"nanoparticle": "1"},
+    "nh3_electro": dict(charge_min="C", above_bulk_equilibrium="1", preexisting_bulk_li="1",
+                        HOR_anode="1", diglyme="1"),
+}
+
+
+def _nh3_domain(family, domain, *, allow_protocol=False):
+    for key, bounds in domain.items():
+        if allow_protocol and key in _NH3_PROTOCOL[family]:
+            unit = _NH3_PROTOCOL[family][key]
+            iv = _interval(bounds)
+            if (bounds["unit"] != unit or iv.width or iv.lower < 0
+                    or (unit == "1" and iv.lower not in (0, 1))):
+                raise ValueError(f"invalid NH3 protocol condition: {key}")
+            continue
+        if _NH3_UNITS[family].get(key) != bounds["unit"]:
+            raise ValueError(f"unknown NH3 condition or mismatched unit: {key}")
+
+
+def _nh3_evidence(family, certificate, observations):
+    if (certificate["checker_backend"], certificate["proof_status"]) != ("python_interval", "not_run"):
+        raise ValueError("NH3 discrepancy requires Tier A python_interval")
+    domain = certificate["domain"]
+    _nh3_domain(family, domain, allow_protocol=True)
+    for obs in observations:
+        if (NH3_OBSERVABLE_UNITS[family].get(obs["quantity"]) != obs["unit"]
+                or obs["quantity"] != observations[0]["quantity"]):
+            raise ValueError("incompatible NH3 observations")
+        _inside(obs["operating_conditions"], domain)
+
+
 def validate_lab_bundle(mechanism: dict, parameters: Sequence[dict], observations: Sequence[dict],
                         certificate: dict) -> None:
     for schema, records in (("mechanism_ref@1", [mechanism]), ("parameter_interval@1", parameters),
@@ -231,11 +273,16 @@ def validate_lab_bundle(mechanism: dict, parameters: Sequence[dict], observation
         raise ValueError("duplicate parameter")
     if certificate["input_digests"] != _input_digests(mechanism, parameters, observations):
         raise ValueError("certificate input digest mismatch")
+    if mechanism["family"] in NH3_OBSERVABLE_UNITS:
+        _nh3_evidence(mechanism["family"], certificate, observations)
     _check_observations(certificate, observations)
 
 
 def export_mechanism_ref(graph: MechanismGraph, *, screen_report=None, verification_result=None,
-                         sibling_repo_ref="FormalChemGen@0.3.0") -> dict:
+                         sibling_repo_ref=None) -> dict:
+    if sibling_repo_ref is None:
+        sibling_repo_ref = ("FormalChemGen@0.4.0" if graph.kinetic_spec.family in NH3_OBSERVABLE_UNITS
+                            else "FormalChemGen@0.3.0")
     digest = graph.canonical_sha256()
     screen_statuses = {None: "unknown", STATUS_SCREEN_FEASIBLE: "pass", STATUS_SCREEN_REJECTED: "fail"}
     status = screen_report.status if screen_report is not None else None
@@ -293,7 +340,7 @@ def export_model_discrepancy_cert(mechanism_ref, parameter_intervals, observatio
                                   prediction: IntervalPrediction, *, cert_id, operating_domain,
                                   discrepancy: ModelDiscrepancySpec | None = None,
                                   checker_backend="python_interval", lean_certificate_path=None,
-                                  proof_status=None) -> dict:
+                                  proof_status=None, protocol_conditions=None) -> dict:
     """Package an interval prediction. A Python prediction carries no Lean proof."""
     if proof_status == "verified" and (checker_backend == "python_interval" or not lean_certificate_path
                                        or Path(lean_certificate_path).suffix != ".lean"
@@ -307,11 +354,27 @@ def export_model_discrepancy_cert(mechanism_ref, parameter_intervals, observatio
         _expect(obs, "observable_observation@1")
         if (obs["quantity"], obs["unit"]) != (prediction.observable_quantity, prediction.observable_unit):
             raise ValueError("observation quantity or unit differs from the prediction")
+    domain = _encode_domain(operating_domain)
+    family = mechanism_ref["family"]
+    if family in NH3_OBSERVABLE_UNITS:
+        _nh3_domain(family, domain, allow_protocol=True)
+        if NH3_OBSERVABLE_UNITS[family].get(prediction.observable_quantity) != prediction.observable_unit:
+            raise ValueError("unknown NH3 observable or unit")
+        conditions = dict(prediction.operating_condition)
+        if conditions.keys() != _NH3_UNITS[family].keys():
+            raise ValueError("prediction operating conditions do not match the NH3 family")
+        protocol = _encode_domain(protocol_conditions or {})
+        if protocol.keys() != domain.keys() & _NH3_PROTOCOL[family].keys():
+            raise ValueError("missing or unexpected NH3 protocol conditions")
+        _nh3_domain(family, protocol, allow_protocol=True)
+        covered = _encode_domain({k: (iv.lower, iv.upper, _NH3_UNITS[family][k])
+                                  for k, iv in conditions.items()})
+        _inside(domain, covered | protocol)
     envelope = RatInterval(prediction.total_lower, prediction.total_upper)
     record = dict(schema="model_discrepancy_cert@1", cert_id=cert_id,
                   mechanism_ref_id=mechanism_ref["mechanism_ref_id"],
                   input_digests=_input_digests(mechanism_ref, parameter_intervals, observations),
-                  observation_ids=[o["observation_id"] for o in observations], domain=_encode_domain(operating_domain),
+                  observation_ids=[o["observation_id"] for o in observations], domain=domain,
                   delta_bound=format_rat(prediction.delta_bound), delta_semantics=prediction.delta_semantics,
                   delta_space=prediction.delta_space, envelope_L=format_rat(envelope.lower),
                   envelope_H=format_rat(envelope.upper), checker_backend=checker_backend,
@@ -342,7 +405,7 @@ def export_competing_ensemble(candidates: Sequence[MechanismGraph], *,
                               observable: str | None = None, criterion: str = "max_interval_separation",
                               param_intervals_by_graph=None, discrepancy_by_graph=None,
                               screen_reports=None, verifications=None, output_dir: Path | str | None = None,
-                              sibling_repo_ref="FormalChemGen@0.3.0") -> dict:
+                              sibling_repo_ref=None) -> dict:
     """Build a Lab task and Gen predictions. Per-graph mappings use graph SHA-256 keys."""
     if len(candidates) < 2 or not condition_grid:
         raise ValueError("expected at least two candidates and a nonempty condition grid")
@@ -355,6 +418,8 @@ def export_competing_ensemble(candidates: Sequence[MechanismGraph], *,
             raise ValueError("per-graph inputs must reference a competing graph digest")
     refs = [f"fcg:{digest}" for digest in digests]
     domain = _encode_domain(condition_domain)
+    if family in NH3_OBSERVABLE_UNITS:
+        _nh3_domain(family, domain)
     task = dict(schema="discrimination_task@1", candidate_ref_ids=refs, condition_domain=domain,
                 criterion=criterion)
     validate_lab_contract(task)
@@ -472,10 +537,17 @@ def apply_falsification_feedback(report: DiscoveryReport, *, discrimination_resu
             raise ValueError("certificate is for a mechanism outside the discovery report")
         selected = set(cert["observation_ids"])
         evidence = [o for o in observations if o["observation_id"] in selected]
+        if report.family in NH3_OBSERVABLE_UNITS:
+            if ref not in task_ids:
+                raise ValueError("NH3 certificate is outside the discrimination task")
+            for obs in evidence:
+                _inside(obs["operating_conditions"], discrimination_result["condition_domain"])
         if ref in mechanisms and ref in parameters:
             validate_lab_bundle(mechanisms[ref], parameters[ref], evidence, cert)
         else:
             digests = cert["input_digests"]
+            if report.family in NH3_OBSERVABLE_UNITS:
+                _nh3_evidence(report.family, cert, evidence)
             if lab_canonical_sha256(evidence) != digests["observations_sha256"]:
                 raise ValueError("observation digest mismatch")
             if ref in mechanisms and lab_canonical_sha256(mechanisms[ref]) != digests["mechanism_ref_sha256"]:

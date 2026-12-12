@@ -1,0 +1,22 @@
+{
+  "bound_interpretation": "hard_bound",
+  "coverage_factor": null,
+  "data_sha256": "80a2e4d2ee2a3387fa0832ac90894d6b6a9e963c42b8923a8905f810b3b41639",
+  "dataset_doi": "10.1038/s41586-019-1260-x",
+  "dataset_license": "not specified in audit",
+  "observation_id": "obs_andersen2019_aq_enrr_conc_upper",
+  "operating_conditions": {
+    "T_temp": {
+      "lower": "298",
+      "unit": "K",
+      "upper": "298"
+    }
+  },
+  "quantity": "nh3_conc_ppb",
+  "schema": "observable_observation@1",
+  "source": "sources/obs_andersen2019_aq_enrr_conc_upper.excerpt.json",
+  "uncertainty_type": "instrument_spec",
+  "unit": "ppb",
+  "value_lower": "0",
+  "value_upper": "10"
+}

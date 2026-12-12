@@ -1,0 +1,22 @@
+{
+  "bound_interpretation": "hard_bound",
+  "coverage_factor": null,
+  "data_sha256": "ab733eefecc1e8c60a0aeaf2ecad59a8fa94d7ee3a7ac9066f865a7abd145f49",
+  "dataset_doi": "10.1038/s41586-020-2464-9",
+  "dataset_license": "not specified in audit",
+  "observation_id": "obs_ye2020_nilan_bulk_gamma_nh3",
+  "operating_conditions": {
+    "nanoparticle": {
+      "lower": "0",
+      "unit": "1",
+      "upper": "0"
+    }
+  },
+  "quantity": "gamma_NH3",
+  "schema": "observable_observation@1",
+  "source": "sources/obs_ye2020_nilan_bulk_gamma_nh3.excerpt.json",
+  "uncertainty_type": "assumed",
+  "unit": "1",
+  "value_lower": "-9/5",
+  "value_upper": "-9/5"
+}

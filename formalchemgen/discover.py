@@ -9,7 +9,7 @@ from fractions import Fraction
 from numbers import Real
 from pathlib import Path
 
-from .certificate import generate_certificate, verify_certificate
+from .certificate import certificate_modules, generate_certificate, verify_certificate
 from .diagram import render_diagram
 from .her_models import build_langmuir_tafel_parent, build_volmer_heyrovsky_parent
 from .mutate import (
@@ -17,6 +17,8 @@ from .mutate import (
     substitution,
 )
 from .oer_models import build_oer_catalyst_variant, build_oer_parent
+from .nh3_electro_models import generate_nh3_electro_candidates
+from .nh3_thermal_models import generate_nh3_thermal_candidates
 from .reactor_models import build_catalytic_reactor_parent, build_reactor_variant
 from .schema import (
     STATUS_CERT_VERIFIED, STATUS_SCREEN_FEASIBLE, STATUS_SIM_PASSED,
@@ -29,6 +31,7 @@ from .simulate import simulate_mechanism
 __all__ = [
     "ObjectivesFn", "run_discovery", "her_objectives", "oer_objectives", "reactor_objectives",
     "generate_her_candidates", "generate_oer_candidates", "generate_reactor_candidates",
+    "generate_nh3_thermal_candidates", "generate_nh3_electro_candidates", "nh3_objectives", "run_nh3_discovery",
 ]
 
 ObjectivesFn = Callable[[MechanismGraph, SimulationResult], Mapping[str, float]]
@@ -83,6 +86,33 @@ def oer_objectives(graph: MechanismGraph, sim: SimulationResult) -> Mapping[str,
 def reactor_objectives(graph: MechanismGraph, sim: SimulationResult) -> Mapping[str, float]:
     metrics = dict(sim.extra_metrics)
     return {"effective_rate": metrics["k_eff"], "thermal_safety_margin": metrics["thermal_margin"]}
+
+
+def _nh3_metrics(graph):
+    spec = graph.kinetic_spec
+    if spec.family == "nh3_electro":
+        return ("faradaic_efficiency", "nh3_yield_rate")
+    if spec.family != "nh3_thermal":
+        raise ValueError("expected an NH3 graph")
+    if spec.vacancy_pinned or (spec.weak_nitrogen and spec.p_H2 == 0):
+        return ("nier_zero_h2_rate",)
+    return ("tof_nh3",)
+
+
+def nh3_objectives(graph: MechanismGraph, sim: SimulationResult) -> Mapping[str, float]:
+    metrics = dict(sim.extra_metrics)
+    return {k: metrics[k] for k in _nh3_metrics(graph)}
+
+
+def run_nh3_discovery(candidates: Sequence[MechanismGraph], **options) -> dict[str, DiscoveryReport]:
+    """Keep steady synthesis, transient exchange and electrolysis rankings separate."""
+    if not candidates:
+        raise ValueError("Expected at least one candidate")
+    groups = {}
+    for graph in candidates:
+        groups.setdefault(_nh3_metrics(graph), []).append(graph)
+    return {keys[0]: run_discovery(group, objectives_fn=nh3_objectives, maximize_keys=keys, **options)
+            for keys, group in groups.items()}
 
 
 def _objective_items(values):
@@ -153,8 +183,9 @@ def run_discovery(
                         # Lean imports require the prefixed filenames. Publish portable
                         # relative aliases only after kernel verification succeeds.
                         with tempfile.TemporaryDirectory(dir=directory) as staging:
-                            for alias, target in (("Statement.lean", prefix + "Statement.lean"),
-                                                  ("Proof.lean", prefix + "Proof.lean"),
+                            statement, proof = certificate_modules(graph, prefix)
+                            for alias, target in (("Statement.lean", statement + ".lean"),
+                                                  ("Proof.lean", proof + ".lean"),
                                                   ("manifest.json", manifest.name)):
                                 link = Path(staging) / alias
                                 link.symlink_to(target)

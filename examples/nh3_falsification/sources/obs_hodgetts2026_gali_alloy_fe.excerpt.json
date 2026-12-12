@@ -1,0 +1,25 @@
+{
+  "assumed_margin": "0",
+  "conditions_si": {},
+  "conversion": "FE in percent. Expand reported spread by 2, divide by 100 and intersect [0,1].",
+  "doi": "10.1016/j.cpblue.2026.100130",
+  "locator": "Cell Press Blue, 100130, Ga-Li cathode",
+  "model_delta": "0",
+  "pmcid": null,
+  "protocol": {
+    "assume_no_preexisting_bulk_li": true,
+    "cathode": "Ga-Li",
+    "delta_U_V": null,
+    "potential": "U > U_eq_bulk"
+  },
+  "quantity": "faradaic_efficiency",
+  "raw_values": [
+    "96"
+  ],
+  "related": [],
+  "replicates": null,
+  "reported_plus_minus": "6",
+  "source_group": "hodgetts2026",
+  "uncertainty_type": "reported_error_bar",
+  "unit": "1"
+}

@@ -1,0 +1,44 @@
+{
+  "cert_id": "obs_kitano2015_ru_c12a7_beta_h2_assumed__weak_N_dissociation",
+  "checker_backend": "python_interval",
+  "delta_bound": "0",
+  "delta_semantics": "observable_residual",
+  "delta_space": "linear",
+  "domain": {
+    "T_temp": {
+      "lower": "633",
+      "unit": "K",
+      "upper": "633"
+    },
+    "p_H2": {
+      "lower": "75000",
+      "unit": "Pa",
+      "upper": "75000"
+    },
+    "p_N2": {
+      "lower": "25000",
+      "unit": "Pa",
+      "upper": "25000"
+    }
+  },
+  "empirical_verdict": "falsified_hard_bound",
+  "envelope_H": "-2437444782073401917458654993/6893844253006992048272264738",
+  "envelope_L": "-12187223910367220693525807957/34469221265034678766384613034",
+  "initial_bound_d0": null,
+  "input_bound_dU": null,
+  "input_digests": {
+    "mechanism_ref_sha256": "ccca44d7c3f667d38e4c09d5325d0175bb57411bda97058d4ebef797f2c6bcf5",
+    "observations_sha256": "44e2c4f9d9959929fea34982c66acd8f01171ef1cadde27fcf847dc71dd1d776",
+    "parameter_intervals_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "lean_certificate_path": null,
+  "lipschitz_Lu": null,
+  "lipschitz_Lx": null,
+  "mechanism_ref_id": "fcg:85594de123084a31d381ec8aaa8eaa25484562c23da585abec4e9217c91ae5c5",
+  "observation_ids": [
+    "obs_kitano2015_ru_c12a7_beta_h2_assumed"
+  ],
+  "proof_status": "not_run",
+  "schema": "model_discrepancy_cert@1",
+  "trajectory_bound_dX": null
+}

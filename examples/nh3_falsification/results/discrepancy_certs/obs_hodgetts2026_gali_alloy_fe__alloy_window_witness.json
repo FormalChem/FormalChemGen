@@ -1,0 +1,39 @@
+{
+  "cert_id": "obs_hodgetts2026_gali_alloy_fe__alloy_window_witness",
+  "checker_backend": "python_interval",
+  "delta_bound": "0",
+  "delta_semantics": "observable_residual",
+  "delta_space": "linear",
+  "domain": {
+    "above_bulk_equilibrium": {
+      "lower": "1",
+      "unit": "1",
+      "upper": "1"
+    },
+    "preexisting_bulk_li": {
+      "lower": "0",
+      "unit": "1",
+      "upper": "0"
+    }
+  },
+  "empirical_verdict": "consistent",
+  "envelope_H": "214230109023810432718400/220772894830624748246473",
+  "envelope_L": "2142301090238104327137400/2207728948306247482417203",
+  "initial_bound_d0": null,
+  "input_bound_dU": null,
+  "input_digests": {
+    "mechanism_ref_sha256": "236a9b4260a4335408f91b3990ee181bca26fcc5f7ad5dcfa7b338e6ceaf4baa",
+    "observations_sha256": "8a625b87d81a996b7c61f48d95a1be03737ee81e741f0513f98b9916aa94a65c",
+    "parameter_intervals_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "lean_certificate_path": null,
+  "lipschitz_Lu": null,
+  "lipschitz_Lx": null,
+  "mechanism_ref_id": "fcg:0e8c40c938048c53a6fdf2099cb019d65df82b8cc5feed96d0e40cae81920b32",
+  "observation_ids": [
+    "obs_hodgetts2026_gali_alloy_fe"
+  ],
+  "proof_status": "not_run",
+  "schema": "model_discrepancy_cert@1",
+  "trajectory_bound_dX": null
+}

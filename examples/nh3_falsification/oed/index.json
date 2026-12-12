@@ -1,0 +1,221 @@
+{
+  "beta_baseline": {
+    "best_indices": [
+      0,
+      1,
+      2
+    ],
+    "degenerate_separation": true,
+    "delta": "3/20",
+    "ensemble_sha256": "f9c6f3abb4264b0aadc396b0a20b9164830d1bafdc1f6daabfe00e001e73a491",
+    "grid_separations": [
+      "0",
+      "0",
+      "0"
+    ],
+    "observable": "beta_H2",
+    "path": "mvk_high_precision_gamma/beta_baseline",
+    "recommendation": {
+      "T_temp": {
+        "lower": "13463/20",
+        "unit": "K",
+        "upper": "13463/20"
+      },
+      "p_H2": {
+        "lower": "25000",
+        "unit": "Pa",
+        "upper": "25000"
+      },
+      "p_N2": {
+        "lower": "33750",
+        "unit": "Pa",
+        "upper": "33750"
+      },
+      "p_NH3": {
+        "lower": "10000",
+        "unit": "Pa",
+        "upper": "10000"
+      }
+    },
+    "separation": "0",
+    "task_sha256": "66a65d36e6c9befe4c178477cebecaaa5a7ac40a94dcd38e19bef20c0bf826d9",
+    "unit": "1"
+  },
+  "gamma_high_precision": {
+    "best_indices": [
+      0,
+      1,
+      2
+    ],
+    "degenerate_separation": false,
+    "delta": "1/20",
+    "ensemble_sha256": "8d5be36a084fb87f5af281af23f6b8f4b518e7905d28f9f5a19a84a741f5d853",
+    "grid_separations": [
+      "7/30",
+      "7/30",
+      "7/30"
+    ],
+    "matched_orders": [
+      {
+        "beta": "6/5",
+        "gamma_gap": "1/3"
+      },
+      {
+        "beta": "77/60",
+        "gamma_gap": "1/3"
+      },
+      {
+        "beta": "211/180",
+        "gamma_gap": "1/3"
+      }
+    ],
+    "observable": "gamma_NH3",
+    "path": "mvk_high_precision_gamma",
+    "recommendation": {
+      "T_temp": {
+        "lower": "13463/20",
+        "unit": "K",
+        "upper": "13463/20"
+      },
+      "p_H2": {
+        "lower": "56250",
+        "unit": "Pa",
+        "upper": "56250"
+      },
+      "p_N2": {
+        "lower": "33750",
+        "unit": "Pa",
+        "upper": "33750"
+      },
+      "p_NH3": {
+        "lower": "10000",
+        "unit": "Pa",
+        "upper": "10000"
+      }
+    },
+    "separation": "7/30",
+    "target_sigma_strict_upper": "1/6",
+    "task_sha256": "5a8161b47a91dbc1e7df4b76d23e4382edbd50f55a1ed5bb5bd1ecafd7e34acb",
+    "unit": "1"
+  },
+  "ru": {
+    "best_indices": [
+      0
+    ],
+    "degenerate_separation": false,
+    "delta": "1/20",
+    "ensemble_sha256": "c3a61f6aab5db6a905e23f9b4c8cdc8bbe81c863a46359ca6cd492999dfac974",
+    "grid_separations": [
+      "2289013869597169519307675733/12690844074476395825855382045",
+      "1175800156385461756296190773/8356500066735696046611458045",
+      "7159514364409658231472245889/70596812011675628071053798185",
+      "3986408852641347712250299179/75885321197956145603090376035",
+      "21213771092869038899640353138477647888483195026216109/13551377768684660823570515598634057999441748767664998453",
+      "0",
+      "0"
+    ],
+    "observable": "beta_H2",
+    "path": "ru_frumkin_vs_h_assisted",
+    "recommendation": {
+      "T_temp": {
+        "lower": "673",
+        "unit": "K",
+        "upper": "673"
+      },
+      "p_H2": {
+        "lower": "5000",
+        "unit": "Pa",
+        "upper": "5000"
+      },
+      "p_N2": {
+        "lower": "250000",
+        "unit": "Pa",
+        "upper": "250000"
+      }
+    },
+    "separation": "2289013869597169519307675733/12690844074476395825855382045",
+    "task_sha256": "f668344624641023e931fcdf567658ed4671213e3fb5e3778f74164300243ede",
+    "unit": "1",
+    "within_0_1_to_10_bar": {
+      "p_H2_Pa": 10000,
+      "separation": "1175800156385461756296190773/8356500066735696046611458045"
+    }
+  },
+  "transient_nier": {
+    "best_indices": [
+      0
+    ],
+    "degenerate_separation": false,
+    "delta": "0",
+    "ensemble_sha256": "3217243f3758645735de4d7fa2ab080c10d26d8fa89c6c2435df6a699df7950f",
+    "grid_separations": [
+      "3/80000000",
+      "0",
+      "0"
+    ],
+    "lattice_n15_fraction": [
+      [
+        [
+          "479999991/25600000000000000",
+          "5624996835938687/10000000000000000000000"
+        ],
+        [
+          "0",
+          "0"
+        ]
+      ],
+      [
+        [
+          "479999991/25600000000000000",
+          "5624996835938687/10000000000000000000000"
+        ],
+        [
+          "37499999929687/20000000000000000000000",
+          "1124999936718753/20000000000000000000000"
+        ]
+      ],
+      [
+        [
+          "479999991/25600000000000000",
+          "5624996835938687/10000000000000000000000"
+        ],
+        [
+          "118585411553189/20000000000000000000000",
+          "3557561734877003/20000000000000000000000"
+        ]
+      ]
+    ],
+    "observable": "nier_zero_h2_rate",
+    "path": "mvk_prereduced_transient_nier",
+    "recommendation": {
+      "T_temp": {
+        "lower": "13463/20",
+        "unit": "K",
+        "upper": "13463/20"
+      },
+      "exchange_time": {
+        "lower": "1",
+        "unit": "s",
+        "upper": "1"
+      },
+      "n15_feed": {
+        "lower": "1/2",
+        "unit": "1",
+        "upper": "1/2"
+      },
+      "p_H2": {
+        "lower": "0",
+        "unit": "Pa",
+        "upper": "0"
+      },
+      "p_N2": {
+        "lower": "100000",
+        "unit": "Pa",
+        "upper": "100000"
+      }
+    },
+    "separation": "3/80000000",
+    "task_sha256": "70cd0cefc51355238df63493d4401e812a97ee1fe5dbc7a0167d56aa50153d08",
+    "unit": "s^-1"
+  }
+}

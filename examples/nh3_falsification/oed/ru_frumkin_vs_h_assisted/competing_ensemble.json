@@ -1,0 +1,1840 @@
+{
+  "candidate_ref_ids": [
+    "fcg:1a6b51879c7d11c40bcb6d15979d2c731e7250d0b3b09a5bffc23d16596bd56f",
+    "fcg:f6d29ce2e66f54f819a1c6762b2f31e70f954426fad2fe063ce4cdb1b7f73a9d"
+  ],
+  "candidates": [
+    {
+      "discrepancy_spec": {
+        "delta_bound": "1/20",
+        "delta_semantics": "observable_residual",
+        "delta_space": "linear",
+        "domain_note": "Single additive model allowance for this condition domain",
+        "initial_bound_d0": null,
+        "input_bound_dU": null,
+        "lipschitz_Lu": null,
+        "lipschitz_Lx": null,
+        "observable_quantity": "beta_H2",
+        "observable_unit": "1",
+        "trajectory_bound_dX": null
+      },
+      "mechanism_ref": {
+        "cert_status": "not_run",
+        "equation_sha256": null,
+        "family": "nh3_thermal",
+        "graph_sha256": "1a6b51879c7d11c40bcb6d15979d2c731e7250d0b3b09a5bffc23d16596bd56f",
+        "mechanism_ref_id": "fcg:1a6b51879c7d11c40bcb6d15979d2c731e7250d0b3b09a5bffc23d16596bd56f",
+        "module_prefix": "M1a6b51879c7d",
+        "name": "NH3_PureDissociative",
+        "required_theorems": [
+          "nh3_thermal_element_site_balanced",
+          "nh3_thermal_port_dimensions_consistent",
+          "nh3_thermal_arrhenius_fugacity_pos",
+          "nh3_thermal_frumkin_monotone_and_simplex",
+          "nh3_thermal_surface_site_conservation",
+          "nh3_thermal_ammonia_main_cycle_realizable",
+          "nh3_thermal_mechanism_structural_law"
+        ],
+        "schema": "mechanism_ref@1",
+        "screen_status": "unknown",
+        "sibling_repo_ref": "FormalChemGen@0.4.0",
+        "source_type": "formalchemgen",
+        "spec_sha256": "27969e2a446fcbb63609cc88fde58cf92984161a2c4eff8d72bb0636ff937c88"
+      },
+      "multiscale_assumptions": {
+        "calibrated_params": [
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "A",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "s^-1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "A_hyd",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "s^-1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "A_parallel",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "s^-1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "Ea",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "J/mol",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "Ea_hyd",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "J/mol",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "Ea_parallel",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "J/mol",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_H",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_H_over_K_D",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_N",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_N2",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_N2H2",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_NH3",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_NNH",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_NNH2",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_V",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_cage",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "R_gas",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "J/(mol*K)",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "T_temp",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "K",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "a_HH",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "a_TS",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "c_g",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "eta_esc",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "exchange_time",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "s",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "kij_0",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "kij_1",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "kij_2",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "n15_feed",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "p_H2",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "Pa",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "p_N2",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "Pa",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "p_NH3",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "Pa",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "phi_V0",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "vacancy_order",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "zpe_shift",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "J/mol",
+            "upper": null
+          }
+        ],
+        "derived_constraints": [
+          {
+            "constraint_id": "H0_surface_projection_reservoir",
+            "description": "Only surface species are dynamic places; external species have fixed chemical potentials at each condition.",
+            "node_id": "conditions",
+            "reference": "Surface projection of the mechanism stoichiometry",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H1_frumkin_mean_field",
+            "description": "Hydrogen obeys a Frumkin isotherm.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H3_zpe_harmonic_prior",
+            "description": "Isotope shifts affect hydrogen adsorption and activation.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H4_weak_nitrogen",
+            "description": "Neglect post-cleavage nitrogen in the site balance. At zero hydrogen only the initial exchange flux is defined.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          }
+        ],
+        "scale_layers": [
+          "elementary_surface",
+          "microkinetic_network"
+        ]
+      },
+      "parameter_intervals": [
+        {
+          "basis": "assumed",
+          "graph_sha256": "1a6b51879c7d11c40bcb6d15979d2c731e7250d0b3b09a5bffc23d16596bd56f",
+          "lower": "0",
+          "mechanism_ref_id": "fcg:1a6b51879c7d11c40bcb6d15979d2c731e7250d0b3b09a5bffc23d16596bd56f",
+          "parameter": "a_TS",
+          "provenance": "Repulsive transition-state interaction",
+          "schema": "parameter_interval@1",
+          "unit": "1",
+          "upper": "4"
+        }
+      ],
+      "predictions": [
+        {
+          "delta_bound": "1/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "1/10",
+          "model_lower": "-4295881469803381522490638877/25381688148952510176734053434",
+          "model_upper": "-150855770960995752708407296/2538168814895279165171076409",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "673",
+                "upper": "673"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "5000",
+                "upper": "5000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "250000",
+                "upper": "250000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "0",
+                "upper": "0"
+              }
+            ]
+          ],
+          "parameter_box_width": "7074698245139638744232316988412732488514083667893498229/64423009329068344674230809796549525614028519819502838506",
+          "total_lower": "-55649658772510070313273415487/253816881489525101767340534340",
+          "total_upper": "-478946604324635888997069511/50763376297905583303421528180"
+        },
+        {
+          "delta_bound": "1/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "1/10",
+          "model_lower": "-673291056698369580356592025/3342600026694243234272494386",
+          "model_upper": "-119965541318300924920201216/1671300013347139209322291609",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "673",
+                "upper": "673"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "10000",
+                "upper": "10000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "250000",
+                "upper": "250000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "0",
+                "upper": "0"
+              }
+            ]
+          ],
+          "parameter_box_width": "724274530433552530474662595170162036998054189143444849/5586487469228236594812092334909913012624026834107407074",
+          "total_lower": "-8404210580330817420702167443/33426000266942432342724943860",
+          "total_upper": "-728010813018879289081732711/33426000266942784186445832180"
+        },
+        {
+          "delta_bound": "1/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "1/10",
+          "model_lower": "-6614161748482904342809197525/28238724804669969753444808618",
+          "model_upper": "-1199159830215375279523627008/14119362402335125614210759637",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "673",
+                "upper": "673"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "20000",
+                "upper": "20000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "250000",
+                "upper": "250000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "0",
+                "upper": "0"
+              }
+            ]
+          ],
+          "parameter_box_width": "59525002272225927752229754975315323578758938128854343481/398712789296945484949959477853234539269256748815864151666",
+          "total_lower": "-80260979887164028304814379559/282387248046699697534448086180",
+          "total_upper": "-9863834201972379976261780523/282387248046702512284215192740"
+        },
+        {
+          "delta_bound": "1/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "1/10",
+          "model_lower": "-8405575095919540121826399303/30354128479182176766259439758",
+          "model_upper": "-1566015585305641415828570112/15177064239591229120618075207",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "673",
+                "upper": "673"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "50000",
+                "upper": "50000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "250000",
+                "upper": "250000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "0",
+                "upper": "0"
+              }
+            ]
+          ],
+          "parameter_box_width": "80036914924709952301740104094417801159458200935923067825/460686557865353515653247755879591747517331746804129879906",
+          "total_lower": "-99232815198786489601393712909/303541284791821767662594397580",
+          "total_upper": "-16143247466521599195953327033/303541284791824582412361504140"
+        },
+        {
+          "delta_bound": "1/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "1/10",
+          "model_lower": "-5354018282504698391042420349/16462914546752980686874270970",
+          "model_upper": "-1037160583134811797042757632/8231457273376560712181313149",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "673",
+                "upper": "673"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "150000",
+                "upper": "150000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "250000",
+                "upper": "250000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "0",
+                "upper": "0"
+              }
+            ]
+          ],
+          "parameter_box_width": "26996686681905483864313884907093433942754752715655325961/135513777686846608235705155986340579994417487676649984530",
+          "total_lower": "-2470865603936938970154453559/6585165818701192274749708388",
+          "total_upper": "-12511754389319675228673839491/164629145467531214243626262980"
+        },
+        {
+          "delta_bound": "1/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "1/10",
+          "model_lower": "-133299659570889310469068313/365366620299615673528560690",
+          "model_upper": "-80667029042291446384689152/548049930449427908339352139",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "673",
+                "upper": "673"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "400000",
+                "upper": "400000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "250000",
+                "upper": "250000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "0",
+                "upper": "0"
+              }
+            ]
+          ],
+          "parameter_box_width": "43581829385965334765074428293455167006124029737036627/200239150843746904842505088631079108847579267742815910",
+          "total_lower": "-60627196234348037658198539/146146648119846269411424276",
+          "total_upper": "-1065290650396401019354430901/10960998608988558166787042780"
+        },
+        {
+          "delta_bound": "1/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "1/10",
+          "model_lower": "-917932997014622035602782907/2301065216791522028084950390",
+          "model_upper": "-193185204130768982435168256/1150532608395769810135497403",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "673",
+                "upper": "673"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "1000000",
+                "upper": "1000000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "250000",
+                "upper": "250000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "0",
+                "upper": "0"
+              }
+            ]
+          ],
+          "parameter_box_width": "611580091763697107319051687925643632857274432408470681/2647450565963927375221005061432195826932529741228837170",
+          "total_lower": "-2065972515708396274014060853/4602130433583044056169900780",
+          "total_upper": "-2713171474219609838567867717/23010652167915396202709948060"
+        }
+      ],
+      "structural_sha256": "72ff21392fb1548b1a9be945c49877e2e06dcb6e58313ec7cc689c24d524aeb0"
+    },
+    {
+      "discrepancy_spec": {
+        "delta_bound": "1/20",
+        "delta_semantics": "observable_residual",
+        "delta_space": "linear",
+        "domain_note": "Single additive model allowance for this condition domain",
+        "initial_bound_d0": null,
+        "input_bound_dU": null,
+        "lipschitz_Lu": null,
+        "lipschitz_Lx": null,
+        "observable_quantity": "beta_H2",
+        "observable_unit": "1",
+        "trajectory_bound_dX": null
+      },
+      "mechanism_ref": {
+        "cert_status": "not_run",
+        "equation_sha256": null,
+        "family": "nh3_thermal",
+        "graph_sha256": "f6d29ce2e66f54f819a1c6762b2f31e70f954426fad2fe063ce4cdb1b7f73a9d",
+        "mechanism_ref_id": "fcg:f6d29ce2e66f54f819a1c6762b2f31e70f954426fad2fe063ce4cdb1b7f73a9d",
+        "module_prefix": "Mf6d29ce2e66f",
+        "name": "NH3_HAssisted_NNH",
+        "required_theorems": [
+          "nh3_thermal_element_site_balanced",
+          "nh3_thermal_port_dimensions_consistent",
+          "nh3_thermal_arrhenius_fugacity_pos",
+          "nh3_thermal_frumkin_monotone_and_simplex",
+          "nh3_thermal_surface_site_conservation",
+          "nh3_thermal_ammonia_main_cycle_realizable",
+          "nh3_thermal_mechanism_structural_law"
+        ],
+        "schema": "mechanism_ref@1",
+        "screen_status": "unknown",
+        "sibling_repo_ref": "FormalChemGen@0.4.0",
+        "source_type": "formalchemgen",
+        "spec_sha256": "f8f304016b54c376d9d45c99d504ff7394cb3fb580b4165eee636b3249e4903a"
+      },
+      "multiscale_assumptions": {
+        "calibrated_params": [
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "A",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "s^-1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "A_hyd",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "s^-1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "A_parallel",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "s^-1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "Ea",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "J/mol",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "Ea_hyd",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "J/mol",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "Ea_parallel",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "J/mol",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_H",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_H_over_K_D",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_N",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_N2",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_N2H2",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_NH3",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_NNH",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_NNH2",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_V",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_cage",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "R_gas",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "J/(mol*K)",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "T_temp",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "K",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "a_HH",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "a_TS",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "c_g",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "eta_esc",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "exchange_time",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "s",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "kij_0",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "kij_1",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "kij_2",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "n15_feed",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "p_H2",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "Pa",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "p_N2",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "Pa",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "p_NH3",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "Pa",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "phi_V0",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "vacancy_order",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "zpe_shift",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "J/mol",
+            "upper": null
+          }
+        ],
+        "derived_constraints": [
+          {
+            "constraint_id": "H0_surface_projection_reservoir",
+            "description": "Only surface species are dynamic places; external species have fixed chemical potentials at each condition.",
+            "node_id": "conditions",
+            "reference": "Surface projection of the mechanism stoichiometry",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H1_frumkin_mean_field",
+            "description": "Hydrogen obeys a Frumkin isotherm.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H3_zpe_harmonic_prior",
+            "description": "Isotope shifts affect hydrogen adsorption and activation.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H4_n2h_preequilibrium",
+            "description": "Fast hydrogen adsorption supplies cleavage intermediates.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H4_weak_nitrogen",
+            "description": "Neglect post-cleavage nitrogen in the site balance. At zero hydrogen only the initial exchange flux is defined.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          }
+        ],
+        "scale_layers": [
+          "elementary_surface",
+          "microkinetic_network"
+        ]
+      },
+      "parameter_intervals": [
+        {
+          "basis": "assumed",
+          "graph_sha256": "f6d29ce2e66f54f819a1c6762b2f31e70f954426fad2fe063ce4cdb1b7f73a9d",
+          "lower": "0",
+          "mechanism_ref_id": "fcg:f6d29ce2e66f54f819a1c6762b2f31e70f954426fad2fe063ce4cdb1b7f73a9d",
+          "parameter": "a_TS",
+          "provenance": "Repulsive transition-state interaction",
+          "schema": "parameter_interval@1",
+          "unit": "1",
+          "upper": "4"
+        }
+      ],
+      "predictions": [
+        {
+          "delta_bound": "1/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "1/10",
+          "model_lower": "1121527768895932135340470983/5076337629790558330342152818",
+          "model_upper": "4197481302336542336054460416/12690844074476255088367026717",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "673",
+                "upper": "673"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "5000",
+                "upper": "5000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "250000",
+                "upper": "250000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "0",
+                "upper": "0"
+              }
+            ]
+          ],
+          "parameter_box_width": "7074698245139754123109014242318747277922477666679599477/64423009329068344674230809796549525614028519819502838506",
+          "total_lower": "8677108874064042188233633421/50763376297905583303421528180",
+          "total_upper": "96640470121207101809456235037/253816881489525101767340534340"
+        },
+        {
+          "delta_bound": "1/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "1/10",
+          "model_lower": "564648982587010694542532199/3342600026694278418644583218",
+          "model_upper": "499004478324389212529360896/1671300013347121617136247193",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "673",
+                "upper": "673"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "10000",
+                "upper": "10000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "250000",
+                "upper": "250000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "0",
+                "upper": "0"
+              }
+            ]
+          ],
+          "parameter_box_width": "724274530433558242972370474823578279338757679601175921/5586487469228236594812092334909913012624026834107407074",
+          "total_lower": "3975189812522967736103030381/33426000266942784186445832180",
+          "total_upper": "11651389579834905867723465113/33426000266942432342724943860"
+        },
+        {
+          "delta_bound": "1/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "1/10",
+          "model_lower": "3289358565800137856383796267/28238724804670251228421519274",
+          "model_upper": "3752600326926145820072869888/14119362402334984876722404309",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "673",
+                "upper": "673"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "20000",
+                "upper": "20000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "250000",
+                "upper": "250000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "0",
+                "upper": "0"
+              }
+            ]
+          ],
+          "parameter_box_width": "59525002272226053154807323543667816926455537733227306809/398712789296945484949959477853234539269256748815864151666",
+          "total_lower": "18774223255666252949627203033/282387248046702512284215192740",
+          "total_upper": "89171368940857901278179802069/282387248046699697534448086180"
+        },
+        {
+          "delta_bound": "1/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "1/10",
+          "model_lower": "1497945218363502077366594489/30354128479182458241236150414",
+          "model_upper": "260441890141221514135994368/1167466479968545260240747683",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "673",
+                "upper": "673"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "50000",
+                "upper": "50000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "250000",
+                "upper": "250000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "0",
+                "upper": "0"
+              }
+            ]
+          ],
+          "parameter_box_width": "6156685763439209409583648309023663635645342105477549365/35437427528104116588711365836891672885948595908009990762",
+          "total_lower": "-197612055956208346952130317/303541284791824582412361504140",
+          "total_upper": "6376304282792975542960635043/23349329599370905204814953660"
+        },
+        {
+          "delta_bound": "1/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "1/10",
+          "model_lower": "-402258125363177291445923453/16462914546752980686874270970",
+          "model_upper": "1438719495435948752755490816/8231457273376490343437135485",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "673",
+                "upper": "673"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "150000",
+                "upper": "150000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "250000",
+                "upper": "250000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "0",
+                "upper": "0"
+              }
+            ]
+          ],
+          "parameter_box_width": "655939423247014959391381017/3292582909350596137374854194",
+          "total_lower": "-2450807705401652651579274003/32925829093505961373748541940",
+          "total_upper": "7401169436419093079709390361/32925829093505961373748541940"
+        },
+        {
+          "delta_bound": "1/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "1/10",
+          "model_lower": "-90413968891322862682423883/1096099860898847020585682070",
+          "model_upper": "8230608429820120886411264/60894436716602612254760115",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "673",
+                "upper": "673"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "400000",
+                "upper": "400000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "250000",
+                "upper": "250000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "0",
+                "upper": "0"
+              }
+            ]
+          ],
+          "parameter_box_width": "47712984125617007727565327/219219972179769404117136414",
+          "total_lower": "-290437923872530427423415973/2192199721797694041171364140",
+          "total_upper": "45101321062601005996597079/243577746866410449019040460"
+        },
+        {
+          "delta_bound": "1/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "1/10",
+          "model_lower": "-59792595474386379630644159/460213043358304405616990078",
+          "model_upper": "1368233008124424544583680/13535677745832482518146767",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "673",
+                "upper": "673"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "1000000",
+                "upper": "1000000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "250000",
+                "upper": "250000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "0",
+                "upper": "0"
+              }
+            ]
+          ],
+          "parameter_box_width": "106312517750616814146489279/460213043358304405616990078",
+          "total_lower": "-828032476423015999114936629/4602130433583044056169900780",
+          "total_upper": "40900337908320973409820367/270713554916649650362935340"
+        }
+      ],
+      "structural_sha256": "dd48df6e4eb247d05875bc1a6774a85e9c6310a94c9dddaad4a8a1c9b3b9d38d"
+    }
+  ],
+  "condition_grid": [
+    {
+      "T_temp": {
+        "lower": "673",
+        "unit": "K",
+        "upper": "673"
+      },
+      "p_H2": {
+        "lower": "5000",
+        "unit": "Pa",
+        "upper": "5000"
+      },
+      "p_N2": {
+        "lower": "250000",
+        "unit": "Pa",
+        "upper": "250000"
+      }
+    },
+    {
+      "T_temp": {
+        "lower": "673",
+        "unit": "K",
+        "upper": "673"
+      },
+      "p_H2": {
+        "lower": "10000",
+        "unit": "Pa",
+        "upper": "10000"
+      },
+      "p_N2": {
+        "lower": "250000",
+        "unit": "Pa",
+        "upper": "250000"
+      }
+    },
+    {
+      "T_temp": {
+        "lower": "673",
+        "unit": "K",
+        "upper": "673"
+      },
+      "p_H2": {
+        "lower": "20000",
+        "unit": "Pa",
+        "upper": "20000"
+      },
+      "p_N2": {
+        "lower": "250000",
+        "unit": "Pa",
+        "upper": "250000"
+      }
+    },
+    {
+      "T_temp": {
+        "lower": "673",
+        "unit": "K",
+        "upper": "673"
+      },
+      "p_H2": {
+        "lower": "50000",
+        "unit": "Pa",
+        "upper": "50000"
+      },
+      "p_N2": {
+        "lower": "250000",
+        "unit": "Pa",
+        "upper": "250000"
+      }
+    },
+    {
+      "T_temp": {
+        "lower": "673",
+        "unit": "K",
+        "upper": "673"
+      },
+      "p_H2": {
+        "lower": "150000",
+        "unit": "Pa",
+        "upper": "150000"
+      },
+      "p_N2": {
+        "lower": "250000",
+        "unit": "Pa",
+        "upper": "250000"
+      }
+    },
+    {
+      "T_temp": {
+        "lower": "673",
+        "unit": "K",
+        "upper": "673"
+      },
+      "p_H2": {
+        "lower": "400000",
+        "unit": "Pa",
+        "upper": "400000"
+      },
+      "p_N2": {
+        "lower": "250000",
+        "unit": "Pa",
+        "upper": "250000"
+      }
+    },
+    {
+      "T_temp": {
+        "lower": "673",
+        "unit": "K",
+        "upper": "673"
+      },
+      "p_H2": {
+        "lower": "1000000",
+        "unit": "Pa",
+        "upper": "1000000"
+      },
+      "p_N2": {
+        "lower": "250000",
+        "unit": "Pa",
+        "upper": "250000"
+      }
+    }
+  ],
+  "degenerate_separation": false,
+  "family": "nh3_thermal",
+  "note": "FormalChemGen-produced sidecar for FormalChemLab Module 2 OED; not a FormalChemLab @1 core schema",
+  "observable": "beta_H2",
+  "producer": "FormalChemGen",
+  "recommendation_metric": [
+    "min_nonzero_separation",
+    "total_separation"
+  ],
+  "recommended_grid_index": 0,
+  "recommended_witness_condition": {
+    "T_temp": {
+      "lower": "673",
+      "unit": "K",
+      "upper": "673"
+    },
+    "p_H2": {
+      "lower": "5000",
+      "unit": "Pa",
+      "upper": "5000"
+    },
+    "p_N2": {
+      "lower": "250000",
+      "unit": "Pa",
+      "upper": "250000"
+    }
+  },
+  "schema": "formalchemgen.competing_mechanism_ensemble@1",
+  "separations": [
+    {
+      "min_nonzero_separation": "2289013869597169519307675733/12690844074476395825855382045",
+      "pairwise_separation": [
+        [
+          "0",
+          "2289013869597169519307675733/12690844074476395825855382045"
+        ],
+        [
+          "2289013869597169519307675733/12690844074476395825855382045",
+          "0"
+        ]
+      ],
+      "total_separation": "2289013869597169519307675733/12690844074476395825855382045"
+    },
+    {
+      "min_nonzero_separation": "1175800156385461756296190773/8356500066735696046611458045",
+      "pairwise_separation": [
+        [
+          "0",
+          "1175800156385461756296190773/8356500066735696046611458045"
+        ],
+        [
+          "1175800156385461756296190773/8356500066735696046611458045",
+          "0"
+        ]
+      ],
+      "total_separation": "1175800156385461756296190773/8356500066735696046611458045"
+    },
+    {
+      "min_nonzero_separation": "7159514364409658231472245889/70596812011675628071053798185",
+      "pairwise_separation": [
+        [
+          "0",
+          "7159514364409658231472245889/70596812011675628071053798185"
+        ],
+        [
+          "7159514364409658231472245889/70596812011675628071053798185",
+          "0"
+        ]
+      ],
+      "total_separation": "7159514364409658231472245889/70596812011675628071053798185"
+    },
+    {
+      "min_nonzero_separation": "3986408852641347712250299179/75885321197956145603090376035",
+      "pairwise_separation": [
+        [
+          "0",
+          "3986408852641347712250299179/75885321197956145603090376035"
+        ],
+        [
+          "3986408852641347712250299179/75885321197956145603090376035",
+          "0"
+        ]
+      ],
+      "total_separation": "3986408852641347712250299179/75885321197956145603090376035"
+    },
+    {
+      "min_nonzero_separation": "21213771092869038899640353138477647888483195026216109/13551377768684660823570515598634057999441748767664998453",
+      "pairwise_separation": [
+        [
+          "0",
+          "21213771092869038899640353138477647888483195026216109/13551377768684660823570515598634057999441748767664998453"
+        ],
+        [
+          "21213771092869038899640353138477647888483195026216109/13551377768684660823570515598634057999441748767664998453",
+          "0"
+        ]
+      ],
+      "total_separation": "21213771092869038899640353138477647888483195026216109/13551377768684660823570515598634057999441748767664998453"
+    },
+    {
+      "min_nonzero_separation": "0",
+      "pairwise_separation": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0"
+        ]
+      ],
+      "total_separation": "0"
+    },
+    {
+      "min_nonzero_separation": "0",
+      "pairwise_separation": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0"
+        ]
+      ],
+      "total_separation": "0"
+    }
+  ]
+}

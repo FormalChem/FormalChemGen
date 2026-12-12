@@ -1,0 +1,25 @@
+{
+  "assumed_margin": "0",
+  "conditions_si": {},
+  "conversion": "Point order. Assumed model delta once. Rate reference 400 deg C, 0.1 MPa. Partial pressure scan not tabulated.",
+  "doi": "10.1038/s41586-020-2464-9",
+  "locator": "Nature 583, 391-395, reaction orders (audit cross-check, regression table unavailable)",
+  "model_delta": "0.25",
+  "pmcid": null,
+  "protocol": {
+    "catalyst": "Ni/LaN",
+    "morphology": "np",
+    "rate_reference_C": 400,
+    "rate_reference_MPa": "0.1"
+  },
+  "quantity": "gamma_NH3",
+  "raw_values": [
+    "-1.7"
+  ],
+  "related": [],
+  "replicates": null,
+  "reported_plus_minus": null,
+  "source_group": "ye2020",
+  "uncertainty_type": "assumed",
+  "unit": "1"
+}

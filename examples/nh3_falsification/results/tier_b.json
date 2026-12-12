@@ -1,0 +1,25 @@
+{
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "box_count": 1,
+  "cert_id": "obs_du2022_linrr_highfe__bulk_loss_8_percent",
+  "external_premises": {
+    "assumptions": [
+      "cover",
+      "enclose"
+    ],
+    "checker_backend": "python_interval",
+    "tier": "A"
+  },
+  "input_digests": {
+    "mechanism_ref_sha256": "0113590e098aabafbd250d2d9df06480ffdec68093e1bda5ea9f83a7d942bf03",
+    "observations_sha256": "72a37fa25e3df3440c86b71c90127856cdd9bda265d273cdfffe8cb3edb329ff",
+    "parameter_intervals_sha256": "3bd177665f38c32a4fbc9c7ebecf22ae8e27d0e82d10aa42e4314f31470f66bc"
+  },
+  "source": "obs_du2022_linrr_highfe__bulk_loss_8_percent_disjoint_witness.lean",
+  "status": "verified",
+  "tier": "B_rational_disjointness_witness"
+}

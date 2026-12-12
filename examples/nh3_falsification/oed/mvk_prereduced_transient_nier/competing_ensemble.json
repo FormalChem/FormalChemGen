@@ -1,0 +1,1420 @@
+{
+  "candidate_ref_ids": [
+    "fcg:0ec192290159e16dbb9e5816a380c0070d8549cbd61cd7053c808a42108d1009",
+    "fcg:5e5577d48c6bbe9286bb83089c179375f78d6da2cc6cd746f1398b082e7d4ba7"
+  ],
+  "candidates": [
+    {
+      "discrepancy_spec": {
+        "delta_bound": "0",
+        "delta_semantics": "observable_residual",
+        "delta_space": "linear",
+        "domain_note": "Single additive model allowance for this condition domain",
+        "initial_bound_d0": null,
+        "input_bound_dU": null,
+        "lipschitz_Lu": null,
+        "lipschitz_Lx": null,
+        "observable_quantity": "nier_zero_h2_rate",
+        "observable_unit": "s^-1",
+        "trajectory_bound_dX": null
+      },
+      "mechanism_ref": {
+        "cert_status": "not_run",
+        "equation_sha256": null,
+        "family": "nh3_thermal",
+        "graph_sha256": "0ec192290159e16dbb9e5816a380c0070d8549cbd61cd7053c808a42108d1009",
+        "mechanism_ref_id": "fcg:0ec192290159e16dbb9e5816a380c0070d8549cbd61cd7053c808a42108d1009",
+        "module_prefix": "M0ec192290159",
+        "name": "NH3_MvK_PreReduced_Transient",
+        "required_theorems": [
+          "nh3_thermal_element_site_balanced",
+          "nh3_thermal_port_dimensions_consistent",
+          "nh3_thermal_arrhenius_fugacity_pos",
+          "nh3_thermal_frumkin_monotone_and_simplex",
+          "nh3_thermal_surface_site_conservation",
+          "nh3_thermal_ammonia_main_cycle_realizable",
+          "nh3_thermal_mechanism_structural_law"
+        ],
+        "schema": "mechanism_ref@1",
+        "screen_status": "unknown",
+        "sibling_repo_ref": "FormalChemGen@0.4.0",
+        "source_type": "formalchemgen",
+        "spec_sha256": "44a2471738decf9c581c6011ca179a120601af99bd9e3959b4aae14ad37b8ebc"
+      },
+      "multiscale_assumptions": {
+        "calibrated_params": [
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "A",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "s^-1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "A_hyd",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "s^-1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "A_parallel",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "s^-1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "Ea",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "J/mol",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "Ea_hyd",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "J/mol",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "Ea_parallel",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "J/mol",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_H",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_H_over_K_D",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_N",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_N2",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_N2H2",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_NH3",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_NNH",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_NNH2",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_V",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_cage",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "R_gas",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "J/(mol*K)",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "T_temp",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "K",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "a_HH",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "a_TS",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "c_g",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "eta_esc",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "exchange_time",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "s",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "kij_0",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "kij_1",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "kij_2",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "n15_feed",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "p_H2",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "Pa",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "p_N2",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "Pa",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "p_NH3",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "Pa",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "phi_V0",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "vacancy_order",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "zpe_shift",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "J/mol",
+            "upper": null
+          }
+        ],
+        "derived_constraints": [
+          {
+            "constraint_id": "H0_surface_projection_reservoir",
+            "description": "Only surface species are dynamic places; external species have fixed chemical potentials at each condition.",
+            "node_id": "conditions",
+            "reference": "Surface projection of the mechanism stoichiometry",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H1_frumkin_mean_field",
+            "description": "Hydrogen obeys a Frumkin isotherm.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H3_zpe_harmonic_prior",
+            "description": "Isotope shifts affect hydrogen adsorption and activation.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H4_dual_site_conservation",
+            "description": "Both site pools are independently conserved.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H5_attached_to_parent_mvk_graph",
+            "description": "The full parent supplies the ammonia cycle.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H5_lattice_exchange",
+            "description": "Initially unlabelled lattice, first-order replacement at the exchange flux.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H5_mvk_first_order_vacancy_approx",
+            "description": "Refilling flux has vacancy order 1.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H5_mvk_inhibition",
+            "description": "Metal inhibition is (1-h)/(1+K_NH3 f_NH3).",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H5_mvk_vacancy_equilibrium",
+            "description": "Fast lattice hydrogenation and product release set the vacancy fraction.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H5_nier_recombination_escape_factor",
+            "description": "A fixed fraction escapes as exchange product.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H5_prereduced_pinned_vacancy",
+            "description": "The pre-reduced vacancy fraction stays fixed.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          }
+        ],
+        "scale_layers": [
+          "elementary_surface",
+          "microkinetic_network"
+        ]
+      },
+      "parameter_intervals": [
+        {
+          "basis": "assumed",
+          "graph_sha256": "0ec192290159e16dbb9e5816a380c0070d8549cbd61cd7053c808a42108d1009",
+          "lower": "1/20",
+          "mechanism_ref_id": "fcg:0ec192290159e16dbb9e5816a380c0070d8549cbd61cd7053c808a42108d1009",
+          "parameter": "phi_V0",
+          "provenance": "Pinned pre-reduced vacancy fraction",
+          "schema": "parameter_interval@1",
+          "unit": "1",
+          "upper": "3/20"
+        },
+        {
+          "basis": "assumed",
+          "graph_sha256": "0ec192290159e16dbb9e5816a380c0070d8549cbd61cd7053c808a42108d1009",
+          "lower": "1/10",
+          "mechanism_ref_id": "fcg:0ec192290159e16dbb9e5816a380c0070d8549cbd61cd7053c808a42108d1009",
+          "parameter": "eta_esc",
+          "provenance": "Recombination and escape fraction",
+          "schema": "parameter_interval@1",
+          "unit": "1",
+          "upper": "1"
+        }
+      ],
+      "predictions": [
+        {
+          "delta_bound": "0",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "0",
+          "model_lower": "3/80000000",
+          "model_upper": "9/8000000",
+          "observable_quantity": "nier_zero_h2_rate",
+          "observable_unit": "s^-1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "13463/20",
+                "upper": "13463/20"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1/2",
+                "upper": "1/2"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "0",
+                "upper": "0"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "100000",
+                "upper": "100000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "0",
+                "upper": "0"
+              }
+            ]
+          ],
+          "parameter_box_width": "87/80000000",
+          "total_lower": "3/80000000",
+          "total_upper": "9/8000000"
+        },
+        {
+          "delta_bound": "0",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "0",
+          "model_lower": "3/80000000",
+          "model_upper": "9/8000000",
+          "observable_quantity": "nier_zero_h2_rate",
+          "observable_unit": "s^-1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "13463/20",
+                "upper": "13463/20"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1/2",
+                "upper": "1/2"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "1000",
+                "upper": "1000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "100000",
+                "upper": "100000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "0",
+                "upper": "0"
+              }
+            ]
+          ],
+          "parameter_box_width": "87/80000000",
+          "total_lower": "3/80000000",
+          "total_upper": "9/8000000"
+        },
+        {
+          "delta_bound": "0",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "0",
+          "model_lower": "3/80000000",
+          "model_upper": "9/8000000",
+          "observable_quantity": "nier_zero_h2_rate",
+          "observable_unit": "s^-1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "13463/20",
+                "upper": "13463/20"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1/2",
+                "upper": "1/2"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "10000",
+                "upper": "10000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "100000",
+                "upper": "100000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "0",
+                "upper": "0"
+              }
+            ]
+          ],
+          "parameter_box_width": "87/80000000",
+          "total_lower": "3/80000000",
+          "total_upper": "9/8000000"
+        }
+      ],
+      "structural_sha256": "a347c5508981193be88bb6c27b81b223b0aef66df6acf01f7e348863272868a5"
+    },
+    {
+      "discrepancy_spec": {
+        "delta_bound": "0",
+        "delta_semantics": "observable_residual",
+        "delta_space": "linear",
+        "domain_note": "Single additive model allowance for this condition domain",
+        "initial_bound_d0": null,
+        "input_bound_dU": null,
+        "lipschitz_Lu": null,
+        "lipschitz_Lx": null,
+        "observable_quantity": "nier_zero_h2_rate",
+        "observable_unit": "s^-1",
+        "trajectory_bound_dX": null
+      },
+      "mechanism_ref": {
+        "cert_status": "not_run",
+        "equation_sha256": null,
+        "family": "nh3_thermal",
+        "graph_sha256": "5e5577d48c6bbe9286bb83089c179375f78d6da2cc6cd746f1398b082e7d4ba7",
+        "mechanism_ref_id": "fcg:5e5577d48c6bbe9286bb83089c179375f78d6da2cc6cd746f1398b082e7d4ba7",
+        "module_prefix": "M5e5577d48c6b",
+        "name": "NH3_MvK_PreReduced_Transient",
+        "required_theorems": [
+          "nh3_thermal_element_site_balanced",
+          "nh3_thermal_port_dimensions_consistent",
+          "nh3_thermal_arrhenius_fugacity_pos",
+          "nh3_thermal_frumkin_monotone_and_simplex",
+          "nh3_thermal_surface_site_conservation",
+          "nh3_thermal_ammonia_main_cycle_realizable",
+          "nh3_thermal_mechanism_structural_law"
+        ],
+        "schema": "mechanism_ref@1",
+        "screen_status": "unknown",
+        "sibling_repo_ref": "FormalChemGen@0.4.0",
+        "source_type": "formalchemgen",
+        "spec_sha256": "28d0e7606469281e9fbe7478f089edf924cf9588b34f59c33917f9ef4acabe57"
+      },
+      "multiscale_assumptions": {
+        "calibrated_params": [
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "A",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "s^-1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "A_hyd",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "s^-1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "A_parallel",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "s^-1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "Ea",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "J/mol",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "Ea_hyd",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "J/mol",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "Ea_parallel",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "J/mol",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_H",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_H_over_K_D",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_N",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_N2",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_N2H2",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_NH3",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_NNH",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_NNH2",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_V",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "K_cage",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "R_gas",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "J/(mol*K)",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "T_temp",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "K",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "a_HH",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "a_TS",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "c_g",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "eta_esc",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "exchange_time",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "s",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "kij_0",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "kij_1",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "kij_2",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "n15_feed",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "p_H2",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "Pa",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "p_N2",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "Pa",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "p_NH3",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "Pa",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "phi_V0",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "vacancy_order",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "1",
+            "upper": null
+          },
+          {
+            "basis": "assumed",
+            "lower": null,
+            "node_id": "conditions",
+            "parameter": "zpe_shift",
+            "provenance": "Nominal input to the illustrative mechanism.",
+            "unit": "J/mol",
+            "upper": null
+          }
+        ],
+        "derived_constraints": [
+          {
+            "constraint_id": "H0_surface_projection_reservoir",
+            "description": "Only surface species are dynamic places; external species have fixed chemical potentials at each condition.",
+            "node_id": "conditions",
+            "reference": "Surface projection of the mechanism stoichiometry",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H1_frumkin_mean_field",
+            "description": "Hydrogen obeys a Frumkin isotherm.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H3_zpe_harmonic_prior",
+            "description": "Isotope shifts affect hydrogen adsorption and activation.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H4_dual_site_conservation",
+            "description": "Both site pools are independently conserved.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H5_attached_to_parent_mvk_graph",
+            "description": "The full parent supplies the ammonia cycle.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H5_lattice_exchange",
+            "description": "Initially unlabelled lattice, first-order replacement at the exchange flux.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H5_mvk_distal_m1_h_assisted",
+            "description": "Refill requires one hydrogen.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H5_mvk_first_order_vacancy_approx",
+            "description": "Refilling flux has vacancy order 1.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H5_mvk_inhibition",
+            "description": "Metal inhibition is (1-h)/(1+K_NH3 f_NH3).",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H5_mvk_vacancy_equilibrium",
+            "description": "Fast lattice hydrogenation and product release set the vacancy fraction.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H5_nier_recombination_escape_factor",
+            "description": "A fixed fraction escapes as exchange product.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H5_prereduced_pinned_vacancy",
+            "description": "The pre-reduced vacancy fraction stays fixed.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          }
+        ],
+        "scale_layers": [
+          "elementary_surface",
+          "microkinetic_network"
+        ]
+      },
+      "parameter_intervals": [
+        {
+          "basis": "assumed",
+          "graph_sha256": "5e5577d48c6bbe9286bb83089c179375f78d6da2cc6cd746f1398b082e7d4ba7",
+          "lower": "1/20",
+          "mechanism_ref_id": "fcg:5e5577d48c6bbe9286bb83089c179375f78d6da2cc6cd746f1398b082e7d4ba7",
+          "parameter": "phi_V0",
+          "provenance": "Pinned pre-reduced vacancy fraction",
+          "schema": "parameter_interval@1",
+          "unit": "1",
+          "upper": "3/20"
+        },
+        {
+          "basis": "assumed",
+          "graph_sha256": "5e5577d48c6bbe9286bb83089c179375f78d6da2cc6cd746f1398b082e7d4ba7",
+          "lower": "1/10",
+          "mechanism_ref_id": "fcg:5e5577d48c6bbe9286bb83089c179375f78d6da2cc6cd746f1398b082e7d4ba7",
+          "parameter": "eta_esc",
+          "provenance": "Recombination and escape fraction",
+          "schema": "parameter_interval@1",
+          "unit": "1",
+          "upper": "1"
+        }
+      ],
+      "predictions": [
+        {
+          "delta_bound": "0",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "0",
+          "model_lower": "0",
+          "model_upper": "0",
+          "observable_quantity": "nier_zero_h2_rate",
+          "observable_unit": "s^-1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "13463/20",
+                "upper": "13463/20"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1/2",
+                "upper": "1/2"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "0",
+                "upper": "0"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "100000",
+                "upper": "100000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "0",
+                "upper": "0"
+              }
+            ]
+          ],
+          "parameter_box_width": "0",
+          "total_lower": "0",
+          "total_upper": "0"
+        },
+        {
+          "delta_bound": "0",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "0",
+          "model_lower": "3/800000000",
+          "model_upper": "9/80000000",
+          "observable_quantity": "nier_zero_h2_rate",
+          "observable_unit": "s^-1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "13463/20",
+                "upper": "13463/20"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1/2",
+                "upper": "1/2"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "1000",
+                "upper": "1000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "100000",
+                "upper": "100000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "0",
+                "upper": "0"
+              }
+            ]
+          ],
+          "parameter_box_width": "87/800000000",
+          "total_lower": "3/800000000",
+          "total_upper": "9/80000000"
+        },
+        {
+          "delta_bound": "0",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "0",
+          "model_lower": "4743416490252568997997/400000000000000000000000000000",
+          "model_upper": "28460498941515413987991/80000000000000000000000000000",
+          "observable_quantity": "nier_zero_h2_rate",
+          "observable_unit": "s^-1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "13463/20",
+                "upper": "13463/20"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1/2",
+                "upper": "1/2"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "10000",
+                "upper": "10000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "100000",
+                "upper": "100000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "0",
+                "upper": "0"
+              }
+            ]
+          ],
+          "parameter_box_width": "68779539108662250470979/200000000000000000000000000000",
+          "total_lower": "4743416490252568997997/400000000000000000000000000000",
+          "total_upper": "28460498941515413987991/80000000000000000000000000000"
+        }
+      ],
+      "structural_sha256": "9085a5fc43377ae51b913356126141a7d92280e38a487a2f67d7bb8b372a8b87"
+    }
+  ],
+  "condition_grid": [
+    {
+      "T_temp": {
+        "lower": "13463/20",
+        "unit": "K",
+        "upper": "13463/20"
+      },
+      "exchange_time": {
+        "lower": "1",
+        "unit": "s",
+        "upper": "1"
+      },
+      "n15_feed": {
+        "lower": "1/2",
+        "unit": "1",
+        "upper": "1/2"
+      },
+      "p_H2": {
+        "lower": "0",
+        "unit": "Pa",
+        "upper": "0"
+      },
+      "p_N2": {
+        "lower": "100000",
+        "unit": "Pa",
+        "upper": "100000"
+      }
+    },
+    {
+      "T_temp": {
+        "lower": "13463/20",
+        "unit": "K",
+        "upper": "13463/20"
+      },
+      "exchange_time": {
+        "lower": "1",
+        "unit": "s",
+        "upper": "1"
+      },
+      "n15_feed": {
+        "lower": "1/2",
+        "unit": "1",
+        "upper": "1/2"
+      },
+      "p_H2": {
+        "lower": "1000",
+        "unit": "Pa",
+        "upper": "1000"
+      },
+      "p_N2": {
+        "lower": "100000",
+        "unit": "Pa",
+        "upper": "100000"
+      }
+    },
+    {
+      "T_temp": {
+        "lower": "13463/20",
+        "unit": "K",
+        "upper": "13463/20"
+      },
+      "exchange_time": {
+        "lower": "1",
+        "unit": "s",
+        "upper": "1"
+      },
+      "n15_feed": {
+        "lower": "1/2",
+        "unit": "1",
+        "upper": "1/2"
+      },
+      "p_H2": {
+        "lower": "10000",
+        "unit": "Pa",
+        "upper": "10000"
+      },
+      "p_N2": {
+        "lower": "100000",
+        "unit": "Pa",
+        "upper": "100000"
+      }
+    }
+  ],
+  "degenerate_separation": false,
+  "family": "nh3_thermal",
+  "note": "FormalChemGen-produced sidecar for FormalChemLab Module 2 OED; not a FormalChemLab @1 core schema",
+  "observable": "nier_zero_h2_rate",
+  "producer": "FormalChemGen",
+  "recommendation_metric": [
+    "min_nonzero_separation",
+    "total_separation"
+  ],
+  "recommended_grid_index": 0,
+  "recommended_witness_condition": {
+    "T_temp": {
+      "lower": "13463/20",
+      "unit": "K",
+      "upper": "13463/20"
+    },
+    "exchange_time": {
+      "lower": "1",
+      "unit": "s",
+      "upper": "1"
+    },
+    "n15_feed": {
+      "lower": "1/2",
+      "unit": "1",
+      "upper": "1/2"
+    },
+    "p_H2": {
+      "lower": "0",
+      "unit": "Pa",
+      "upper": "0"
+    },
+    "p_N2": {
+      "lower": "100000",
+      "unit": "Pa",
+      "upper": "100000"
+    }
+  },
+  "schema": "formalchemgen.competing_mechanism_ensemble@1",
+  "separations": [
+    {
+      "min_nonzero_separation": "3/80000000",
+      "pairwise_separation": [
+        [
+          "0",
+          "3/80000000"
+        ],
+        [
+          "3/80000000",
+          "0"
+        ]
+      ],
+      "total_separation": "3/80000000"
+    },
+    {
+      "min_nonzero_separation": "0",
+      "pairwise_separation": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0"
+        ]
+      ],
+      "total_separation": "0"
+    },
+    {
+      "min_nonzero_separation": "0",
+      "pairwise_separation": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0"
+        ]
+      ],
+      "total_separation": "0"
+    }
+  ]
+}

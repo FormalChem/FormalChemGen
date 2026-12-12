@@ -1,0 +1,25 @@
+{
+  "candidate_ref_ids": [
+    "fcg:1a6b51879c7d11c40bcb6d15979d2c731e7250d0b3b09a5bffc23d16596bd56f",
+    "fcg:f6d29ce2e66f54f819a1c6762b2f31e70f954426fad2fe063ce4cdb1b7f73a9d"
+  ],
+  "condition_domain": {
+    "T_temp": {
+      "lower": "673",
+      "unit": "K",
+      "upper": "673"
+    },
+    "p_H2": {
+      "lower": "5000",
+      "unit": "Pa",
+      "upper": "1000000"
+    },
+    "p_N2": {
+      "lower": "250000",
+      "unit": "Pa",
+      "upper": "250000"
+    }
+  },
+  "criterion": "max_interval_separation",
+  "schema": "discrimination_task@1"
+}

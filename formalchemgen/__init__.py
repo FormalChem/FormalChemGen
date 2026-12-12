@@ -10,11 +10,20 @@ from .schema import (
     RepairAttemptRecord, RepairReport,
 )
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 # Keep the immutable models and diagram renderer usable without loading the solvers.
 _OPERATIONS = {
     "run_discovery": "discover",
+    "run_nh3_discovery": "discover",
+    "nh3_objectives": "discover",
+    "generate_nh3_thermal_candidates": "nh3_thermal_models",
+    "generate_nh3_electro_candidates": "nh3_electro_models",
+    "build_nh3_thermal": "nh3_thermal_models",
+    "build_nh3_electro": "nh3_electro_models",
+    "NH3ThermalKineticSpec": "schema",
+    "NH3ElectroKineticSpec": "schema",
+    "verify_disjointness_lean_witness": "cert_nh3",
     "run_proof_repair_loop": "repair",
     "DiagnosticProofRepairer": "repair",
     "screen_mechanism": "screen",

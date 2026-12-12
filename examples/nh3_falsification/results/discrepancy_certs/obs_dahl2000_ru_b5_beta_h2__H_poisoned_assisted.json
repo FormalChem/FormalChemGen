@@ -1,0 +1,44 @@
+{
+  "cert_id": "obs_dahl2000_ru_b5_beta_h2__H_poisoned_assisted",
+  "checker_backend": "python_interval",
+  "delta_bound": "0",
+  "delta_semantics": "observable_residual",
+  "delta_space": "linear",
+  "domain": {
+    "T_temp": {
+      "lower": "633",
+      "unit": "K",
+      "upper": "633"
+    },
+    "p_H2": {
+      "lower": "75000",
+      "unit": "Pa",
+      "upper": "75000"
+    },
+    "p_N2": {
+      "lower": "25000",
+      "unit": "Pa",
+      "upper": "25000"
+    }
+  },
+  "empirical_verdict": "consistent",
+  "envelope_H": "-7/16",
+  "envelope_L": "-7/16",
+  "initial_bound_d0": null,
+  "input_bound_dU": null,
+  "input_digests": {
+    "mechanism_ref_sha256": "bbdfb5b240d935192b71a643841299d3d8d2dfa8c0e55965de828d1323f59bd2",
+    "observations_sha256": "261f6f130d8c90afe8d541622f324bc3476ab8716fefc92a7ab9c35aac35e08e",
+    "parameter_intervals_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "lean_certificate_path": null,
+  "lipschitz_Lu": null,
+  "lipschitz_Lx": null,
+  "mechanism_ref_id": "fcg:effa00418d863cd9bb13d107da215fd0f74e6056b9d1ebdbca2368a2c9681634",
+  "observation_ids": [
+    "obs_dahl2000_ru_b5_beta_h2"
+  ],
+  "proof_status": "not_run",
+  "schema": "model_discrepancy_cert@1",
+  "trajectory_bound_dX": null
+}
