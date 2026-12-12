@@ -5,9 +5,10 @@ from fractions import Fraction
 from typing import Literal
 
 from .schema import (
-    ELECTRIC_POTENTIAL, FIRST_ORDER_RATE, SURFACE_COVERAGE, KineticModelSpec,
+    BV_RATIO, DIMENSIONLESS, ELECTRIC_POTENTIAL, FIRST_ORDER_RATE, MEAN_FIELD_COVERAGE,
+    SURFACE_COVERAGE, SURFACE_PROJECTION, KineticModelSpec,
     LinearBound, Lineage, MechanismGraph, MechanismNode, Port, ReactionStep, Species,
-    Wire, frozen_items,
+    Wire, assumed_parameters, frozen_items,
 )
 
 
@@ -39,6 +40,10 @@ _PARAMETER_BOUNDS = frozen_items({
 
 _Direction = Literal["in", "out"]
 
+_VOLMER_PARAMS = (("kV0", FIRST_ORDER_RATE), ("kmV0", FIRST_ORDER_RATE), ("alpha_V", DIMENSIONLESS))
+_HEYROVSKY_PARAMS = (("kH0", FIRST_ORDER_RATE), ("kmH0", FIRST_ORDER_RATE), ("alpha_H", DIMENSIONLESS))
+_TAFEL_PARAMS = assumed_parameters((("kT", FIRST_ORDER_RATE), ("kmT", FIRST_ORDER_RATE)))
+
 
 def _rate_port(name: str, direction: _Direction) -> Port:
     # Fractions of occupied sites and reservoir activities are dimensionless.
@@ -58,6 +63,10 @@ def _bv_drive(alpha_v: Fraction, label: str) -> MechanismNode:
         (Port("eta", "in", "overpotential", ELECTRIC_POTENTIAL, "eta", _UNBOUNDED, required=False),),
         tuple(_rate_port(name, "out") for name in ("kV", "kmV", "kH", "kmH")),
         (), (("alpha_V", str(alpha_v)), ("alpha_H", str(BASELINE_SPEC.alpha_H))),
+        scale_layer="microkinetic_network", derived_constraints=(BV_RATIO,),
+        calibrated_params=assumed_parameters((*_VOLMER_PARAMS, *_HEYROVSKY_PARAMS,
+                                              ("f_factor", DIMENSIONLESS - ELECTRIC_POTENTIAL),
+                                              ("eta", ELECTRIC_POTENTIAL))),
     )
 
 
@@ -76,6 +85,8 @@ def build_tafel_branch_node() -> MechanismNode:
     return MechanismNode(
         "tafel_recombination", "Tafel recombination", "elementary_step",
         _coverages("in"), (), (reaction,),
+        scale_layer="elementary_surface", derived_constraints=(SURFACE_PROJECTION, MEAN_FIELD_COVERAGE),
+        calibrated_params=_TAFEL_PARAMS,
     )
 
 
@@ -103,6 +114,8 @@ def build_volmer_heyrovsky_parent(eta: Fraction = DEFAULT_ETA) -> MechanismGraph
         (ReactionStep("volmer", (("vac", 1), ("H_plus", 1), ("e_minus", 1)),
                       (("H_ads", 1),), "butler_volmer",
                       ("kV0", "kmV0", "alpha_V", "f_factor", "eta")),),
+        scale_layer="elementary_surface", derived_constraints=(SURFACE_PROJECTION, MEAN_FIELD_COVERAGE),
+        calibrated_params=assumed_parameters(_VOLMER_PARAMS),
     )
     heyrovsky = MechanismNode(
         "heyrovsky_step", "Heyrovsky desorption", "elementary_step",
@@ -110,6 +123,8 @@ def build_volmer_heyrovsky_parent(eta: Fraction = DEFAULT_ETA) -> MechanismGraph
         (ReactionStep("heyrovsky", (("H_ads", 1), ("H_plus", 1), ("e_minus", 1)),
                       (("vac", 1), ("H2", 1)), "butler_volmer",
                       ("kH0", "kmH0", "alpha_H", "f_factor", "eta")),),
+        scale_layer="elementary_surface", derived_constraints=(SURFACE_PROJECTION, MEAN_FIELD_COVERAGE),
+        calibrated_params=assumed_parameters(_HEYROVSKY_PARAMS),
     )
     wires = (*_connect(drive, volmer, "kV", "kmV"), *_connect(drive, heyrovsky, "kH", "kmH"),
              *_connect(volmer, heyrovsky, "theta_vac", "theta_h"))
@@ -126,10 +141,14 @@ def build_langmuir_tafel_parent(eta: Fraction = DEFAULT_ETA) -> MechanismGraph:
     drive = MechanismNode(
         "thermal_drive", "Thermal drive", "drive", (),
         (_rate_port("kT", "out"), _rate_port("kmT", "out")), (),
+        scale_layer="elementary_surface", derived_constraints=(SURFACE_PROJECTION,),
+        calibrated_params=_TAFEL_PARAMS,
     )
     adsorption = MechanismNode(
         "langmuir_adsorption", "Dissociative Langmuir adsorption", "network",
         (_rate_port("kT", "in"), _rate_port("kmT", "in")), _coverages("out"), (),
+        scale_layer="microkinetic_network", derived_constraints=(SURFACE_PROJECTION, MEAN_FIELD_COVERAGE),
+        calibrated_params=_TAFEL_PARAMS,
     )
     tafel = build_tafel_branch_node()
     wires = (*_connect(drive, adsorption, "kT", "kmT"),

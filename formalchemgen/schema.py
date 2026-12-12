@@ -10,7 +10,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, fields, is_dataclass, replace
 from fractions import Fraction
 from types import MappingProxyType
-from typing import Literal, TypeVar
+from typing import Literal, TypeVar, get_args
 
 
 _Value = TypeVar("_Value")
@@ -72,11 +72,15 @@ class _Canonical:
     __slots__ = ()
 
     def to_canonical_json(self) -> str:
-        return json.dumps(self, default=_json_default, sort_keys=True, separators=(",", ":"),
-                          ensure_ascii=False, allow_nan=False)
+        return _canonical_json(self)
 
     def canonical_sha256(self) -> str:
         return hashlib.sha256(self.to_canonical_json().encode("utf-8")).hexdigest()
+
+
+def _canonical_json(obj) -> str:
+    return json.dumps(obj, default=_json_default, sort_keys=True, separators=(",", ":"),
+                      ensure_ascii=False, allow_nan=False)
 
 
 _BASES = ("length", "mass", "time", "current", "temperature", "amount", "luminousIntensity")
@@ -137,6 +141,22 @@ MOLAR_CHARGE = Dimension7D(T=1, I=1, N=-1)
 PRESSURE = Dimension7D(L=-1, M=1, T=-2)
 RECIPROCAL_PRESSURE = Dimension7D(L=1, M=-1, T=2)
 TIME_DIM = Dimension7D(T=1)
+
+_SI_UNITS = {
+    DIMENSIONLESS: "1", ELECTRIC_POTENTIAL: "V", TEMPERATURE: "K",
+    FIRST_ORDER_RATE: "s^-1", CONCENTRATION: "mol/m^3", SECOND_ORDER_RATE: "m^3/(mol*s)",
+    MOLAR_ENERGY: "J/mol", CURRENT_DENSITY: "A/m^2", REACTION_RATE: "mol/(m^3*s)",
+    MOLAR_ENTROPY: "J/(mol*K)", MOLAR_CHARGE: "C/mol", PRESSURE: "Pa",
+    RECIPROCAL_PRESSURE: "Pa^-1", TIME_DIM: "s",
+}
+
+
+def dimension_to_si_unit(dim: Dimension7D) -> str:
+    if dim in _SI_UNITS:
+        return _SI_UNITS[dim]
+    return "*".join(unit if power == 1 else f"{unit}^{power}"
+                    for unit, power in zip(("m", "kg", "s", "A", "K", "mol", "cd"), dim._exponents())
+                    if power)
 
 
 @dataclass(frozen=True, slots=True)
@@ -210,6 +230,71 @@ class ReactionStep(_Canonical):
         return items_view(self.products)
 
 
+ScaleLayer = Literal["electronic_dft", "elementary_surface", "microkinetic_network", "reactor_continuum"]
+_SourceKind = Literal["derived_theorem", "modeling_assumption", "conservation_law"]
+_ParameterBasis = Literal["literature", "fitted", "assumed"]
+
+
+def _require_text(*values: str) -> None:
+    if not all(isinstance(value, str) and value.strip() for value in values):
+        raise ValueError("Expected nonempty text")
+
+
+@dataclass(frozen=True, slots=True)
+class AssumedConstraint(_Canonical):
+    constraint_id: str
+    description: str
+    source_kind: _SourceKind
+    reference: str
+
+    def __post_init__(self):
+        _require_text(self.constraint_id, self.description, self.source_kind, self.reference)
+        if self.source_kind not in get_args(_SourceKind):
+            raise ValueError(f"Unknown constraint source: {self.source_kind!r}")
+
+
+@dataclass(frozen=True, slots=True)
+class CalibratedParameterSpec(_Canonical):
+    parameter: str
+    unit: str
+    basis: _ParameterBasis
+    provenance: str
+    lower: Fraction | None = None
+    upper: Fraction | None = None
+
+    def __post_init__(self):
+        _require_text(self.parameter, self.unit, self.basis, self.provenance)
+        if self.basis not in get_args(_ParameterBasis):
+            raise ValueError(f"Unknown calibration basis: {self.basis!r}")
+        for name in ("lower", "upper"):
+            value = getattr(self, name)
+            if value is not None:
+                object.__setattr__(self, name, _fraction(value))
+        if self.lower is not None and self.upper is not None and self.lower > self.upper:
+            raise ValueError(f"Reversed calibration interval for {self.parameter}")
+
+
+def assumed_parameters(parameters: Iterable[tuple[str, Dimension7D]]) -> tuple[CalibratedParameterSpec, ...]:
+    return tuple(CalibratedParameterSpec(name, dimension_to_si_unit(dim), "assumed",
+                                         "Nominal input to the illustrative mechanism.")
+                 for name, dim in parameters)
+
+
+SURFACE_PROJECTION = AssumedConstraint(
+    "H0_surface_projection_reservoir",
+    "Only surface species are dynamic places; external species have fixed chemical potentials at each condition.",
+    "modeling_assumption", "Surface projection of the mechanism stoichiometry",
+)
+MEAN_FIELD_COVERAGE = AssumedConstraint(
+    "H1_mean_field_coverage", "Site fractions describe a homogeneous surface with uncorrelated occupation.",
+    "modeling_assumption", "Mean-field surface rate equations",
+)
+BV_RATIO = AssumedConstraint(
+    "H2_butler_volmer_ratio", "The ratio of paired BV rates has the exponential driving factor.",
+    "derived_theorem", "ChemPaperLib.Electrochemistry.bv_ratio",
+)
+
+
 @dataclass(frozen=True, slots=True)
 class MechanismNode(_Canonical):
     node_id: str
@@ -219,10 +304,15 @@ class MechanismNode(_Canonical):
     outputs: tuple[Port, ...]
     reactions: tuple[ReactionStep, ...]
     metadata: tuple[tuple[str, str], ...] = ()
+    scale_layer: ScaleLayer = "elementary_surface"
+    derived_constraints: tuple[AssumedConstraint, ...] = ()
+    calibrated_params: tuple[CalibratedParameterSpec, ...] = ()
 
     def __post_init__(self):
-        _tuples(self, "inputs", "outputs", "reactions")
+        _tuples(self, "inputs", "outputs", "reactions", "derived_constraints", "calibrated_params")
         _entries(self, "metadata")
+        if self.scale_layer not in get_args(ScaleLayer):
+            raise ValueError(f"Unknown scale layer: {self.scale_layer!r}")
 
     def metadata_map(self) -> Mapping[str, str]:
         return items_view(self.metadata)
@@ -542,9 +632,54 @@ class MechanismGraph(_Canonical):
         return tuple(reaction for node in self.nodes for reaction in node.reactions)
 
 
+OPERATING_CONDITION_PARAMS = MappingProxyType({
+    "her_surface": ("eta",),
+    "oer_surface": ("E_app", "T_temp", "Q_quotient"),
+    "catalytic_reactor": ("T_temp", "p_A", "p_I", "conversion_X", "n_cstr_stages", "semenov_psi"),
+})
+
+
+def structural_sha256(graph: MechanismGraph) -> str:
+    """Identify the declared topology independently of continuous kinetics and conditions."""
+    spec = graph.kinetic_spec
+    switches = ()
+    if isinstance(spec, KineticModelSpec):
+        switches = (spec.has_volmer, spec.has_heyrovsky, spec.has_tafel, spec.reversible)
+    elif isinstance(spec, OERKineticSpec):
+        switches = (spec.n_electrons,)
+    nodes = []
+    for node in graph.nodes:
+        item = {key: getattr(node, key) for key in (
+            "node_id", "label", "kind", "inputs", "outputs", "reactions", "scale_layer", "derived_constraints",
+        )}
+        item["calibrated_param_schema"] = tuple((p.parameter, p.unit) for p in node.calibrated_params)
+        nodes.append(item)
+    payload = dict(family=spec.family, species=graph.species, nodes=nodes, wires=graph.wires,
+                   surface_species=graph.surface_species, discrete_switches=switches)
+    return hashlib.sha256(_canonical_json(payload).encode("utf-8")).hexdigest()
+
+
+def collect_multiscale_assumptions(graph: MechanismGraph) -> dict:
+    """Return JSON-ready records keyed by their originating node."""
+    constraints = []
+    parameters = []
+    for node in sorted(graph.nodes, key=lambda n: n.node_id):
+        for constraint in sorted(node.derived_constraints, key=lambda c: c.constraint_id):
+            constraints.append(dict(node_id=node.node_id, **_json_default(constraint)))
+        for param in sorted(node.calibrated_params, key=lambda p: p.parameter):
+            record = dict(node_id=node.node_id, **_json_default(param))
+            for key in ("lower", "upper"):
+                if record[key] is not None:
+                    record[key] = str(record[key])
+            parameters.append(record)
+    return dict(scale_layers=list(dict.fromkeys(n.scale_layer for n in graph.nodes)),
+                derived_constraints=constraints, calibrated_params=parameters)
+
+
 _THEOREM_NAMES = (
     "element_charge_balanced", "port_dimensions_consistent", "bv_rates_positive_and_ratio",
     "simplex_inward_boundary", "steady_state_in_simplex_and_root",
+    "her_surface_site_conservation", "her_surface_cycle_realizable",
 )
 
 
@@ -554,12 +689,14 @@ def required_theorems_for_mechanism(graph: MechanismGraph) -> tuple[tuple[str, s
         "oer_surface": (
             "oer_element_charge_balanced", "oer_port_dimensions_consistent",
             "oer_nernst_arrhenius_bv_pos", "oer_king_altman_simplex_and_steady",
-            "oer_equilibrium_zero_flux",
+            "oer_equilibrium_zero_flux", "oer_surface_site_conservation",
+            "oer_open_network_composition_and_cycle",
         ),
         "catalytic_reactor": (
             "reactor_element_site_balanced", "reactor_port_dimensions_consistent",
             "reactor_arrhenius_langmuir_bounds", "reactor_pfr_beats_ncstr",
-            "reactor_semenov_runaway_boundary",
+            "reactor_semenov_runaway_boundary", "reactor_surface_site_conservation_and_cycle",
+            "reactor_wiring_reachability",
         ),
     }
     if graph.kinetic_spec.family not in families:
@@ -758,3 +895,34 @@ class DiscoveryReport(_Canonical):
     def __post_init__(self):
         _tuples(self, "candidates", "pareto_front")
         _entries(self, "objective_directions")
+
+
+@dataclass(frozen=True, slots=True)
+class EmpiricalCandidateStatus(_Canonical):
+    mechanism_ref_id: str
+    status: Literal[
+        "falsified_hard_bound", "inconsistent_at_coverage", "claimed_falsified_unverified",
+        "consistent", "not_evaluated",
+    ]
+    cert_status: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class EmpiricalDiscoveryOverlay(_Canonical):
+    family: str
+    source_schema: str
+    # Condition name -> frozen {lower, upper, unit} entries from the Lab contract.
+    witness_conditions: tuple[tuple[str, tuple[tuple[str, str], ...]], ...]
+    candidate_statuses: tuple[EmpiricalCandidateStatus, ...]
+    falsified_hard_bound_ids: tuple[str, ...]
+    inconsistent_at_coverage_ids: tuple[str, ...]
+    claimed_unverified_ids: tuple[str, ...]
+    surviving_ids: tuple[str, ...]
+    certificates_untouched: bool = True
+
+    def __post_init__(self):
+        object.__setattr__(self, "witness_conditions", tuple(
+            (key, frozen_items(interval)) for key, interval in frozen_items(self.witness_conditions)
+        ))
+        _tuples(self, "candidate_statuses", "falsified_hard_bound_ids", "inconsistent_at_coverage_ids",
+                "claimed_unverified_ids", "surviving_ids")

@@ -5,9 +5,10 @@ from fractions import Fraction
 
 from .mutate import substitution
 from .schema import (
-    DIMENSIONLESS, ELECTRIC_POTENTIAL, FIRST_ORDER_RATE, MOLAR_CHARGE, MOLAR_ENERGY,
-    MOLAR_ENTROPY, TEMPERATURE, LinearBound, Lineage, MechanismGraph, MechanismNode,
-    OERKineticSpec, Port, ReactionStep, Species, Wire, spec_parameters,
+    BV_RATIO, DIMENSIONLESS, ELECTRIC_POTENTIAL, FIRST_ORDER_RATE, MEAN_FIELD_COVERAGE, MOLAR_CHARGE,
+    MOLAR_ENERGY, MOLAR_ENTROPY, SURFACE_PROJECTION, TEMPERATURE, AssumedConstraint, LinearBound,
+    Lineage, MechanismGraph, MechanismNode, OERKineticSpec, Port, ReactionStep, Species, Wire,
+    assumed_parameters, spec_parameters,
 )
 
 
@@ -26,6 +27,11 @@ _POSITIVE = LinearBound(0, None, strict_lower=True)
 _UNIT = LinearBound(0, 1)
 _POTENTIAL = LinearBound()
 _DEFAULT = OERKineticSpec()
+_WEGSCHEIDER = AssumedConstraint(
+    "H2_wegscheider_cycle_balance",
+    "Forward and reverse prefactor products and activation-energy sums agree around the cycle.",
+    "modeling_assumption", "OERKineticSpec.is_wegscheider_balanced",
+)
 
 
 def _parameter(name, dimension, bounds):
@@ -43,8 +49,15 @@ def build_oer_parent(e_app=_DEFAULT.E_app, t_temp=_DEFAULT.T_temp) -> MechanismG
         _parameter("F_faraday", MOLAR_CHARGE, _POSITIVE),
     )
     eq = Port("E_eq", "out", "equilibrium_potential", ELECTRIC_POTENTIAL, "E_eq", _POTENTIAL)
-    thermo = MechanismNode("nernst_thermo", "Nernst equilibrium potential", "drive",
-                           thermo_params, (eq,), ())
+    thermo = MechanismNode(
+        "nernst_thermo", "Nernst equilibrium potential", "drive", thermo_params, (eq,), (),
+        scale_layer="microkinetic_network", derived_constraints=(SURFACE_PROJECTION, AssumedConstraint(
+            "H1_nernst_reference", "The equilibrium potential equals E0 at unit reaction quotient.",
+            "derived_theorem", "ChemPaperLib.Electrochemistry.NernstEquation.nernst_at_unit_quotient",
+        )),
+        calibrated_params=assumed_parameters((p.name, p.dimension) for p in thermo_params
+                                             if p.name != "n_electrons"),
+    )
 
     arrhenius_params = tuple(
         _parameter(f"{key}_{i}", dimension, bound)
@@ -57,10 +70,12 @@ def build_oer_parent(e_app=_DEFAULT.E_app, t_temp=_DEFAULT.T_temp) -> MechanismG
     )
     rates = tuple(Port(name, "out", "rate_constant", FIRST_ORDER_RATE, name, _POSITIVE)
                   for i in range(4) for name in (f"u_{i}", f"v_{i}"))
+    drive_params = (_parameter("E_app", ELECTRIC_POTENTIAL, _POTENTIAL), *thermo_params[-3:], *arrhenius_params)
     drive = MechanismNode(
         "arrhenius_bv_drive", "Arrhenius and Butler–Volmer rates", "drive",
-        (replace(eq, direction="in"), _parameter("E_app", ELECTRIC_POTENTIAL, _POTENTIAL),
-         *thermo_params[-3:], *arrhenius_params), rates, (),
+        (replace(eq, direction="in"), *drive_params), rates, (),
+        scale_layer="elementary_surface", derived_constraints=(BV_RATIO, _WEGSCHEIDER),
+        calibrated_params=assumed_parameters((p.name, p.dimension) for p in drive_params),
     )
 
     surface = tuple(s.name for s in OER_SPECIES if s.phase == "surface")
@@ -76,8 +91,12 @@ def build_oer_parent(e_app=_DEFAULT.E_app, t_temp=_DEFAULT.T_temp) -> MechanismG
         reactions.append(ReactionStep(f"oer_step{i + 1}", reactants, products, "butler_volmer", parameters))
     coverages = tuple(Port(f"theta_{s}", "out", "surface_coverage", DIMENSIONLESS, s, _UNIT)
                       for s in surface)
-    cycle = MechanismNode("oer_cycle", "Four-step oxygen evolution cycle", "network",
-                          tuple(replace(p, direction="in") for p in rates), coverages, reactions)
+    cycle = MechanismNode(
+        "oer_cycle", "Four-step oxygen evolution cycle", "network",
+        tuple(replace(p, direction="in") for p in rates), coverages, reactions,
+        scale_layer="microkinetic_network", derived_constraints=(SURFACE_PROJECTION, MEAN_FIELD_COVERAGE, _WEGSCHEIDER),
+        calibrated_params=assumed_parameters((p.name, p.dimension) for p in arrhenius_params),
+    )
     wires = (Wire(thermo.node_id, eq.name, drive.node_id, eq.name, eq.carrier),
              *(Wire(drive.node_id, p.name, cycle.node_id, p.name, p.carrier) for p in rates))
     bounds = {p.name: p.bounds for node in (thermo, drive) for p in node.inputs if not p.required}

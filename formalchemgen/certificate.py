@@ -10,9 +10,11 @@ import re
 import shutil
 import subprocess
 import tempfile
+from textwrap import indent
 import time
 
-from . import cert_multidomain
+import z3
+
 from .schema import (
     CHECK_CERT_AXIOM_AUDIT_FAILED, CHECK_CERT_COMPILE_FAILED,
     CHECK_CERT_FORBIDDEN_STATEMENT_DECL, CHECK_CERT_GRAPH_FINGERPRINT,
@@ -103,6 +105,79 @@ def _matrix(rows):
     return "![" + ", ".join("![" + ", ".join(map(str, row)) + "]" for row in rows) + "]"
 
 
+_SURFACE_HEADER = """-- H0_surface_projection_reservoir: non-surface species are external reservoirs
+-- at constant chemical potential. Only the Petri net is projected onto surface places.
+import ChemPaperLib.Composition.PetriNet
+import ChemPaperLib.Composition.PlaceInvariants
+import ChemPaperLib.Composition.TInvariants"""
+
+_SURFACE_OPEN = "open ChemPaperLib.Composition PetriNet PlaceInvariants TInvariants"
+
+
+def _surface_matrices(graph):
+    if not graph.surface_species:
+        raise ValueError(f"{graph.name}: surface projection requires at least one surface species")
+    inputs = [r.reactant_map() for r in graph.all_reactions()]
+    outputs = [r.product_map() for r in graph.all_reactions()]
+    return tuple([[column.get(p, 0) for column in side] for p in graph.surface_species]
+                 for side in (inputs, outputs))
+
+
+def _surface_net(graph, name):
+    inputs, outputs = _surface_matrices(graph)
+    return f"""def {name} : Net (Fin {len(graph.surface_species)}) (Fin {len(graph.all_reactions())}) where
+  input := {_matrix(inputs)}
+  output := {_matrix(outputs)}"""
+
+
+def surface_cycle_vectors(graph: MechanismGraph) -> tuple[tuple[int, ...], ...]:
+    """Find the componentwise minimal nonzero natural vectors in the surface kernel."""
+    ctx = z3.Context()
+    counts = [z3.Int(f"count_{i}", ctx) for i in range(len(graph.all_reactions()))]
+    if not counts:
+        return ()
+    solver = z3.Optimize(ctx=ctx)
+    total = z3.Sum(counts)
+    solver.add(*(x >= 0 for x in counts), total > 0)
+    inputs, outputs = _surface_matrices(graph)
+    for ins, outs in zip(inputs, outputs):
+        solver.add(z3.Sum([(b - a) * x for a, b, x in zip(ins, outs, counts)]) == 0)
+    solver.minimize(total)
+    vectors = []
+    while True:
+        status = solver.check()
+        if status == z3.unsat:
+            break
+        if status != z3.sat:
+            raise ValueError(f"surface cycle solver: {solver.reason_unknown()}")
+        model = solver.model()
+        vector = tuple(model[x].as_long() for x in counts)
+        vectors.append(vector)
+        # Every vector dominating this one can be decomposed by subtracting it.
+        solver.add(z3.Or([x < n for x, n in zip(counts, vector) if n]))
+    return tuple(sorted(vectors, key=lambda v: (sum(v), v)))
+
+
+def _site_conservation(net):
+    return f"""IsPInvariant {net} (fun _ => 1) ∧ IsConservative {net} ∧
+  (∀ m n, Reachable {net} m n →
+    weightedMass (fun _ => 1) n = weightedMass (fun _ => 1) m)"""
+
+
+def _site_conservation_proof(net):
+    return f"""have hi : IsPInvariant {net} (fun _ => 1) := by
+  funext t
+  fin_cases t <;> decide
+have hk : IsLeftKernel {net} (fun _ => 1) := (isLeftKernel_intCast_iff _).2 hi
+have hc := isLeftKernel_iff_conserved.mp hk
+exact ⟨hi, ⟨_, fun _ => zero_lt_one, hc⟩, hc⟩"""
+
+
+_CYCLE_PROOF = """apply (cyclicallyRealizable_iff _).2
+funext p
+fin_cases p <;> decide"""
+
+
 def _matrices(graph, *, include_charge=True):
     species = graph.species
     names = {s.name for s in species}
@@ -170,11 +245,19 @@ def render_statement_lean(graph: MechanismGraph, module_prefix: str) -> str:
     family = graph.kinetic_spec.family
     wires = _wire_equalities(graph)
     if family != "her_surface":
+        from . import cert_multidomain
+
         matrices = _matrices(graph, include_charge=family != "catalytic_reactor")
         return cert_multidomain.render_statement(graph, matrices, wires)
+    vectors = surface_cycle_vectors(graph)
+    if not vectors:
+        raise ValueError(f"{graph.name}: no nonzero nonnegative surface T-invariant")
+    cycles = " ∧\n  ".join("CyclicallyRealizable herSurfaceNet ![" + ", ".join(map(str, v)) + "]"
+                            for v in vectors)
     dimensions = " ∧\n  ".join(wires) or "True"
     rates = "∀ kV kmV kH kmH kT kmT : ℝ,\n    0 < kV + kmH ∧ 0 < kmV + kH ∧ 0 ≤ kT ∧ 0 ≤ kmT →"
-    return f"""import ChemPaperLib.Foundations.Units
+    return f"""{_SURFACE_HEADER}
+import ChemPaperLib.Foundations.Units
 import ChemPaperLib.Foundations.Stoichiometry
 import ChemPaperLib.SurfaceAndCatalysis.Simplex
 import ChemPaperLib.Electrochemistry.ButlerVolmer
@@ -185,8 +268,11 @@ noncomputable section
 
 open ChemPaperLib.Foundations.Units ChemPaperLib.Foundations.Stoichiometry
 open ChemPaperLib.SurfaceAndCatalysis ChemPaperLib.Electrochemistry
+{_SURFACE_OPEN}
 
 {_matrices(graph)}
+
+{_surface_net(graph, 'herSurfaceNet')}
 
 def vhtRHS (kV kmV kH kmH kT kmT h : ℝ) : ℝ :=
   (kV + kmH) * (1 - h) - (kmV + kH) * h +
@@ -219,6 +305,12 @@ def steady_state_in_simplex_and_root_stmt : Prop :=
     0 < s ∧ s < 1 ∧ vhtRHS kV kmV kH kmH kT kmT s = 0 ∧
     ∀ z ∈ Set.Icc (0 : ℝ) 1, vhtRHS kV kmV kH kmH kT kmT z = 0 → z = s
 
+def her_surface_site_conservation_stmt : Prop :=
+  {_site_conservation('herSurfaceNet')}
+
+def her_surface_cycle_realizable_stmt : Prop :=
+  {cycles}
+
 end
 """
 
@@ -226,6 +318,8 @@ end
 def render_proof_lean(graph: MechanismGraph, module_prefix: str) -> str:
     _check_render_inputs(graph, module_prefix)
     if graph.kinetic_spec.family != "her_surface":
+        from . import cert_multidomain
+
         return cert_multidomain.render_proof(graph, module_prefix)
     dimensions = "exact True.intro"
     if graph.wires:
@@ -240,6 +334,9 @@ def render_proof_lean(graph: MechanismGraph, module_prefix: str) -> str:
         split = "constructor <;> " if len(steps) == 2 else ""
         positivity = ("intro eta\n  " + split +
                       "refine ⟨bvForward_pos ?_ .., bvReverse_pos ?_ .., bv_ratio ..⟩ <;> norm_num")
+    cycle_proof = _CYCLE_PROOF
+    if len(surface_cycle_vectors(graph)) > 1:
+        cycle_proof = "repeat' apply And.intro\nall_goals\n" + indent(_CYCLE_PROOF, "  ")
     return f"""import {module_prefix}Statement
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FieldSimp
@@ -249,6 +346,7 @@ import Mathlib.Tactic.Positivity
 
 open ChemPaperLib.Foundations.Units ChemPaperLib.Foundations.Stoichiometry
 open ChemPaperLib.SurfaceAndCatalysis ChemPaperLib.Electrochemistry
+{_SURFACE_OPEN}
 
 theorem element_charge_balanced : element_charge_balanced_stmt := by
   intro e r
@@ -321,6 +419,12 @@ theorem steady_state_in_simplex_and_root : steady_state_in_simplex_and_root_stmt
     simp only [vhtRHS, A, B] at hzroot hr ⊢
     linear_combination hzroot - hr
   exact (sub_eq_zero.mp ((mul_eq_zero.mp hprod).resolve_right (ne_of_gt hcoef))).symm
+
+theorem her_surface_site_conservation : her_surface_site_conservation_stmt := by
+{indent(_site_conservation_proof('herSurfaceNet'), '  ')}
+
+theorem her_surface_cycle_realizable : her_surface_cycle_realizable_stmt := by
+{indent(cycle_proof, '  ')}
 """
 
 

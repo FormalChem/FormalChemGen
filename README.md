@@ -1,61 +1,70 @@
 # FormalChemGen
 
-**FormalChemGen** is the companion multi-domain compositional discovery, structured mutation, Lean 4 certificate verification, sandboxed proof-repair, and numerical validation engine built on top of [**FormalChem / ChemPaperLib**](https://github.com/FormalChem/FormalChem).
+**FormalChemGen** is the companion multi-domain compositional discovery, structured mutation, Lean 4 certificate verification, sandboxed proof-repair, exact rational interval propagation, and `FormalChemLab` `@1` contract-bridge engine built on top of [**FormalChem / ChemPaperLib**](https://github.com/FormalChem/FormalChem).
 
-> **Status (`v0.2` — Multi-Domain Compositional Discovery & Sandboxed Proof Repair):** Extends the `v0.1` HER surface microkinetics MVP to three distinct chemical domains—**HER electrocatalysis** (`her_surface`), **4-step OER electrocatalysis** (`oer_surface`), and **catalytic reactor chains** (`catalytic_reactor`)—adding automated multi-objective discovery with deterministic Pareto front extraction, a tamper-checked sandboxed Lean `v4.36.0` proof-repair harness, a 12-case multi-domain verification benchmark, and full backward compatibility with all `v0.1` HER interfaces, examples, and benchmarks.
+> **Status (`v0.3.0` — `ChemPaperLib.Composition` Certificates, Exact Rational Intervals & `FormalChemLab` `@1` Bridge):** Upgrades all three chemical domains—**HER electrocatalysis** (`her_surface`), **4-step OER electrocatalysis** (`oer_surface`), and **catalytic reactor chains** (`catalytic_reactor`)—from 5 to **7 Lean `v4.36.0` certificate theorems per family (21 total)** importing 5 prebuilt `ChemPaperLib.Composition` modules read-only; adds explicit multiscale node assumptions and topology-only `structural_sha256` fingerprinting; introduces pure-`Fraction` outward-rounded interval arithmetic with model discrepancy $\delta$ propagation; adds a bidirectional `FormalChemLab` `@1` contract bridge with competing-mechanism OED sidecars and read-only contrapositive falsification overlays; and preserves backward compatibility with all `v0.1` and `v0.2` examples and benchmarks.
 
 ---
 
 ## Architecture & Layering Boundary
 
-FormalChemGen maintains a strict zero-overlap separation from [**FormalChem/FormalChem**](https://github.com/FormalChem/FormalChem) (`ChemPaperLib`, pinned to Lean `v4.36.0`):
+FormalChemGen maintains a strict zero-overlap separation across the FormalChem ecosystem (pinned to Lean `v4.36.0`):
 
-- **`FormalChem / ChemPaperLib` (Pure Lean 4 Foundation):** Owns reusable, kernel-verified chemical foundations—7D SI dimensional algebra (`Foundations.Units`), exact element/site/charge stoichiometry (`Foundations.Stoichiometry`), surface coverage simplices (`SurfaceAndCatalysis.Simplex`), competitive Langmuir isotherms (`SurfaceAndCatalysis.LangmuirIsotherm`), Arrhenius kinetics (`Kinetics.ArrheniusLaw`), Butler–Volmer and Nernst electrochemistry (`Electrochemistry.{ButlerVolmer, NernstEquation}`), and PFR/$N$-CSTR/Semenov reactor theory (`ChemicalEngineering.Reactors`)—with zero Python, SMT, or numerical solver dependencies.
-- **`FormalChemGen` (Python Discovery & Verification Engine):** Consumes prebuilt `ChemPaperLib` `.olean` artifacts strictly read-only (never invoking `lake` or writing into `FormalChem`) to compose, mutate, screen, certify, repair proofs for, visualize, simulate, and rank candidate chemical mechanisms.
+- **`FormalChem / ChemPaperLib` (Pure Lean 4 Foundation):** Owns reusable, kernel-verified chemical foundations—7D SI dimensional algebra (`Foundations.Units`), exact element/site/charge stoichiometry (`Foundations.Stoichiometry`), surface coverage simplices (`SurfaceAndCatalysis.Simplex`), competitive Langmuir isotherms (`SurfaceAndCatalysis.LangmuirIsotherm`), Arrhenius kinetics (`Kinetics.ArrheniusLaw`), Butler–Volmer and Nernst electrochemistry (`Electrochemistry.{ButlerVolmer, NernstEquation}`), PFR/$N$-CSTR/Semenov reactor theory (`ChemicalEngineering.Reactors`), and Petri-net / open-network / wiring-diagram composition (`Composition.{PetriNet, PlaceInvariants, TInvariants, OpenNetworks, WiringDiagrams}`)—with zero Python, SMT, or numerical solver dependencies.
+- **`FormalChemGen` (`v0.3.0`, Python Discovery, Certification & Interval Engine):** Consumes prebuilt `ChemPaperLib` `.olean` artifacts strictly read-only (never invoking `lake` or writing into `FormalChem`) to compose, mutate, screen, certify, repair proofs for, visualize, simulate, bound with exact rational intervals, and rank candidate chemical mechanisms.
+- **`FormalChemLab` (Experimental Data & Uncertainty Companion):** Interoperates strictly via immutable `@1` JSON sidecar contracts (`mechanism_ref@1`, `parameter_interval@1`, `observable_observation@1`, `model_discrepancy_cert@1`, `discrimination_task@1`, `discrimination_result@1`) verified by canonical SHA-256 digests with zero runtime import coupling.
 
 ```text
-MechanismGraph (frozen dataclasses, exact Fraction parameters; 3 kinetic families)
+MechanismGraph (frozen dataclasses, exact Fraction params, multiscale metadata; 3 families)
    │
    ├── 1. Z3 QF_LRA Structural & Domain Screen (formalchemgen/screen.py)
-   │      • 7D SI port typing, carrier & required-driver validation
+   │      • 7D SI port typing, unique node constraint_id, carrier & driver validation
    │      • Exact integer E·S = 0 (elements, sites, charge), OER 4e⁻ balance & surface simplex
-   │      • Exact Fraction parameter bounds, OER Wegscheider cycle balance & Z3 QF_LRA feasibility
+   │      • Exact Fraction & calibrated_params bounds, OER Wegscheider cycle balance & QF_LRA
    │
-   ├── 2. Lean v4.36.0 Dual-File Certificate & Kernel Audit (certificate.py, cert_multidomain.py)
-   │      • <Prefix>Statement.lean (locked) + <Prefix>Proof.lean (editable proof script)
-   │      • Provenance, graph/spec SHA-256 lock, canonical regeneration, isolated `lean` build
-   │      • Kernel Expr.const type binding, no axiom/opaque decls, exhaustive CollectAxioms audit
+   ├── 2. Lean v4.36.0 21-Theorem Dual-File Certificate & Audit (certificate.py, cert_multidomain.py)
+   │      • 7 locked theorems per family (21 total) importing 13 prebuilt ChemPaperLib modules
+   │      • Surface-projected PetriNet / PlaceInvariants / TInvariants (H0_surface_projection_reservoir)
+   │      • OER OpenNetworks.compose + cycle conjunction; Reactor WiringDiagrams port reachability
+   │      • Provenance, graph/spec SHA-256 lock, canonical regeneration, isolated `lean` build,
+   │        Expr.const type binding, no axiom/opaque decls & exhaustive CollectAxioms audit
    │
    ├── 3. Sandboxed Proof-Repair Loop (formalchemgen/repair.py)
    │      • Pluggable RepairStrategy over locked statement & manifest bytes
    │      • Atomic proof replacement, symlink/tamper rejection & DiagnosticProofRepairer reference
    │
-   ├── 4. Deterministic String Diagrams (formalchemgen/diagram.py)
+   ├── 4. Exact Rational Interval & Discrepancy Engine (intervals.py, uncertainty.py)
+   │      • Pure stdlib Fraction outward-rounded arithmetic & certified exp/log (zero float override)
+   │      • Explicit parameter_box_width (δ = 0) vs. discrepancy_width_increment (linear / log δ)
+   │      • HER 60-step Fraction bisection; OER Wegscheider elimination; Reactor rational e⁻¹ margin
+   │
+   ├── 5. Deterministic String Diagrams & SciPy Validation (diagram.py, simulate.py, sim_multidomain.py)
    │      • Canonical JSON + Graphviz DOT + zero-external-dependency pure-Python SVG
+   │      • HER 2D Radau, OER 4D Radau + King–Altman, Reactor simplex/Semenov/quad/N-CSTR Radau
    │
-   ├── 5. Multi-Domain Numerical Validation (simulate.py, sim_multidomain.py)
-   │      • HER: 2D stiff Radau ODE with analytical Jacobian, 4 anchors & polarization sweep
-   │      • OER: 4D stiff Radau ODE, King–Altman steady state, expm1 flux & polarization sweep
-   │      • Reactor: adsorption simplex, Semenov brentq/regime check, PFR quad & N-CSTR Radau train
+   ├── 6. Automated Compositional Discovery & Pareto Ranking (formalchemgen/discover.py)
+   │      • SHA-256 deduplication → Z3 pruning → Lean certification (optional cert_dir) → SciPy scoring
+   │      • Deterministic lexicographic ordering, exact Pareto front & diagram export
    │
-   └── 6. Automated Compositional Discovery & Pareto Ranking (formalchemgen/discover.py)
-          • SHA-256 deduplication → Z3 pruning → Lean certification → SciPy scoring
-          • Deterministic lexicographic ordering, exact Pareto front & diagram export
+   └── 7. FormalChemLab @1 Bridge & Read-Only Falsification Overlay (formalchemgen/lab_bridge.py)
+          • Bidirectional @1 contract & bundle validator (verbatim input_digests on external records)
+          • Competing-mechanism OED export (discrimination_task@1 + Gen-produced ensemble sidecar)
+          • Read-only EmpiricalDiscoveryOverlay (hard_bound vs. coverage; certificates untouched)
 ```
 
-See [docs/architecture_v0.2.md](docs/architecture_v0.2.md) for the complete `v0.2.0` mathematical specification, theorem attribution boundary, Python API contract reference, proof-repair security model, and benchmark matrix. The original `v0.1` HER specification remains available at [docs/architecture_v0.1.md](docs/architecture_v0.1.md).
+See [docs/architecture_v0.3.md](docs/architecture_v0.3.md) for the complete `v0.3.0` specification, composition-certificate attribution, multiscale schema, exact rational interval equations, and `FormalChemLab` `@1` bridge contract. Earlier specifications remain available at [docs/architecture_v0.2.md](docs/architecture_v0.2.md) and [docs/architecture_v0.1.md](docs/architecture_v0.1.md).
 
 ---
 
-## Supported Chemical Domains (`v0.2`)
+## Supported Chemical Domains (`v0.3.0`)
 
-FormalChemGen `v0.2` models three chemical mechanism families over a unified `MechanismGraph` contract, each exporting five locked Lean `v4.36.0` proof obligations:
+FormalChemGen `v0.3.0` models three chemical mechanism families over a unified `MechanismGraph` contract, each exporting **7 locked Lean `v4.36.0` theorems (21 total)**:
 
-| Family | Module(s) | Chemical Scope | Reused `ChemPaperLib` Foundations | Constructed in `FormalChemGen` Certificates |
+| Family | Module(s) | Chemical Scope | Reused `ChemPaperLib` Foundations (13 Modules) | `FormalChemGen` Certificate Proofs (7 per Family) |
 | --- | --- | --- | --- | --- |
-| **`her_surface`** | `her_models.py`, `certificate.py`, `simulate.py` | Reversible Volmer–Heyrovsky–Tafel HER microkinetics (5 species, 3 steps); `Addition`, `Substitution`, `Crossover` | `Units`, `Stoichiometry`, `Simplex` (`ClosedSimplex`, `withVacancy`), `ButlerVolmer` | Concrete $E S = 0$ proof, wire 7D dimension equalities, unified quadratic steady-state root & uniqueness (`vhtRHS`, `vhtSteady`, `root_formula`) |
-| **`oer_surface`** | `oer_models.py`, `cert_multidomain.py`, `sim_multidomain.py` | 4-step reversible PCET Oxygen Evolution cycle (8 species, 4 steps) with Nernst–Arrhenius–Butler–Volmer coupling & Wegscheider balance | `Units`, `Stoichiometry`, `Simplex` (`OpenSimplex`, `ClosedSimplex`), `ButlerVolmer`, `NernstEquation`, `ArrheniusLaw` | Concrete $4 \times 8$ $E S = 0$ proof, 7D cross-dimensional identities ($[F\cdot E]=[R\cdot T]=[\mathrm{J/mol}]$), Nernst–Arrhenius–BV bridge, and **4D King–Altman `ClosedSimplex (Fin 4)` existence, uniform flux & cofactor uniqueness proof** |
-| **`catalytic_reactor`** | `reactor_models.py`, `cert_multidomain.py`, `sim_multidomain.py` | 4-node reactor train: Arrhenius surface kinetics → competitive Langmuir adsorption (A/I) → PFR vs. $N$-CSTR sizing → Semenov thermal safety | `Units`, `Stoichiometry`, `ArrheniusLaw`, `LangmuirIsotherm`, `Reactors` (PFR/$N$-CSTR & Semenov theorems) | Concrete $4 \times 6$ $E S = 0$ proof, 7D cross-dimensional identities ($[K\cdot p]=[k_{\mathrm{eff}}\cdot \tau]=1$, $[R\cdot T]=[\mathrm{J/mol}]$), nonnegative-pressure coverage extension, `reactorKEff` bridge into PFR/$N$-CSTR ordering, and bundled Semenov regime obligation |
+| **`her_surface`** | `her_models.py`, `certificate.py`, `simulate.py` | Reversible Volmer–Heyrovsky–Tafel HER microkinetics (5 species, 3 steps); `Addition`, `Substitution`, `Crossover` | `Units`, `Stoichiometry`, `Simplex`, `ButlerVolmer`, `Composition.{PetriNet, PlaceInvariants, TInvariants}` | 5 `v0.1` theorems ($E S = 0$, 7D dims, BV positivity/ratio, inward simplex, quadratic steady-state uniqueness) + **`her_surface_site_conservation`** + **`her_surface_cycle_realizable`** (dynamic Z3 `surface_cycle_vectors`; rejects zero-cycle donor graphs like `LangmuirTafel`) |
+| **`oer_surface`** | `oer_models.py`, `cert_multidomain.py`, `sim_multidomain.py` | 4-step reversible PCET OER cycle (8 species, 4 steps) with Nernst–Arrhenius–BV coupling & Wegscheider balance | `Units`, `Stoichiometry`, `Simplex`, `ButlerVolmer`, `NernstEquation`, `ArrheniusLaw`, `Composition.{PetriNet, PlaceInvariants, TInvariants, OpenNetworks}` | 5 `v0.2` theorems ($4\times 8$ $E S = 0$, 7D bridge dims, Nernst–Arrhenius–BV, 4D King–Altman `ClosedSimplex (Fin 4)` uniqueness, equilibrium zero flux) + **`oer_surface_site_conservation`** + **`oer_open_network_composition_and_cycle`** (parallel conjunction of `OpenNetworks.compose` stoichiometry recovery and `CyclicallyRealizable ![1, 1, 1, 1]`) |
+| **`catalytic_reactor`** | `reactor_models.py`, `cert_multidomain.py`, `sim_multidomain.py` | 4-node reactor train: Arrhenius surface kinetics → competitive Langmuir adsorption (A/I) → PFR vs. $N$-CSTR sizing → Semenov thermal safety | `Units`, `Stoichiometry`, `ArrheniusLaw`, `LangmuirIsotherm`, `Reactors`, `Composition.{PetriNet, PlaceInvariants, TInvariants, WiringDiagrams}` | 5 `v0.2` theorems ($4\times 6$ $E S = 0$, 7D bridge dims, boundary-extended Arrhenius+Langmuir, `reactorKEff` PFR/$N$-CSTR ordering, 4-regime Semenov) + **`reactor_surface_site_conservation_and_cycle`** (site conservation + active `![1, 0, 1]` loop) + **`reactor_wiring_reachability`** (fixed `sizingInterface` `k_eff → {tau_pfr, tau_ncstr}` reachability under `WiringDiagrams.eval_substitute`) |
 
 ### Backward-Compatible `v0.1` HER Worked Example
 
@@ -63,28 +72,40 @@ All `v0.1` HER composition operators remain intact: starting from **`VolmerHeyro
 
 ---
 
+## Multiscale Assumptions, Exact Rational Intervals & `FormalChemLab` Bridge (`v0.3.0`)
+
+### Multiscale Node Metadata & Structural Fingerprinting (`schema.py`)
+
+- Every `MechanismNode` declares its `scale_layer` (`electronic_dft`, `elementary_surface`, `microkinetic_network`, or `reactor_continuum`), named `derived_constraints` (`AssumedConstraint`, e.g., `H0_surface_projection_reservoir` through `H4_lumped_semenov_proxy`), and `calibrated_params` (`CalibratedParameterSpec`). All nominal example parameters in the built-in model factories are honestly labeled `basis="assumed"`, not experimental `"literature"` values.
+- **Digest Baseline Upgrade:** Because `MechanismNode` adds serialized multiscale fields, `graph.canonical_sha256()` (`graph_sha256`) transitions to a new `v0.3` baseline relative to `v0.2`, while `spec_sha256` (`graph.kinetic_spec.canonical_sha256()`) remains unchanged.
+- **`structural_sha256(graph)`:** Strips operating conditions (`OPERATING_CONDITION_PARAMS`) and continuous parameter values (retaining topology, species, discrete switches, and `(parameter, unit)` calibration schemas) so parameter/condition variants such as `VH_Asymmetric` and `VolmerHeyrovsky` share a topological identity.
+
+### Pure-`Fraction` Interval Arithmetic & Model Discrepancy $\delta$ (`intervals.py`, `uncertainty.py`)
+
+- `intervals.py` implements exact rational closed intervals (`RatInterval`) and outward-rounded rational bounds for `exp` (`exp_rat_bounds`, `exp_interval`) and `log` (`log_rat_bounds`, `log_interval`) using only Python's standard-library `fractions.Fraction`—with zero floating-point overrides (`check_interval_encloses_nominal` is strictly a read-only sanity check).
+- `predict_interval` evaluates all three mechanism families and emits `IntervalPrediction` explicitly decomposing total uncertainty into $\delta = 0$ parameter-box width (`parameter_box_width`) and discrepancy increment (`discrepancy_width_increment`) across `linear` or strictly positive `log` discrepancy spaces and `observable_residual` / `vector_field_bound` semantics.
+- **OER Wegscheider Manifold Closure:** `A_rev_3` and `Ea_rev_3` are analytically eliminated from the free axes; any parameter box whose derived bounds are non-positive or whose explicit `A_rev_3`/`Ea_rev_3` bounds fail to enclose the derived interval is rejected with `ValueError`.
+- **Catalytic Reactor `thermal_margin`:** Bounds the irrational Semenov threshold $e^{-1}$ using exact rational `exp_interval(RatInterval(-1, -1))`, eliminating floating-point `math.exp(-1.0)` error.
+
+### `FormalChemLab` `@1` Bidirectional Bridge & Read-Only Falsification Overlay (`lab_bridge.py`)
+
+- Validates and exchanges all six core `FormalChemLab` `@1` contracts (`mechanism_ref@1`, `parameter_interval@1`, `observable_observation@1`, `model_discrepancy_cert@1`, `discrimination_task@1`, `discrimination_result@1`), hashing incoming external records verbatim via `lab_canonical_sha256` when computing `input_digests`.
+- `export_competing_ensemble` produces both a standard `discrimination_task@1` and a `FormalChemGen`-produced sidecar **`formalchemgen.competing_mechanism_ensemble@1`** (explicitly labeled as a `FormalChemGen` sidecar, not a `FormalChemLab` core `@1` schema), carrying per-grid-point `IntervalPrediction` envelopes, exact rational pairwise separation matrices, a recommended witness condition, and a `degenerate_separation` flag.
+- `apply_falsification_feedback` re-verifies every supplied certificate and observation to build an immutable, read-only `EmpiricalDiscoveryOverlay` (`certificates_untouched=True`), preserving `DiscoveryReport` and all Lean certificates untouched while strictly separating `falsified_hard_bound`, `inconsistent_at_coverage`, `claimed_falsified_unverified`, `consistent`, and `not_evaluated`.
+
+---
+
 ## Automated Discovery & Sandboxed Proof Repair
 
 ### Multi-Domain Compositional Discovery (`formalchemgen/discover.py`)
 
-`run_discovery` evaluates a homogeneous family of `MechanismGraph` candidates through a deterministic pipeline:
-
-1. **Canonical Deduplication:** Collapses structurally identical graphs by `graph.canonical_sha256()`.
-2. **Z3 `QF_LRA` Pruning:** Rejects ill-typed, unbalanced, out-of-domain, or infeasible candidates before invoking Lean or SciPy (e.g., `VH_Unbalanced`, `OER_ThreeElectrons`, `Reactor_NegativeAdsorption`).
-3. **Lean `v4.36.0` Certification (Optional `--skip-certificates`):** Generates and audits full canonical dual-file certificates per surviving candidate.
-4. **SciPy Multi-Domain Validation & Objective Scoring:** Computes domain-specific objectives (`her_objectives`, `oer_objectives`, `reactor_objectives`, or any custom `ObjectivesFn`).
-5. **Deterministic Pareto Front & Diagram Export:** Orients all objectives toward minimization, sorts lexicographically by `(primary_key, remaining_keys, graph_sha256)`, marks exact componentwise nondominated candidates (`pareto_optimal=True`), and optionally exports native SVG/DOT/JSON string diagrams for every Pareto-optimal design.
+`run_discovery` evaluates a homogeneous family of `MechanismGraph` candidates through canonical SHA-256 deduplication, Z3 `QF_LRA` pruning, optional Lean `v4.36.0` 7-theorem certification (with optional `cert_dir` persistence publishing post-verification `Statement.lean`/`Proof.lean`/`manifest.json` symlinks), SciPy validation and objective scoring, deterministic lexicographic sorting, exact Pareto front extraction, and native SVG/DOT/JSON string diagram export.
 
 ### Sandboxed Proof-Repair Loop (`formalchemgen/repair.py`)
 
-`run_proof_repair_loop` wraps certificate verification in a tamper-checked edit loop for any pluggable `RepairStrategy = Callable[[str, str, str, int], str]`:
+`run_proof_repair_loop` wraps 7-theorem certificate verification in a tamper-checked edit loop for any pluggable `RepairStrategy`, locking `<Prefix>Statement.lean` and `certificate_manifest.json` bytes in memory, writing candidate `<Prefix>Proof.lean` revisions atomically via staging + `Path.replace()`, rejecting symlinks or tampering with `STATUS_REPAIR_TAMPER_REJECTED`, and returning `STATUS_REPAIR_VERIFIED` only upon full canonical-regeneration kernel verification.
 
-- Generates and locks `<Prefix>Statement.lean` and `certificate_manifest.json` bytes in memory before attempt `0`.
-- Allows a strategy to revise only `<Prefix>Proof.lean` (written atomically via staging directory + `Path.replace()`).
-- Verifies statement/manifest byte identity and rejects symlinks both immediately after strategy execution and after Lean auditing; any tampering halts the loop with `STATUS_REPAIR_TAMPER_REJECTED` (`"rejected_statement_tamper"`).
-- Terminates with `STATUS_REPAIR_VERIFIED` (`"repaired_verified"`) only when `verify_certificate(..., verify_canonical_regeneration=True)` returns `certificate_verified`, or `STATUS_REPAIR_EXHAUSTED` (`"repair_exhausted"`) once `max_attempts` is reached.
-
-> **Scope of `DiagnosticProofRepairer`:** The bundled `DiagnosticProofRepairer` class is an **offline deterministic oracle reference strategy** that localizes failing theorem blocks from Lean diagnostics and substitutes known reference proofs one theorem per attempt. It is provided to validate the repair loop, diagnostic localization, budget exhaustion, and anti-tampering boundary without network calls; it is **not** a general automated theorem prover or an LLM prover.
+> **Scope of `DiagnosticProofRepairer`:** The bundled `DiagnosticProofRepairer` is an **offline deterministic oracle reference strategy** for exercising the repair loop, Lean diagnostic localization, budget exhaustion, and anti-tampering checks without network calls; it is **not** a general automated theorem prover or an LLM prover.
 
 ---
 
@@ -93,7 +114,7 @@ All `v0.1` HER composition operators remain intact: starting from **`VolmerHeyro
 ### Prerequisites
 
 - **Python** `>= 3.11`
-- A local, prebuilt checkout of [**FormalChem/FormalChem**](https://github.com/FormalChem/FormalChem) on Lean `v4.36.0` (with `.lake/build/lib/lean/ChemPaperLib.olean` compiled via `lake build ChemPaperLib`)
+- A local, prebuilt checkout of [**FormalChem/FormalChem**](https://github.com/FormalChem/FormalChem) on Lean `v4.36.0` (with `.lake/build/lib/lean/ChemPaperLib.olean` and prebuilt `ChemPaperLib/Composition/{PetriNet,PlaceInvariants,TInvariants,OpenNetworks,WiringDiagrams}.olean` compiled via `lake build ChemPaperLib`)
 - The Lean `v4.36.0` executable available via `elan` (or pointed to explicitly via `LEAN_BIN`)
 
 ### Installation
@@ -106,40 +127,47 @@ source .venv/bin/activate
 pip install -e .
 ```
 
-> **Packaging Note (`v0.2.0`):** The unused `graphviz` optional extra present in `v0.1`'s `pyproject.toml` has been removed in `v0.2.0`. `formalchemgen/diagram.py` has always generated canonical JSON, Graphviz `.dot` text, and native SVG directly in pure Python with zero external dependencies. If you wish to render exported `.dot` files to PNG or PDF separately, invoke your system's `dot` binary directly.
-
-### Run the `v0.2` Multi-Domain Discovery Demo & Benchmark
+### Run the `v0.3` Composition & `FormalChemLab` Bridge Demo & Benchmark
 
 Point `FORMALCHEM_ROOT` to your prebuilt `FormalChem` checkout (or pass `--formalchem-root <PATH>`):
 
 ```bash
 export FORMALCHEM_ROOT=/path/to/FormalChem
 
-# 1. Multi-domain automated discovery (HER, OER, Catalytic Reactor), Pareto extraction,
-#    string diagrams, and OER sandboxed proof-repair demonstration
-#    CLI flags: --output-dir <DIR>, --formalchem-root <PATH>, --skip-certificates, --json
-python examples/multidomain_discovery/run_v02_discovery.py
-python examples/multidomain_discovery/run_v02_discovery.py --output-dir ./v02_discovery_out --json
-python examples/multidomain_discovery/run_v02_discovery.py --skip-certificates
+# 1. End-to-end v0.3 demo: 7-theorem Composition certificates, multiscale metadata,
+#    pure-Fraction interval + delta propagation, FormalChemLab @1 contracts,
+#    competing-mechanism ensemble export, and read-only falsification overlay
+#    CLI flags: --formalchem-root <PATH>, --output-dir <DIR>, --skip-certificates, --json
+python examples/v03_lab_bridge/run_v03_demo.py
+python examples/v03_lab_bridge/run_v03_demo.py --output-dir ./v03_demo_out --json
+python examples/v03_lab_bridge/run_v03_demo.py --skip-certificates
 
-# 2. 12-case v0.2 multi-domain verification & proof-repair benchmark
+# 2. 14-case v0.3 deterministic composition & lab-bridge benchmark
 #    CLI flags: --formalchem-root <PATH>, --json
-python benchmarks/v02_multidomain_benchmark.py
-python benchmarks/v02_multidomain_benchmark.py --json
+python benchmarks/v03_composition_lab_benchmark.py
+python benchmarks/v03_composition_lab_benchmark.py --json
 ```
 
-### Run the Backward-Compatible `v0.1` HER MVP & Benchmarks
+### Run the Preserved `v0.2` and `v0.1` Demos & Benchmarks
 
 ```bash
-# 1. End-to-end HER composition, screening, Lean v4.36.0 certification, diagrams, and ODE validation
-#    CLI flags: --output-dir <DIR>, --formalchem-root <PATH>, --json
-python examples/her_composition/run_her_mvp.py
-python examples/her_composition/run_her_mvp.py --output-dir ./her_mvp_out --json
+# v0.2 multi-domain discovery, Pareto front, string diagrams & OER proof-repair demo
+# CLI flags: --output-dir <DIR>, --formalchem-root <PATH>, --skip-certificates, --json
+python examples/multidomain_discovery/run_v02_discovery.py
 
-# 2. 6-case Z3 / typed-port screening benchmark (CLI flags: --json)
+# v0.2 12-case multi-domain verification & proof-repair benchmark
+# CLI flags: --formalchem-root <PATH>, --json
+python benchmarks/v02_multidomain_benchmark.py
+
+# v0.1 4-case HER composition, screening, certification, diagrams & ODE validation demo
+# CLI flags: --output-dir <DIR>, --formalchem-root <PATH>, --json
+python examples/her_composition/run_her_mvp.py
+
+# v0.1 6-case Z3 / typed-port screening benchmark (CLI flags: --json)
 python benchmarks/connection_screen.py
 
-# 3. 16-case HER fault-injection & proof-rewrite control benchmark (CLI flags: --formalchem-root <PATH>, --json)
+# v0.1 16-case HER fault-injection & proof-rewrite benchmark
+# CLI flags: --formalchem-root <PATH>, --json
 python benchmarks/mutation_benchmark.py
 ```
 
@@ -147,11 +175,13 @@ python benchmarks/mutation_benchmark.py
 
 ## Verification Boundaries & Trust Model
 
-- **Z3 Screen Is Necessary, Not Sufficient:** A screening status of `linear_relaxation_feasible` confirms structural port typing, exact integer conservation ($E S = 0$, plus 4-electron OER transfer balance), exact `Fraction` parameter bounds (plus OER Wegscheider balance), and linear domain feasibility under `QF_LRA`. It is **not** a global nonlinear proof of kinetic or thermodynamic validity.
-- **Clear Theorem Attribution:** FormalChemGen certificates explicitly distinguish foundation laws imported read-only from `ChemPaperLib` (7D SI units, `ElementBalanced`, simplices, Arrhenius, Butler–Volmer, Nernst, competitive Langmuir, PFR/$N$-CSTR, and Semenov theorems) from newly constructed mechanism-level proofs (concrete $E S = 0$ matrices, 7D cross-dimensional bridge identities, HER quadratic uniqueness, OER 4D King–Altman `ClosedSimplex (Fin 4)` existence/flux/uniqueness, and cross-domain bridge lemmas).
-- **Proof-Repair Oracle Boundary:** `DiagnosticProofRepairer` is an offline deterministic oracle reference strategy for exercising the sandboxed `RepairStrategy` protocol and anti-tampering checks—not a general theorem prover or LLM prover.
-- **Lean Trusted Computing Base:** Certificate auditing trusts the host Lean `v4.36.0` kernel/toolchain and the prebuilt `FormalChem` baseline whose exact Git commit, dirty status, `lean-toolchain`, `lake-manifest.json` SHA-256, and `ChemPaperLib.olean` SHA-256 are recorded in `certificate_manifest.json`.
-- **Proof $\neq$ Empirical Truth:** In accordance with [AI-POLICY.md](AI-POLICY.md), Lean verification establishes logical consistency with declared physical assumptions; empirical physical accuracy always requires independent numerical simulation and experimental confirmation.
+- **Surface-Projection Assumption (`H0_surface_projection_reservoir`):** Surface-projected `PetriNet` theorems treat non-surface species (gas, aqueous, electron) as external constant-chemical-potential reservoirs; full-species element, site, and charge conservation is proved separately by Theorem 1 (`ElementBalanced`).
+- **OER Theorem 7 (`oer_open_network_composition_and_cycle`) Scope:** Stated explicitly as a **parallel conjunction** of `OpenNetworks.compose` stoichiometry recovery and `TInvariants.CyclicallyRealizable oerSurfaceNet ![1, 1, 1, 1]`. No generic upstream bridge theorem identifies `OpenNetworks.Network` with `PetriNet.Net`, and no formal equivalence is claimed.
+- **CatalyticReactor Theorem 7 (`reactor_wiring_reachability`) Scope:** Proves only port-reachability preservation across `WiringDiagrams.eval_substitute` for the fixed `sizingInterface` (`k_eff → {tau_pfr, tau_ncstr}`). It does not replace dimensional consistency (Theorem 2) or Semenov thermal safety (Theorem 5), and does not vary dynamically with non-`k_eff` topology edits.
+- **Python Interval Checker $\neq$ Lean Kernel Proof:** In `export_model_discrepancy_cert`, `checker_backend="python_interval"` defaults to `proof_status="not_run"` and is **forbidden** from claiming `proof_status="verified"` without a Lean checker backend and an existing `.lean` certificate file.
+- **Statistical Coverage $\neq$ Hard-Bound Falsification:** In `evaluate_empirical_verdict` and `apply_falsification_feedback`, disjointness against statistical coverage intervals (`expanded_uncertainty` / `standard_uncertainty`) is classified as `inconsistent_at_coverage` and is **never** promoted to `falsified_hard_bound`. Only independently re-verified disjointness against a `hard_bound` observation produces `falsified_hard_bound`, and unbacked external claims are isolated as `claimed_falsified_unverified`.
+- **Z3 Screen Is Necessary, Not Sufficient:** `linear_relaxation_feasible` checks port typing, exact conservation, exact parameter/calibration bounds, OER Wegscheider balance, and linear `QF_LRA` feasibility—not global nonlinear kinetic validity.
+- **Lean Trusted Computing Base & Proof $\neq$ Empirical Truth:** Certificate auditing trusts the pinned Lean `v4.36.0` kernel and prebuilt `FormalChem` baseline recorded in `certificate_manifest.json`. In accordance with [AI-POLICY.md](AI-POLICY.md), Lean proofs establish logical consistency with declared assumptions, whereas empirical consistency is tracked strictly in read-only `EmpiricalDiscoveryOverlay` records without modifying Lean certificates.
 
 ---
 
@@ -160,59 +190,67 @@ python benchmarks/mutation_benchmark.py
 ```text
 FormalChemGen/
 ├── README.md
-├── LICENSE                            # Apache-2.0
-├── AI-POLICY.md                       # Immutable statement & verifier integrity policy
+├── LICENSE                                  # Apache-2.0
+├── AI-POLICY.md                             # Immutable statement & verifier integrity policy
 ├── CONTRIBUTING.md
-├── CITATION.cff
-├── pyproject.toml                     # Python >=3.11 package metadata (v0.2.0; no graphviz extra)
+├── CITATION.cff                             # v0.3.0 citation metadata
+├── pyproject.toml                           # Python >=3.11 package metadata (v0.3.0)
 ├── formalchemgen/
-│   ├── __init__.py                    # v0.2.0 top-level 22 schema types & 12 PEP 562 lazy exports
-│   ├── schema.py                      # Frozen contracts, 15 7D SI dims, 3 kinetic specs, statuses/checks
-│   ├── her_models.py                  # HER species, baseline spec, VolmerHeyrovsky & LangmuirTafel
-│   ├── oer_models.py                  # 4-step OER PCET cycle parent & Wegscheider-preserving variants
-│   ├── reactor_models.py              # 4-node catalytic reactor chain parent & parameter variants
-│   ├── screen.py                      # Port typing, E·S = 0, OER 4e⁻/Wegscheider & Z3 QF_LRA screen
-│   ├── mutate.py                      # Pure Addition, Substitution & Crossover graph operators
-│   ├── certificate.py                 # Lean v4.36.0 dual-file generator & 6-stage kernel auditor
-│   ├── cert_multidomain.py            # OER 4D King–Altman & catalytic reactor Lean statements/proofs
-│   ├── repair.py                      # Sandboxed proof-repair loop & DiagnosticProofRepairer reference
-│   ├── diagram.py                     # Deterministic JSON, Graphviz DOT & pure-Python native SVG
-│   ├── simulate.py                    # Multi-domain simulation dispatcher, HER 2D Radau & sweeps
-│   ├── sim_multidomain.py             # OER 4D Radau & reactor simplex/Semenov/quad/CSTR validation
-│   └── discover.py                    # Multi-domain candidate generation, scoring & Pareto ranking
+│   ├── __init__.py                          # v0.3.0 top-level schema & lazy PEP 562 operation exports
+│   ├── schema.py                            # Frozen contracts, multiscale metadata, structural_sha256, 21-theorem map
+│   ├── her_models.py                        # HER species, baseline spec, VolmerHeyrovsky & LangmuirTafel
+│   ├── oer_models.py                        # 4-step OER PCET cycle parent & Wegscheider-preserving variants
+│   ├── reactor_models.py                    # 4-node catalytic reactor chain parent & parameter variants
+│   ├── screen.py                            # Port typing, E·S = 0, calibrated bounds, OER 4e⁻/Wegscheider & Z3 QF_LRA
+│   ├── mutate.py                            # Pure Addition, Substitution & Crossover graph operators
+│   ├── certificate.py                       # Lean v4.36.0 7-theorem HER generator, surface_cycle_vectors & auditor
+│   ├── cert_multidomain.py                  # 7-theorem OER & catalytic reactor Lean statements/proofs
+│   ├── repair.py                            # Sandboxed proof-repair loop & DiagnosticProofRepairer reference
+│   ├── intervals.py                         # Pure-Fraction RatInterval & outward-rounded rational exp/log
+│   ├── uncertainty.py                       # Multi-domain exact interval + δ propagation & nominal cross-check
+│   ├── lab_bridge.py                        # FormalChemLab @1 bridge, OED ensemble sidecar & falsification overlay
+│   ├── diagram.py                           # Deterministic JSON, Graphviz DOT & pure-Python native SVG
+│   ├── simulate.py                          # Multi-domain simulation dispatcher, HER 2D Radau & sweeps
+│   ├── sim_multidomain.py                   # OER 4D Radau & reactor simplex/Semenov/quad/CSTR validation
+│   └── discover.py                          # Multi-domain discovery, optional cert_dir persistence & Pareto ranking
 ├── benchmarks/
-│   ├── connection_screen.py           # v0.1 6-case port & Z3 linear-domain screening benchmark
-│   ├── mutation_benchmark.py          # v0.1 16-case HER fault-injection & proof-rewrite benchmark
-│   └── v02_multidomain_benchmark.py   # v0.2 12-case OER, reactor & sandboxed proof-repair benchmark
+│   ├── connection_screen.py                 # v0.1 6-case port & Z3 linear-domain screening benchmark
+│   ├── mutation_benchmark.py                # v0.1 16-case HER fault-injection & proof-rewrite benchmark
+│   ├── v02_multidomain_benchmark.py         # v0.2 12-case OER, reactor & sandboxed proof-repair benchmark
+│   └── v03_composition_lab_benchmark.py     # v0.3 14-case Composition, interval & FormalChemLab bridge benchmark
 ├── examples/
 │   ├── her_composition/
-│   │   └── run_her_mvp.py             # v0.1 end-to-end HER compositional verification script
-│   └── multidomain_discovery/
-│       └── run_v02_discovery.py       # v0.2 multi-domain discovery, Pareto & proof-repair script
+│   │   └── run_her_mvp.py                   # v0.1 4-case end-to-end HER compositional verification demo
+│   ├── multidomain_discovery/
+│   │   └── run_v02_discovery.py             # v0.2 multi-domain discovery, Pareto & proof-repair demo
+│   └── v03_lab_bridge/
+│       └── run_v03_demo.py                  # v0.3 Composition, rational interval & FormalChemLab bridge demo
 └── docs/
-    ├── architecture_v0.1.md           # v0.1 HER architecture & security specification
-    └── architecture_v0.2.md           # v0.2 multi-domain architecture, API & benchmark specification
+    ├── architecture_v0.1.md                 # v0.1 HER architecture & security specification
+    ├── architecture_v0.2.md                 # v0.2 multi-domain architecture, API & benchmark specification
+    └── architecture_v0.3.md                 # v0.3 Composition certificates, intervals & Lab bridge specification
 ```
 
 ---
 
 ## Attribution & Comparison with FormalGen
 
-FormalChemGen is directly inspired by the compositional formalization, mutation, and tamper-resistant verification paradigm introduced by [**lamm-mit/FormalGen**](https://github.com/lamm-mit/FormalGen) (*Marom & Buehler, arXiv:2611.41809*, Apache-2.0), adapted and specialized for multi-domain chemistry, electrocatalysis, and reaction engineering on top of `ChemPaperLib`:
+FormalChemGen is directly inspired by the compositional formalization, mutation, and tamper-resistant verification paradigm introduced by [**lamm-mit/FormalGen**](https://github.com/lamm-mit/FormalGen) (*Marom & Buehler, arXiv:2611.41809*, Apache-2.0), adapted and extended for multi-domain chemistry, electrocatalysis, reaction engineering, and empirical experimental-design workflows on top of `ChemPaperLib`:
 
-| Aspect | lamm-mit/FormalGen (Reference) | FormalChemGen (`v0.2`) |
+| Aspect | lamm-mit/FormalGen (Reference) | FormalChemGen (`v0.3.0`) |
 | --- | --- | --- |
-| **Domain Foundation** | General physics/mechanics formalization and compositional model discovery | Three chemical families (`her_surface`, `oer_surface`, `catalytic_reactor`) built read-only on 8 `FormalChem / ChemPaperLib` modules |
-| **Pre-Proof Screening** | Typed interface composition & constraint screening | Exact 7D SI port typing, integer $E S = 0$ conservation, OER 4-electron & Wegscheider cycle balance, exact `Fraction` parameter bounds, and Z3 `QF_LRA` feasibility |
-| **Certificate & Repair** | Locked statement / editable proof separation with axiom checks | Dual-file Lean `v4.36.0` certificates with canonical statement regeneration, graph/spec SHA-256 locks, isolated `lean` compilation, kernel `Expr.const` binding, exhaustive `CollectAxioms` audit, and tamper-checked sandboxed proof-repair loop |
-| **Discovery, Diagrams & Simulation** | Compositional wiring visualization and numerical evaluation | Automated deduplication + deterministic Pareto ranking; pure-Python native SVG/DOT/JSON diagrams; 2D HER & 4D OER stiff `Radau` ODEs, PFR quadrature, Semenov `brentq`/regime checks, and $N$-CSTR transient sparse `Radau` |
+| **Domain Foundation** | General physics/mechanics formalization and compositional model discovery | Three chemical families (`her_surface`, `oer_surface`, `catalytic_reactor`) built read-only on 13 `FormalChem / ChemPaperLib` modules (including 5 `Composition` modules) |
+| **Pre-Proof Screening & Metadata** | Typed interface composition & constraint screening | Exact 7D SI port typing, integer $E S = 0$ conservation, OER 4-electron & Wegscheider cycle balance, multiscale node assumptions, calibrated-bound admissibility, `structural_sha256`, and Z3 `QF_LRA` feasibility |
+| **Certificate & Repair** | Locked statement / editable proof separation with axiom checks | Dual-file Lean `v4.36.0` certificates (21 theorems: 7 per family) with canonical statement regeneration, graph/spec SHA-256 locks, isolated `lean` compilation, kernel `Expr.const` binding, exhaustive `CollectAxioms` audit, and tamper-checked sandboxed proof-repair loop |
+| **Uncertainty, Lab Bridge & Simulation** | Compositional wiring visualization and numerical evaluation | Pure-`Fraction` outward-rounded interval + $\delta$ propagation, `FormalChemLab` `@1` contract bridge, competing-mechanism OED sidecar, read-only `EmpiricalDiscoveryOverlay` falsification feedback, pure-Python native SVG/DOT/JSON diagrams, and multi-domain SciPy ODE/quadrature validation |
 
 ---
 
 ## Related Repositories & Documentation
 
 - **Core Lean 4 Chemistry Foundation:** [FormalChem/FormalChem](https://github.com/FormalChem/FormalChem) (`ChemPaperLib`)
-- **`v0.2` Architecture, API & Benchmark Specification:** [docs/architecture_v0.2.md](docs/architecture_v0.2.md)
+- **`v0.3` Composition, Interval & `FormalChemLab` Bridge Specification:** [docs/architecture_v0.3.md](docs/architecture_v0.3.md)
+- **`v0.2` Multi-Domain Architecture, API & Benchmark Specification:** [docs/architecture_v0.2.md](docs/architecture_v0.2.md)
 - **`v0.1` HER Architecture Specification:** [docs/architecture_v0.1.md](docs/architecture_v0.1.md)
 - **Verification Integrity Policy:** [AI-POLICY.md](AI-POLICY.md)
 - **Contributing Guidelines:** [CONTRIBUTING.md](CONTRIBUTING.md)

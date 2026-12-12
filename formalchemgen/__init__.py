@@ -10,7 +10,7 @@ from .schema import (
     RepairAttemptRecord, RepairReport,
 )
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 # Keep the immutable models and diagram renderer usable without loading the solvers.
 _OPERATIONS = {
@@ -26,6 +26,35 @@ _OPERATIONS = {
     "render_diagram": "diagram",
     "simulate_mechanism": "simulate",
     "polarization_sweep": "simulate",
+    "AssumedConstraint": "schema",
+    "CalibratedParameterSpec": "schema",
+    "EmpiricalCandidateStatus": "schema",
+    "EmpiricalDiscoveryOverlay": "schema",
+    "OPERATING_CONDITION_PARAMS": "schema",
+    "dimension_to_si_unit": "schema",
+    "structural_sha256": "schema",
+    "collect_multiscale_assumptions": "schema",
+    "RatInterval": "intervals",
+    "exp_interval": "intervals",
+    "log_interval": "intervals",
+    "outward_round": "intervals",
+    "parse_rat": "intervals",
+    "format_rat": "intervals",
+    "ParameterIntervalSpec": "uncertainty",
+    "ModelDiscrepancySpec": "uncertainty",
+    "IntervalPrediction": "uncertainty",
+    "predict_interval": "uncertainty",
+    "apply_discrepancy": "uncertainty",
+    "check_interval_encloses_nominal": "uncertainty",
+    "lab_canonical_sha256": "lab_bridge",
+    "validate_lab_contract": "lab_bridge",
+    "validate_lab_bundle": "lab_bridge",
+    "evaluate_empirical_verdict": "lab_bridge",
+    "export_mechanism_ref": "lab_bridge",
+    "export_parameter_intervals": "lab_bridge",
+    "export_model_discrepancy_cert": "lab_bridge",
+    "export_competing_ensemble": "lab_bridge",
+    "apply_falsification_feedback": "lab_bridge",
 }
 
 __all__ = (

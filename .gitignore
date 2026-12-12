@@ -19,6 +19,9 @@ build/
 *.ilean
 *.trace
 
+# Generated demo outputs
+outputs/
+
 # OS / Editor
 .DS_Store
 Thumbs.db
