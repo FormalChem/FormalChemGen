@@ -17,7 +17,8 @@ from formalchemgen import (
     DiagnosticProofRepairer, generate_certificate, run_proof_repair_loop, screen_mechanism,
     simulate_mechanism, verify_certificate,
 )
-from formalchemgen.certificate import render_proof_lean
+from formalchemgen.certificate import render_proof_lean, resolve_formalchem_root
+from formalchemgen.lean_backend import detect_lean_library_backend
 from formalchemgen.oer_models import build_oer_catalyst_variant, build_oer_parent
 from formalchemgen.reactor_models import build_catalytic_reactor_parent, build_reactor_variant
 from formalchemgen.schema import (
@@ -91,7 +92,8 @@ def run_benchmark(directory, formalchem_root):
             actual = ("thermal_regime_mismatch", simplex.check_id)
         record(f"reactor_semenov_{regime}_verified", actual, STATUS_SIM_PASSED)
 
-    broken = damaged_proof(oer, ("trivial", "sorry"))
+    backend = detect_lean_library_backend(resolve_formalchem_root(formalchem_root))
+    broken = damaged_proof(oer, ("trivial", "sorry"), backend=backend)
     strategy = DiagnosticProofRepairer(oer)
 
     def repair(case, callback, budget, expected, check=None):
@@ -107,7 +109,7 @@ def run_benchmark(directory, formalchem_root):
     def tamper(statement, proof, diagnostics, attempt):
         with (directory / case / f"{prefix}Statement.lean").open("a", encoding="utf-8") as stream:
             stream.write("\n-- Modified during proof repair.\n")
-        return render_proof_lean(oer, prefix)
+        return render_proof_lean(oer, prefix, backend=backend)
 
     repair(case, tamper, 3, STATUS_REPAIR_TAMPER_REJECTED, CHECK_CERT_STATEMENT_HASH_MISMATCH)
     assert len(results) == 12
