@@ -3,9 +3,10 @@
 from textwrap import indent
 
 from .certificate import (
-    _CYCLE_PROOF, _SURFACE_HEADER, _SURFACE_OPEN, _site_conservation,
+    _CYCLE_PROOF, _foundations_open, _surface_header, _surface_open, _site_conservation,
     _site_conservation_proof, _surface_net,
 )
+from .lean_backend import DEFAULT_V04_BACKEND, import_line, parent_namespaces, qualify_root_namespace
 from .schema import (
     DIMENSIONLESS, ELECTRIC_POTENTIAL, FIRST_ORDER_RATE, MOLAR_CHARGE, MOLAR_ENERGY,
     MOLAR_ENTROPY, PRESSURE, RECIPROCAL_PRESSURE, TEMPERATURE, TIME_DIM,
@@ -88,7 +89,8 @@ private theorem stationary_tree_identity (u v z : Fin 4 → ℝ) (hVF : oerVF u 
       v (i+1) * (v (i+2) + u (i+3))) * h (i+2) +
     (v i * (v (i+1) + u (i+2) + v (i+2)) + u (i+1) * (u (i+2) + v (i+2)) +
       v (i+1) * v (i+2)) * h (i+3)
-  fin_cases i <;> simp only [oerDenom, Fin.sum_univ_four, oerVF, oerEdgeFlux, oerTreeWeight] <;> ring!
+  fin_cases i <;> simp only [oerDenom, Fin.sum_univ_four, oerVF, oerEdgeFlux, oerTreeWeight] <;>
+    ring!
 
 theorem oer_king_altman_simplex_and_steady : oer_king_altman_simplex_and_steady_stmt := by
   intro u v hu hv
@@ -172,20 +174,23 @@ theorem reactor_semenov_runaway_boundary : reactor_semenov_runaway_boundary_stmt
 """
 
 
-_OER_IMPORTS = """import ChemPaperLib.Composition.OpenNetworks
-import ChemPaperLib.SurfaceAndCatalysis.Simplex
-import ChemPaperLib.Electrochemistry.ButlerVolmer
-import ChemPaperLib.Electrochemistry.NernstEquation"""
+_OER_MODULES = ("Composition.OpenNetworks", "SurfaceAndCatalysis.Simplex",
+                "Electrochemistry.ButlerVolmer", "Electrochemistry.NernstEquation")
+_REACTOR_MODULES = ("Composition.WiringDiagrams", "SurfaceAndCatalysis.LangmuirIsotherm",
+                    "ChemicalEngineering.Reactors")
 
-_OER_OPEN = """open ChemPaperLib.SurfaceAndCatalysis ChemPaperLib.Electrochemistry
-open ChemPaperLib.Kinetics.ArrheniusLaw NernstEquation"""
 
-_REACTOR_IMPORTS = """import ChemPaperLib.Composition.WiringDiagrams
-import ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm
-import ChemPaperLib.ChemicalEngineering.Reactors"""
+def _oer_open(backend):
+    parents = parent_namespaces(*_OER_MODULES[1:], backend=backend)
+    arrhenius = qualify_root_namespace("Kinetics.ArrheniusLaw", backend=backend)
+    return f"open {parents}\nopen {arrhenius} NernstEquation"
 
-_REACTOR_OPEN = """open ChemPaperLib.SurfaceAndCatalysis.LangmuirIsotherm
-open ChemPaperLib.Kinetics.ArrheniusLaw ChemPaperLib.ChemicalEngineering.Reactors"""
+
+def _reactor_open(backend):
+    langmuir = qualify_root_namespace("SurfaceAndCatalysis.LangmuirIsotherm", backend=backend)
+    arrhenius = qualify_root_namespace("Kinetics.ArrheniusLaw", backend=backend)
+    reactors = qualify_root_namespace("ChemicalEngineering.Reactors", backend=backend)
+    return f"open {langmuir}\nopen {arrhenius} {reactors}"
 
 
 _OER_COMPOSITION = f"""open OpenNetworks
@@ -234,8 +239,7 @@ theorem oer_open_network_composition_and_cycle : oer_open_network_composition_an
       rw [show leftPlace oerFirstHalf oerSecondHalf p = rightPlace oerFirstHalf oerSecondHalf p from
         glue_boundary oerFirstHalf.outlet oerSecondHalf.inlet p]
       exact (h.2 i p).trans (Finsupp.equivFunOnFinite_symm_apply_apply _ _)
-  ·
-{indent(_CYCLE_PROOF, '    ')}
+  · {indent(_CYCLE_PROOF, "    ").lstrip()}
 """
 
 _WIRING_OPEN = """open WiringDiagrams CategoryTheory
@@ -268,12 +272,11 @@ def reactor_wiring_reachability_stmt : Prop :=
   ∀ y : Fin 2, ((0 : Fin 1), y) ∈ expandedSizing.rel
 """
 
-_REACTOR_COMPOSITION_PROOFS = f"""theorem reactor_surface_site_conservation_and_cycle : reactor_surface_site_conservation_and_cycle_stmt := by
+_REACTOR_COMPOSITION_PROOFS = f"""theorem reactor_surface_site_conservation_and_cycle :
+    reactor_surface_site_conservation_and_cycle_stmt := by
   constructor
-  ·
-{indent(_site_conservation_proof('reactorSurfaceNet'), '    ')}
-  ·
-{indent(_CYCLE_PROOF, '    ')}
+  · {indent(_site_conservation_proof("reactorSurfaceNet"), "    ").lstrip()}
+  · {indent(_CYCLE_PROOF, "    ").lstrip()}
 
 {_WIRING_OPEN}
 
@@ -300,16 +303,16 @@ theorem reactor_wiring_reachability : reactor_wiring_reachability_stmt := by
 """
 
 
-def render_statement(graph: MechanismGraph, matrices: str, wires: list[str]) -> str:
+def render_statement(graph: MechanismGraph, matrices: str, wires: list[str], *, backend=DEFAULT_V04_BACKEND) -> str:
     family = graph.kinetic_spec.family
     (_, balance_stmt), (_, ports_stmt) = required_theorems_for_mechanism(graph)[:2]
     thermal_energy = (MOLAR_ENTROPY, TEMPERATURE, MOLAR_ENERGY)
     if family == "oer_surface":
-        imports, namespaces, statements = _OER_IMPORTS, _OER_OPEN, _OER_STATEMENTS
+        modules, namespaces, statements = _OER_MODULES, _oer_open(backend), _OER_STATEMENTS
         net, composition = "oerSurfaceNet", _OER_COMPOSITION
         identities = ((MOLAR_CHARGE, ELECTRIC_POTENTIAL, MOLAR_ENERGY), thermal_energy)
     elif family == "catalytic_reactor":
-        imports, namespaces, statements = _REACTOR_IMPORTS, _REACTOR_OPEN, _REACTOR_STATEMENTS
+        modules, namespaces, statements = _REACTOR_MODULES, _reactor_open(backend), _REACTOR_STATEMENTS
         net, composition = "reactorSurfaceNet", _REACTOR_COMPOSITION
         # Bind the named ports of the fixed Lean sizing diagram to this graph.
         driven = {w.target_node for w in graph.wires if w.target_port == w.carrier == "k_eff"}
@@ -323,18 +326,19 @@ def render_statement(graph: MechanismGraph, matrices: str, wires: list[str]) -> 
     physical = [f"{a.to_lean_expr()} + {b.to_lean_expr()} = {c.to_lean_expr()}"
                 for a, b, c in identities]
     dimensions = " ∧\n  ".join([*wires, *physical])
-    return f"""{_SURFACE_HEADER}
-import ChemPaperLib.Foundations.Units
-import ChemPaperLib.Foundations.Stoichiometry
-import ChemPaperLib.Kinetics.ArrheniusLaw
+    imports = "\n".join(import_line(module, backend=backend) for module in modules)
+    return f"""{_surface_header(backend)}
+{import_line("Foundations.Units", backend=backend)}
+{import_line("Foundations.Stoichiometry", backend=backend)}
+{import_line("Kinetics.ArrheniusLaw", backend=backend)}
 {imports}
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Fin.VecNotation
 
 noncomputable section
-open ChemPaperLib.Foundations.Units ChemPaperLib.Foundations.Stoichiometry
+{_foundations_open(backend)}
 {namespaces}
-{_SURFACE_OPEN}
+{_surface_open(backend, modules[0])}
 
 {matrices}
 
@@ -351,14 +355,14 @@ end
 """
 
 
-def render_proof(graph: MechanismGraph, module_prefix: str) -> str:
+def render_proof(graph: MechanismGraph, module_prefix: str, *, backend=DEFAULT_V04_BACKEND) -> str:
     family = graph.kinetic_spec.family
     (balance, balance_stmt), (ports, ports_stmt) = required_theorems_for_mechanism(graph)[:2]
     if family == "oer_surface":
-        namespaces, proofs = _OER_OPEN, _OER_PROOFS
+        modules, namespaces, proofs = _OER_MODULES, _oer_open(backend), _OER_PROOFS
         composition = _OER_COMPOSITION_PROOFS
     elif family == "catalytic_reactor":
-        namespaces, proofs = _REACTOR_OPEN, _REACTOR_PROOFS
+        modules, namespaces, proofs = _REACTOR_MODULES, _reactor_open(backend), _REACTOR_PROOFS
         composition = _REACTOR_COMPOSITION_PROOFS
     else:
         raise ValueError(f"unsupported mechanism family: {family!r}")
@@ -366,9 +370,9 @@ def render_proof(graph: MechanismGraph, module_prefix: str) -> str:
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 
-open ChemPaperLib.Foundations.Units
+open {qualify_root_namespace("Foundations.Units", backend=backend)}
 {namespaces}
-{_SURFACE_OPEN}
+{_surface_open(backend, modules[0])}
 
 theorem {balance} : {balance_stmt} := by
   intro e r

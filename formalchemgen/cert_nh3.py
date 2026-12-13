@@ -10,9 +10,13 @@ import z3
 from . import nh3_electro_models as electro
 from . import nh3_thermal_models as thermal
 from .certificate import (
-    _SURFACE_OPEN, _lean_run, _matrix, preflight_lean_env, resolve_formalchem_root,
+    _foundations_open, _lean_run, _matrix, _surface_open, preflight_lean_env, resolve_formalchem_root,
 )
 from .intervals import RatInterval
+from .lean_backend import (
+    DEFAULT_V04_BACKEND, NH3_ALLOWED_LOGICAL_MODULES, extract_logical_module,
+    import_line, parent_namespaces, qualify_root_namespace,
+)
 from .schema import (
     ELECTRIC_POTENTIAL, MOLAR_CHARGE, MOLAR_ENERGY, MOLAR_ENTROPY, TEMPERATURE,
     required_theorems_for_mechanism,
@@ -21,19 +25,18 @@ from .schema import (
 
 # Architecture v2.1, Table 0.4. Only import the subset needed by this graph.
 ALLOWED_MODULES = frozenset(
-    f"ChemPaperLib.{group}.{name}" for group, names in (
-        ("SurfaceAndCatalysis", "FowlerGuggenheim TemkinIsotherm MarsVanKrevelen Simplex"),
-        ("OrganicAndInorganic", "KineticIsotopeEffect"),
-        ("Electrochemistry", "ButlerVolmer NernstEquation"),
-        ("Composition", "PetriNet PlaceInvariants TInvariants OpenNetworks WiringDiagrams"),
-        ("Foundations", "Stoichiometry Units"),
-        ("Kinetics", "ArrheniusLaw"),
-        ("Thermodynamics", "ActivityCoefficients"),
-    ) for name in names.split()
+    DEFAULT_V04_BACKEND.qualify_module(module) for module in NH3_ALLOWED_LOGICAL_MODULES
 )
 
 
-def _imports(is_thermal, mvk):
+def _nh3_import(module, backend):
+    line = import_line(module, backend=backend, allowed=NH3_ALLOWED_LOGICAL_MODULES)
+    if extract_logical_module(line) not in NH3_ALLOWED_LOGICAL_MODULES:
+        raise ValueError(f"unapproved NH3 import: {line}")
+    return line
+
+
+def _imports(is_thermal, mvk, backend):
     modules = ["Composition.PetriNet", "Composition.PlaceInvariants", "Composition.TInvariants",
                "Foundations.Stoichiometry", "Foundations.Units", "SurfaceAndCatalysis.Simplex"]
     if is_thermal:
@@ -42,18 +45,22 @@ def _imports(is_thermal, mvk):
             modules.append("SurfaceAndCatalysis.MarsVanKrevelen")
     else:
         modules.extend(["Electrochemistry.ButlerVolmer", "Electrochemistry.NernstEquation"])
-    names = ["ChemPaperLib." + module for module in modules]
-    if not ALLOWED_MODULES.issuperset(names):
-        raise ValueError("unapproved ChemPaperLib module")
-    return "\n".join("import " + name for name in names)
+    return "\n".join(_nh3_import(module, backend) for module in modules)
 
 
-def _open(is_thermal):
-    extra = ("ChemPaperLib.Kinetics.ArrheniusLaw FowlerGuggenheim" if is_thermal else
-             "ChemPaperLib.Electrochemistry NernstEquation")
-    return f"""{_SURFACE_OPEN}
-open ChemPaperLib.Foundations.Units ChemPaperLib.Foundations.Stoichiometry
-open ChemPaperLib.SurfaceAndCatalysis
+def _open(spec, backend):
+    surface = ["SurfaceAndCatalysis.Simplex"]
+    if spec.family == "nh3_thermal":
+        surface.append("SurfaceAndCatalysis.FowlerGuggenheim")
+        if spec.site_pool_layout == "metal_lattice_mvk":
+            surface.append("SurfaceAndCatalysis.MarsVanKrevelen")
+        extra = qualify_root_namespace("Kinetics.ArrheniusLaw", backend=backend) + " FowlerGuggenheim"
+    else:
+        parents = parent_namespaces("Electrochemistry.ButlerVolmer", "Electrochemistry.NernstEquation", backend=backend)
+        extra = parents + " NernstEquation"
+    return f"""{_surface_open(backend)}
+{_foundations_open(backend)}
+open {parent_namespaces(*surface, backend=backend)}
 open {extra}"""
 
 
@@ -237,7 +244,7 @@ def gamma (ν v g : ℝ) := gammaV ν v + g
 ∀ η k f v : ℝ, 0 < η → 0 < k → 0 < f → 0 < v →
   Filter.Tendsto (nier η k f v) (nhdsWithin 0 (Set.Ioi 0)) (nhds ({limit})) ∧
   {'nier η k f v 0 = 0' if m else '0 < nier η k f v 0'}"""
-        proof = "constructor\n·\n" + indent(proof, "  ") + """
+        proof = "constructor\n· " + indent(proof, "  ").lstrip() + """
 · intro η k f v hη hk hf hv
   have hc : Continuous (nier η k f v) := by unfold nier; fun_prop
   constructor
@@ -327,7 +334,7 @@ def hydrogenFlux (h e c KH KN a : ℝ) := h*c*e*seiCommon e c KH KN a
 unfold ammoniaFlux hydrogenFlux seiCommon
 exact ⟨by simp, by simp, by positivity, by positivity⟩"""
     return defs, (f"({base[0]}) ∧\n({stmt})",
-                  "constructor\n·\n"+indent(base[1], "  ")+"\n·\n"+indent(proof, "  "))
+                  "constructor\n· " + indent(base[1], "  ").lstrip() + "\n· " + indent(proof, "  ").lstrip())
 
 
 def _structural_law(graph):
@@ -364,17 +371,17 @@ all_goals
     )
 
 
-def render_statement(graph, matrices, wires):
+def render_statement(graph, matrices, wires, *, backend=DEFAULT_V04_BACKEND):
     spec = graph.kinetic_spec
     is_thermal = spec.family == "nh3_thermal"
     defs, claims = _claims(graph, matrices, wires)
     statements = "\n\n".join(f"def {name} : Prop :=\n{indent(stmt, '  ')}"
                              for (_, name), (stmt, _) in zip(required_theorems_for_mechanism(graph), claims, strict=True))
-    return f"""{_imports(is_thermal, spec.site_pool_layout == 'metal_lattice_mvk')}
+    return f"""{_imports(is_thermal, spec.site_pool_layout == 'metal_lattice_mvk', backend)}
 import Mathlib.Data.Fin.VecNotation
 
 noncomputable section
-{_open(is_thermal)}
+{_open(spec, backend)}
 
 -- {spec.mechanism_kind}, full parent: {thermal.parent_kind(spec)}
 {defs}
@@ -383,18 +390,22 @@ end
 """
 
 
-def render_proof(graph, module_prefix):
+def render_proof(graph, module_prefix, *, backend=DEFAULT_V04_BACKEND):
     _, claims = _claims(graph, "", [])
     proofs = []
     for (name, statement), (_, proof) in zip(required_theorems_for_mechanism(graph), claims, strict=True):
-        proofs.append(f"theorem {name} : {statement} := by\n  unfold {statement}\n{indent(proof, '  ')}\n"
+        header = f"theorem {name} : {statement} := by"
+        if len(header) > 100:
+            header = f"theorem {name} :\n    {statement} := by"
+        proofs.append("set_option maxHeartbeats 2000000 in\n"
+                      "-- Keep the certificate elaboration budget as the reaction graph grows.\n"
+                      f"{header}\n  unfold {statement}\n{indent(proof, '  ')}\n"
                       f"#print axioms {name}\n")
     return f"""import {module_prefix}
 import Mathlib.Tactic.FinCases
 
-{_open(graph.kinetic_spec.family == 'nh3_thermal')}
+{_open(graph.kinetic_spec, backend)}
 
-set_option maxHeartbeats 2000000
 """ + "\n".join(proofs)
 
 
@@ -413,7 +424,7 @@ def verify_disjointness_lean_witness(envelopes, observation: RatInterval, output
     n = len(boxes)
     source = f"""import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
-import ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim
+{_nh3_import("SurfaceAndCatalysis.FowlerGuggenheim", env["backend"])}
 
 -- Tier B_rational_disjointness_witness
 -- External premises: Tier A python_interval coverage and model enclosures.

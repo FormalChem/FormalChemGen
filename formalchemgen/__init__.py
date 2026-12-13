@@ -14,6 +14,14 @@ __version__ = "0.4.1"
 
 # Keep the immutable models and diagram renderer usable without loading the solvers.
 _OPERATIONS = {
+    "LeanLibraryBackend": "lean_backend",
+    "DEFAULT_V04_BACKEND": "lean_backend",
+    "KNOWN_LOGICAL_MODULES": "lean_backend",
+    "NH3_ALLOWED_LOGICAL_MODULES": "lean_backend",
+    "detect_lean_library_backend": "lean_backend",
+    "import_line": "lean_backend",
+    "qualify_root_namespace": "lean_backend",
+    "extract_logical_module": "lean_backend",
     "run_discovery": "discover",
     "run_nh3_discovery": "discover",
     "nh3_objectives": "discover",

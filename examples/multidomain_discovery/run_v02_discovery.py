@@ -29,7 +29,7 @@ def damaged_proof(graph, tactics):
     theorems = required_theorems_for_mechanism(graph)
     for (name, statement), tactic in zip(theorems[:len(tactics)], tactics, strict=True):
         header = f"theorem {name} : {statement} :="
-        pattern = rf"^{re.escape(header)} by(?:\n[ \t]+[^\n]*)*"
+        pattern = rf"^theorem {re.escape(name)} :(?: |\n[ \t]+){re.escape(statement)} := by(?:\n[ \t]+[^\n]*)*"
         source, count = re.subn(pattern, f"{header} by {tactic}", source, flags=re.MULTILINE)
         if count != 1:
             raise ValueError(f"Expected one generated proof body for {name}")

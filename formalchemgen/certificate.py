@@ -15,6 +15,10 @@ import time
 
 import z3
 
+from .lean_backend import (
+    DEFAULT_V04_BACKEND, detect_lean_library_backend, import_line, parent_namespaces,
+    qualify_root_namespace,
+)
 from .schema import (
     CHECK_CERT_AXIOM_AUDIT_FAILED, CHECK_CERT_COMPILE_FAILED,
     CHECK_CERT_FORBIDDEN_STATEMENT_DECL, CHECK_CERT_GRAPH_FINGERPRINT,
@@ -74,9 +78,7 @@ def preflight_lean_env(formalchem_root: Path) -> dict:
     if version != "4.36.0":
         raise ValueError(f"unsupported Lean toolchain: {toolchain!r}")
     library = root / ".lake/build/lib/lean"
-    sentinel = library / "ChemPaperLib.olean"
-    if not sentinel.is_file():
-        raise FileNotFoundError(sentinel)
+    backend = detect_lean_library_backend(root)
     lean = _lean_binary(root, toolchain)
     result = subprocess.run([lean, "--version"], cwd=root, capture_output=True, text=True,
                             timeout=60, env=dict(os.environ, ELAN_TOOLCHAIN=toolchain))
@@ -92,7 +94,11 @@ def preflight_lean_env(formalchem_root: Path) -> dict:
         "formalchem_dirty": bool(dirty) if dirty is not None else None,
         "lean_toolchain": toolchain,
         "lake_manifest_sha256": hashlib.sha256((root / "lake-manifest.json").read_bytes()).hexdigest(),
-        "chempaperlib_olean_sha256": hashlib.sha256(sentinel.read_bytes()).hexdigest(),
+        "chempaperlib_olean_sha256": hashlib.sha256(backend.sentinel_path.read_bytes()).hexdigest(),
+        "library_backend": backend.backend_kind,
+        "library_root_namespace": backend.root_namespace,
+        "chemlib_alpha_olean_sha256": backend.alpha_olean_sha256,
+        "backend": backend,
     }
 
 
@@ -105,13 +111,30 @@ def _matrix(rows):
     return "![" + ", ".join("![" + ", ".join(map(str, row)) + "]" for row in rows) + "]"
 
 
-_SURFACE_HEADER = """-- H0_surface_projection_reservoir: non-surface species are external reservoirs
--- at constant chemical potential. Only the Petri net is projected onto surface places.
-import ChemPaperLib.Composition.PetriNet
-import ChemPaperLib.Composition.PlaceInvariants
-import ChemPaperLib.Composition.TInvariants"""
+_PETRI_MODULES = ("Composition.PetriNet", "Composition.PlaceInvariants", "Composition.TInvariants")
 
-_SURFACE_OPEN = "open ChemPaperLib.Composition PetriNet PlaceInvariants TInvariants"
+
+def _surface_header(backend):
+    imports = "\n".join(import_line(module, backend=backend) for module in _PETRI_MODULES)
+    return f"""-- H0_surface_projection_reservoir: non-surface species are external reservoirs
+-- at constant chemical potential. Only the Petri net is projected onto surface places.
+{imports}"""
+
+
+def _surface_open(backend, *extra_modules):
+    parents = parent_namespaces(*_PETRI_MODULES, *extra_modules, backend=backend)
+    return f"open {parents} PetriNet PlaceInvariants TInvariants"
+
+
+def _foundations_open(backend):
+    units = qualify_root_namespace("Foundations.Units", backend=backend)
+    stoich = qualify_root_namespace("Foundations.Stoichiometry", backend=backend)
+    return f"open {units} {stoich}"
+
+
+def _her_open(backend):
+    parents = parent_namespaces("SurfaceAndCatalysis.Simplex", "Electrochemistry.ButlerVolmer", backend=backend)
+    return f"{_foundations_open(backend)}\nopen {parents}\n{_surface_open(backend)}"
 
 
 def _surface_matrices(graph):
@@ -240,18 +263,18 @@ def _bv_statement(spec):
     return "∀ eta : ℝ,\n    " + " ∧\n    ".join(claims) if claims else "True"
 
 
-def render_statement_lean(graph: MechanismGraph, module_prefix: str) -> str:
+def render_statement_lean(graph: MechanismGraph, module_prefix: str, *, backend=DEFAULT_V04_BACKEND) -> str:
     _check_render_inputs(graph, module_prefix)
     family = graph.kinetic_spec.family
     wires = _wire_equalities(graph)
     if family in ("nh3_thermal", "nh3_electro"):
         from . import cert_nh3
-        return cert_nh3.render_statement(graph, _matrices(graph), wires)
+        return cert_nh3.render_statement(graph, _matrices(graph), wires, backend=backend)
     if family != "her_surface":
         from . import cert_multidomain
 
         matrices = _matrices(graph, include_charge=family != "catalytic_reactor")
-        return cert_multidomain.render_statement(graph, matrices, wires)
+        return cert_multidomain.render_statement(graph, matrices, wires, backend=backend)
     vectors = surface_cycle_vectors(graph)
     if not vectors:
         raise ValueError(f"{graph.name}: no nonzero nonnegative surface T-invariant")
@@ -259,19 +282,17 @@ def render_statement_lean(graph: MechanismGraph, module_prefix: str) -> str:
                             for v in vectors)
     dimensions = " ∧\n  ".join(wires) or "True"
     rates = "∀ kV kmV kH kmH kT kmT : ℝ,\n    0 < kV + kmH ∧ 0 < kmV + kH ∧ 0 ≤ kT ∧ 0 ≤ kmT →"
-    return f"""{_SURFACE_HEADER}
-import ChemPaperLib.Foundations.Units
-import ChemPaperLib.Foundations.Stoichiometry
-import ChemPaperLib.SurfaceAndCatalysis.Simplex
-import ChemPaperLib.Electrochemistry.ButlerVolmer
+    return f"""{_surface_header(backend)}
+{import_line("Foundations.Units", backend=backend)}
+{import_line("Foundations.Stoichiometry", backend=backend)}
+{import_line("SurfaceAndCatalysis.Simplex", backend=backend)}
+{import_line("Electrochemistry.ButlerVolmer", backend=backend)}
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Data.Fin.VecNotation
 
 noncomputable section
 
-open ChemPaperLib.Foundations.Units ChemPaperLib.Foundations.Stoichiometry
-open ChemPaperLib.SurfaceAndCatalysis ChemPaperLib.Electrochemistry
-{_SURFACE_OPEN}
+{_her_open(backend)}
 
 {_matrices(graph)}
 
@@ -318,15 +339,15 @@ end
 """
 
 
-def render_proof_lean(graph: MechanismGraph, module_prefix: str) -> str:
+def render_proof_lean(graph: MechanismGraph, module_prefix: str, *, backend=DEFAULT_V04_BACKEND) -> str:
     _check_render_inputs(graph, module_prefix)
     if graph.kinetic_spec.family in ("nh3_thermal", "nh3_electro"):
         from . import cert_nh3
-        return cert_nh3.render_proof(graph, module_prefix)
+        return cert_nh3.render_proof(graph, module_prefix, backend=backend)
     if graph.kinetic_spec.family != "her_surface":
         from . import cert_multidomain
 
-        return cert_multidomain.render_proof(graph, module_prefix)
+        return cert_multidomain.render_proof(graph, module_prefix, backend=backend)
     dimensions = "exact True.intro"
     if graph.wires:
         dimensions = ("funext i <;> cases i <;>\n"
@@ -350,9 +371,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 
-open ChemPaperLib.Foundations.Units ChemPaperLib.Foundations.Stoichiometry
-open ChemPaperLib.SurfaceAndCatalysis ChemPaperLib.Electrochemistry
-{_SURFACE_OPEN}
+{_her_open(backend)}
 
 theorem element_charge_balanced : element_charge_balanced_stmt := by
   intro e r
@@ -454,8 +473,8 @@ def generate_certificate(
     if directory.is_relative_to(root):
         raise ValueError("certificate destination is inside the FormalChem baseline")
     environment = preflight_lean_env(root)
-    statement = render_statement_lean(graph, module_prefix).encode("utf-8")
-    proof = render_proof_lean(graph, module_prefix).encode("utf-8")
+    statement = render_statement_lean(graph, module_prefix, backend=environment["backend"]).encode("utf-8")
+    proof = render_proof_lean(graph, module_prefix, backend=environment["backend"]).encode("utf-8")
     stmt_mod, proof_mod = certificate_modules(graph, module_prefix)
     manifest = {
         **{key: environment[key] for key in _PROVENANCE},
@@ -469,6 +488,8 @@ def generate_certificate(
         "required_theorems": required_theorems_for_mechanism(graph),
         "axiom_profile": "standard_only",
     }
+    if environment["chemlib_alpha_olean_sha256"] is not None:
+        manifest["chemlib_alpha_olean_sha256"] = environment["chemlib_alpha_olean_sha256"]
     manifest_name = "certificate_manifest.json"
     directory.mkdir(parents=True, exist_ok=True)
     # Publish complete files, with the manifest last. replace() also avoids
@@ -596,6 +617,9 @@ def verify_certificate(
         for key in _PROVENANCE:
             if type(manifest[key]) is not type(env[key]) or manifest[key] != env[key]:
                 raise ValueError(f"baseline mismatch: {key}")
+        alpha_key = "chemlib_alpha_olean_sha256"
+        if (alpha_key in manifest) != (env[alpha_key] is not None) or manifest.get(alpha_key) != env[alpha_key]:
+            raise ValueError(f"baseline mismatch: {alpha_key}")
         if manifest["axiom_profile"] != "standard_only":
             raise ValueError("unsupported axiom profile")
         checks.append(CheckResult(stage, True, "Lean version and FormalChem provenance matched"))
@@ -620,7 +644,7 @@ def verify_certificate(
         if statement_sha != manifest.get("statement_sha256"):
             raise ValueError("statement SHA-256 mismatch")
         if verify_canonical_regeneration or nh3:
-            canonical = render_statement_lean(expected_graph, prefix).encode("utf-8")
+            canonical = render_statement_lean(expected_graph, prefix, backend=env["backend"]).encode("utf-8")
             if canonical != statement:
                 raise ValueError("statement differs from canonical regeneration")
             regenerated = True
@@ -633,7 +657,7 @@ def verify_certificate(
         # Use a private copy of exactly the inspected sources. Concurrent verifications
         # and old .olean files in the supplied directory cannot influence the imports.
         proof = (directory / manifest["proof_file"]).read_bytes()
-        if nh3 and proof != render_proof_lean(expected_graph, prefix).encode("utf-8"):
+        if nh3 and proof != render_proof_lean(expected_graph, prefix, backend=env["backend"]).encode("utf-8"):
             raise ValueError("NH3 proof or imports differ from the frozen template")
         with tempfile.TemporaryDirectory(prefix="formalchemgen-lean-") as temporary:
             build = Path(temporary)

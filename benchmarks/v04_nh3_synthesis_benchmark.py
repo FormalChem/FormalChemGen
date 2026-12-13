@@ -23,6 +23,9 @@ from formalchemgen import nh3_electro_models as el, nh3_thermal_models as th
 from formalchemgen.cert_nh3 import ALLOWED_MODULES, ammonia_cycle
 from formalchemgen.certificate import render_statement_lean, resolve_formalchem_root
 from formalchemgen.discover import generate_her_candidates, generate_oer_candidates, generate_reactor_candidates
+from formalchemgen.lean_backend import (
+    NH3_ALLOWED_LOGICAL_MODULES, detect_lean_library_backend, extract_logical_module, import_line,
+)
 from formalchemgen.schema import (
     STATUS_CERT_VERIFIED, STATUS_SCREEN_FEASIBLE, STATUS_SIM_PASSED, certificate_module_prefix,
 )
@@ -55,14 +58,23 @@ def legacy():
 def imports(source):
     assert "sorry" not in source
     for line in source.splitlines():
-        if line.startswith("import ChemPaperLib"):
-            assert line.split()[1:] and set(line.split()[1:]) <= ALLOWED_MODULES
+        words = line.split()
+        if words[:1] == ["import"]:
+            for token in words[1:]:
+                assert token not in {"ChemPaperLib", "Chemlib", "ChemlibAlpha"}, token
+                module = extract_logical_module("import " + token)
+                if module is not None:
+                    assert module in NH3_ALLOWED_LOGICAL_MODULES, module
 
 
 def certificates(directory):
-    library = resolve_formalchem_root() / ".lake/build/lib/lean"
+    root = resolve_formalchem_root()
+    library = root / ".lake/build/lib/lean"
+    backend = detect_lean_library_backend(root)
     assert len(ALLOWED_MODULES) == 16
-    for module in ALLOWED_MODULES:
+    assert {extract_logical_module("import " + m) for m in ALLOWED_MODULES} == NH3_ALLOWED_LOGICAL_MODULES
+    for logical in NH3_ALLOWED_LOGICAL_MODULES:
+        module = backend.qualify_module(logical, allowed=NH3_ALLOWED_LOGICAL_MODULES)
         assert (library / (module.replace(".", "/") + ".olean")).is_file(), module
     graphs = (*th.generate_nh3_thermal_candidates(), *el.generate_nh3_electro_candidates(),
               *el.generate_nh3_electro_candidates(frozen_names=True), th.NH3_HAssisted(),
@@ -279,7 +291,16 @@ def compare_outputs(output):
     for name in ("observations", "results", "oed"):
         def files(root):
             return {f.relative_to(root): f.read_bytes() for f in (root / name).rglob("*") if f.is_file()}
-        assert files(output) == files(experiment.HERE), f"stale or missing {name} artifacts"
+        expected = files(experiment.HERE)
+        if name == "results":
+            # Only the import in the archived v0.4 Tier B source follows the installed backend.
+            witness = Path(name) / experiment.read(experiment.HERE / name / "tier_b.json")["source"]
+            module = "SurfaceAndCatalysis.FowlerGuggenheim"
+            backend = detect_lean_library_backend(resolve_formalchem_root())
+            old = import_line(module, allowed=NH3_ALLOWED_LOGICAL_MODULES)
+            new = import_line(module, backend=backend, allowed=NH3_ALLOWED_LOGICAL_MODULES)
+            expected[witness] = expected[witness].replace((old + "\n").encode(), (new + "\n").encode(), 1)
+        assert files(output) == expected, f"stale or missing {name} artifacts"
 
 
 def main():
