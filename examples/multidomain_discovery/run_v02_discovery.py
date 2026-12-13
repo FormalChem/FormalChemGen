@@ -11,11 +11,12 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from formalchemgen import DiagnosticProofRepairer, run_discovery, run_proof_repair_loop
-from formalchemgen.certificate import render_proof_lean
+from formalchemgen.certificate import render_proof_lean, resolve_formalchem_root
 from formalchemgen.discover import (
     generate_her_candidates, generate_oer_candidates, generate_reactor_candidates,
     her_objectives, oer_objectives, reactor_objectives,
 )
+from formalchemgen.lean_backend import DEFAULT_V04_BACKEND, detect_lean_library_backend
 from formalchemgen.oer_models import build_oer_parent
 from formalchemgen.schema import (
     STATUS_REPAIR_VERIFIED, candidate_artifact_dirname, certificate_module_prefix,
@@ -23,9 +24,9 @@ from formalchemgen.schema import (
 )
 
 
-def damaged_proof(graph, tactics):
+def damaged_proof(graph, tactics, *, backend=DEFAULT_V04_BACKEND):
     """Replace the first theorem bodies, preserving each generated statement binding."""
-    source = render_proof_lean(graph, certificate_module_prefix(graph))
+    source = render_proof_lean(graph, certificate_module_prefix(graph), backend=backend)
     theorems = required_theorems_for_mechanism(graph)
     for (name, statement), tactic in zip(theorems[:len(tactics)], tactics, strict=True):
         header = f"theorem {name} : {statement} :="
@@ -65,8 +66,9 @@ def run_demo(output_dir=None, formalchem_root=None, skip_certificates=False):
     repair = None
     if not skip_certificates:
         graph = build_oer_parent()
+        backend = detect_lean_library_backend(resolve_formalchem_root(formalchem_root))
         result = run_proof_repair_loop(
-            graph, damaged_proof(graph, ("sorry",)), DiagnosticProofRepairer(graph),
+            graph, damaged_proof(graph, ("sorry",), backend=backend), DiagnosticProofRepairer(graph),
             max_attempts=3, formalchem_root=formalchem_root,
             work_dir=output_dir / "repair" if output_dir is not None else None,
         )

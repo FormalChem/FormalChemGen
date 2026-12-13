@@ -71,11 +71,15 @@ def certificates(directory):
     root = resolve_formalchem_root()
     library = root / ".lake/build/lib/lean"
     backend = detect_lean_library_backend(root)
+    libraries = tuple(dict.fromkeys([
+        library,
+        *(p.parent for p in (backend.sentinel_path, backend.alpha_sentinel_path) if p is not None),
+    ]))
     assert len(ALLOWED_MODULES) == 16
     assert {extract_logical_module("import " + m) for m in ALLOWED_MODULES} == NH3_ALLOWED_LOGICAL_MODULES
     for logical in NH3_ALLOWED_LOGICAL_MODULES:
         module = backend.qualify_module(logical, allowed=NH3_ALLOWED_LOGICAL_MODULES)
-        assert (library / (module.replace(".", "/") + ".olean")).is_file(), module
+        assert any((lib / (module.replace(".", "/") + ".olean")).is_file() for lib in libraries), module
     graphs = (*th.generate_nh3_thermal_candidates(), *el.generate_nh3_electro_candidates(),
               *el.generate_nh3_electro_candidates(frozen_names=True), th.NH3_HAssisted(),
               th.NH3_MvK_PreReduced_Transient(branch="distal_m1", vacancy_order=2),

@@ -33,9 +33,16 @@ from .schema import (
 
 
 def resolve_formalchem_root(formalchem_root: Path | str | None = None) -> Path:
-    if formalchem_root is None:
-        formalchem_root = os.environ.get("FORMALCHEM_ROOT") or Path(__file__).resolve().parents[2] / "FormalChem"
-    return Path(formalchem_root).expanduser().resolve()
+    if formalchem_root is not None:
+        return Path(formalchem_root).expanduser().resolve()
+    configured = os.environ.get("CHEMLIB_ROOT") or os.environ.get("FORMALCHEM_ROOT")
+    if configured:
+        return Path(configured).expanduser().resolve()
+    parent = Path(__file__).resolve().parents[2]
+    sibling_chemlib = parent / "chemlib"
+    if (sibling_chemlib / ".lake/build/lib/lean/Chemlib.olean").is_file():
+        return sibling_chemlib.resolve()
+    return (parent / "FormalChem").resolve()
 
 
 def _lean_binary(root, toolchain):
@@ -87,9 +94,12 @@ def preflight_lean_env(formalchem_root: Path) -> dict:
     commit = _git_output(root, "rev-parse", "HEAD")
     dirty = _git_output(root, "status", "--porcelain", "-uno")
     packages = sorted(p for p in (root / ".lake/packages").glob("*/.lake/build/lib/lean") if p.is_dir())
+    libraries = [library, backend.sentinel_path.parent]
+    if backend.alpha_sentinel_path is not None:
+        libraries.append(backend.alpha_sentinel_path.parent)
     return {
         "lean_bin": lean,
-        "library_paths": (library, *packages),
+        "library_paths": tuple(dict.fromkeys([*libraries, *packages])),
         "formalchem_commit": commit.decode("ascii") if commit else None,
         "formalchem_dirty": bool(dirty) if dirty is not None else None,
         "lean_toolchain": toolchain,

@@ -50,16 +50,24 @@ DEFAULT_V04_BACKEND = LeanLibraryBackend("chempaperlib_v04", "ChemPaperLib")
 def detect_lean_library_backend(
     formalchem_root: Path | str, *, module_root_overrides: Mapping[str, str] | None = None,
 ) -> LeanLibraryBackend:
-    library = Path(formalchem_root) / ".lake/build/lib/lean"
-    core = library / "Chemlib.olean"
-    alpha = library / "ChemlibAlpha.olean"
+    root = Path(formalchem_root)
+    local_lib = root / ".lake/build/lib/lean"
+    pkg_lib = root / ".lake/packages/chemlib/.lake/build/lib/lean"
+    core = local_lib / "Chemlib.olean"
+    libraries = (local_lib,)
+    if not core.is_file():
+        core = pkg_lib / "Chemlib.olean"
+        libraries = (local_lib, pkg_lib)
     overrides = dict(module_root_overrides or {})
+    alpha_path = next((lib / "ChemlibAlpha.olean" for lib in libraries
+                       if (lib / "ChemlibAlpha.olean").is_file()), None)
     if core.is_file():
-        alpha_path = alpha if alpha.is_file() else None
         if alpha_path:
             for module in KNOWN_LOGICAL_MODULES:
                 artifact = Path(*module.split(".")).with_suffix(".olean")
-                if not (library / "Chemlib" / artifact).is_file() and (library / "ChemlibAlpha" / artifact).is_file():
+                if (alpha_path.parent / "ChemlibAlpha" / artifact).is_file() and not any(
+                    (lib / "Chemlib" / artifact).is_file() for lib in libraries
+                ):
                     overrides.setdefault(module, "ChemlibAlpha")
         backend = LeanLibraryBackend(
             "chemlib_v05", "Chemlib", core, "ChemlibAlpha" if alpha_path else None, alpha_path,
@@ -67,9 +75,11 @@ def detect_lean_library_backend(
             tuple(sorted(overrides.items())),
         )
     else:
-        legacy = library / "ChemPaperLib.olean"
+        legacy = local_lib / "ChemPaperLib.olean"
         if not legacy.is_file():
-            raise FileNotFoundError(core if alpha.is_file() else legacy)
+            if alpha_path:
+                raise FileNotFoundError(f"missing Chemlib.olean for {alpha_path}")
+            raise FileNotFoundError(f"expected Chemlib.olean in {local_lib} or {pkg_lib}, or {legacy}")
         backend = LeanLibraryBackend("chempaperlib_v04", "ChemPaperLib", legacy,
                                      module_root_overrides=tuple(sorted(overrides.items())))
     for module in overrides:
