@@ -1,0 +1,50 @@
+{
+  "audit": {
+    "doi": "10.1038/s41560-018-0268-z",
+    "locator": "Nature Energy 3(12), 1067-1075 (2018), Abstract & Verified Reaction Stoichiometry",
+    "observations": [
+      {
+        "conditions_si": {
+          "P_total": [
+            100000,
+            100000,
+            "Pa"
+          ],
+          "T_temp_window": [
+            373.15,
+            623.15,
+            "K"
+          ],
+          "carrier_pairs": [
+            "BaH2/BaNH",
+            "LiH/Li2NH"
+          ],
+          "catalyst": "Ni (late 3d transition metal)"
+        },
+        "not_publicly_tabulated_fields": [
+          "primary_verified_stage1_stage2_rates_umol_g_h",
+          "primary_nitrogen_transfer_efficiency_pct",
+          "primary_stage_specific_Ea_kJ_mol",
+          "replicate_error_bars"
+        ],
+        "quantity": "chemical_looping_min_operating_temperature",
+        "raw_values": [
+          "373.15"
+        ],
+        "replicates": null,
+        "reported_plus_minus": null,
+        "uncertainty_type": "operating_onset_verified",
+        "unit": "K",
+        "verbatim_excerpt": "Two-step chemical looping at atmospheric pressure (1 bar): Step 1 (nitridation) 2 BaH2 + N2 -> 2 BaNH + H2; Step 2 (hydrogenation) 2 BaNH + 4 H2 -> 2 BaH2 + 2 NH3 (net N2 + 3 H2 -> 2 NH3), with hydrogen oxidation state cycling between -1 (hydride), 0 (H2), and +1 (imide/NH3). Ni-BaH2/BaNH produces NH3 at temperatures as low as 100 C (373.15 K) and atmospheric pressure."
+      }
+    ],
+    "pmcid": null,
+    "pmid": null,
+    "source_group": "gao2018_metal_imide_chemical_looping",
+    "verification_status": "verified_crossref_and_secondary_abstract_paywalled_fulltext"
+  },
+  "audit_row": "| 6 | `obs_gao2018_nibah2_looping_onset` | Gao et al., *Nat. Energy* 2018 (`10.1038/s41560-018-0268-z`) | `DynamicInterfaceAndNonCHE.lean` | `looping_onset_T` (`K`) | $373.15\\text{ K}$ ($100\\ ^\\circ\\mathrm{C}$, $1\\text{ bar}$) | `operating_onset_verified` / `hard_bound` | **Tier 2** |",
+  "excerpt_scope": "The audit block is reproduced in full. Provenance applies only to the data selected for this §6 row.",
+  "observation_id": "obs_gao2018_nibah2_looping_onset",
+  "provenance": "lab_measured_literature"
+}

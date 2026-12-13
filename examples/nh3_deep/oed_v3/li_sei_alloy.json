@@ -1,0 +1,121 @@
+{
+  "criterion": {
+    "FE_ceiling": "(1-h)/(1+eta)",
+    "closed_interval_exclusion": "eta_lower>eta_critical(FE_lower,h)",
+    "h": "unrecovered_fraction_only",
+    "required": [
+      "verify_charge_inequality_Q_total_ge_(1+eta)*Q_N",
+      "independent_charge_closure_CI_and_eta_CI",
+      "no_cross_stratum_pooling"
+    ]
+  },
+  "high_fe_sei": {
+    "FE_ceilings": [
+      0.9433962264150942,
+      0.9259259259259258
+    ],
+    "FE_target": [
+      0.94,
+      1.0
+    ],
+    "eta_alternatives": [
+      0.06,
+      0.08
+    ],
+    "eta_crit": 0.06382978723404255,
+    "normal_z95": 1.96,
+    "power": 0.8,
+    "sigma_eta_max": 0.0013669896516162584,
+    "sigma_eta_pp_max": 0.13669896516162586,
+    "stratum": "Du_2022"
+  },
+  "inference": "conditional_model_class_exclusion_only",
+  "ledger": {
+    "F_C_mol": 96485.33212,
+    "Q_N": "3F*(free_NH3_mol+bound_Li3N_mol)",
+    "assays": {
+      "H2": "headspace_plus_dissolved_before_hydrolysis",
+      "Li": "initial_and_final_metal_plus_alloy_stripping_dedicated_parallel_electrode",
+      "LiH": "D2O_HD_release",
+      "SEI": "electrolyte_degradation_quantitative_NMR",
+      "bound_Li3N": "Li3_15N_D2O_hydrolysis_15NH3_once_no_acid_digest_sum",
+      "double_layer": "non_Faradaic",
+      "free_NH3": "dissolved_plus_gas_trapped_15NH3"
+    },
+    "eta": "SEI_C/Q_N",
+    "excluded": [
+      "total_element_ICP_OES_for_Li",
+      "duplicate_hydrolysis_products"
+    ],
+    "function": "electron_ledger",
+    "input_and_covariance_order": [
+      "free_NH3_mol",
+      "bound_Li3N_mol",
+      "LiH_mol",
+      "H2_mol",
+      "Li_initial_C",
+      "Li_final_C",
+      "SEI_C",
+      "double_layer_C",
+      "Q_total_C"
+    ],
+    "method": "full_covariance_delta_method",
+    "normal_z95": 1.96,
+    "other_to_productive": "(2F*(LiH_mol+H2_mol)+Li_final_C-Li_initial_C+SEI_C+double_layer_C)/Q_N",
+    "sampling": [
+      "parallel_equivalent_cells",
+      "calibrated_nondestructive_stages"
+    ]
+  },
+  "operando_7Li_NMR": {
+    "calibrate": [
+      "known_microgram_metallic_Li_standards",
+      "mass_LOD",
+      "delta_t"
+    ],
+    "cumulative_flux_bound_from_null": null,
+    "cumulative_flux_requires": "independent_minimum_lifetime_or_rate_upper_bound",
+    "literature_LOD_ug_approx": 3.89,
+    "null_scope": "no_steady_Li0_inventory_above_calibrated_LOD_at_delta_t"
+  },
+  "pilot": {
+    "T_K": 298.15,
+    "a_Li_max": 0.1,
+    "blind_spot_us": 100.0,
+    "duration_s": null,
+    "function": "planar_duration",
+    "geometry": [
+      "mirror_polished_planar",
+      "guard_ring_or_recessed_disk"
+    ],
+    "insufficient_pilot": "withhold_duration_until_recalibration",
+    "logger_Hz": 10000,
+    "min_shift_mV": 59.15934968572148,
+    "mode": "potentiostatic",
+    "net_15NH3_blank_sigma_strict_min": 20,
+    "required": [
+      "no_preexisting_bulk_Li0",
+      "measure_I(t)",
+      "measure_15NH3_flux",
+      "operando_EIS_Ru(t)",
+      "local_micro_reference",
+      "positive_N2_and_proton_supply",
+      "calibrate_stratum_specific_sigma_eta_target"
+    ],
+    "setpoint_mV_vs_Li": 25,
+    "shift_mV": "-1000*R*T*ln(a_Li)/F",
+    "window": "0<U_local-I*Ru<delta_E"
+  },
+  "planar_alloy": {
+    "eta_crit_function": "eta_critical",
+    "example_FE_lower": 0.84,
+    "example_eta_crit": 0.19047619047619047,
+    "inherit_high_FE_target": false,
+    "required": "measured_planar_FE_lower",
+    "stratum": "Ga_Li_planar"
+  },
+  "protocol_id": "li_sei_alloy",
+  "schema": "formalchemgen.oed_protocol@3",
+  "stage": "design",
+  "unmet_assumptions": "withhold_exclusion"
+}

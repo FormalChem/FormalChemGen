@@ -1,0 +1,103 @@
+{
+  "components": {
+    "Ea_ND_form": {
+      "audit_quantity": "nh_vs_nd_formation_apparent_ea_ru0001",
+      "audit_uncertainty_type": "reported_error_bar",
+      "bound_kind": "interval",
+      "evidence_tier": 1,
+      "note": null,
+      "record": {
+        "bound_interpretation": "expanded_uncertainty",
+        "coverage_factor": "2",
+        "data_sha256": "95c523cd41e913816546e465725ae07777e16f9dd88316c80ff0074d753a0a3b",
+        "dataset_doi": "10.1021/jz4020585",
+        "dataset_license": "not specified in audit",
+        "observation_id": "obs_waluyo2013_ru0001_nh_nd_delta_ea.Ea_ND_form",
+        "operating_conditions": {
+          "T_temp": {
+            "lower": "340",
+            "unit": "K",
+            "upper": "390"
+          }
+        },
+        "quantity": "Ea_ND_form",
+        "schema": "observable_observation@1",
+        "source": "sources/obs_waluyo2013_ru0001_nh_nd_delta_ea.excerpt.json",
+        "uncertainty_type": "reported_error_bar",
+        "unit": "kJ*mol^-1",
+        "value_lower": "167/2",
+        "value_upper": "907/10"
+      },
+      "replicates": null
+    },
+    "Ea_NH_form": {
+      "audit_quantity": "nh_vs_nd_formation_apparent_ea_ru0001",
+      "audit_uncertainty_type": "reported_error_bar",
+      "bound_kind": "interval",
+      "evidence_tier": 1,
+      "note": null,
+      "record": {
+        "bound_interpretation": "expanded_uncertainty",
+        "coverage_factor": "2",
+        "data_sha256": "95c523cd41e913816546e465725ae07777e16f9dd88316c80ff0074d753a0a3b",
+        "dataset_doi": "10.1021/jz4020585",
+        "dataset_license": "not specified in audit",
+        "observation_id": "obs_waluyo2013_ru0001_nh_nd_delta_ea.Ea_NH_form",
+        "operating_conditions": {
+          "T_temp": {
+            "lower": "320",
+            "unit": "K",
+            "upper": "390"
+          }
+        },
+        "quantity": "Ea_NH_form",
+        "schema": "observable_observation@1",
+        "source": "sources/obs_waluyo2013_ru0001_nh_nd_delta_ea.excerpt.json",
+        "uncertainty_type": "reported_error_bar",
+        "unit": "kJ*mol^-1",
+        "value_lower": "342/5",
+        "value_upper": "76"
+      },
+      "replicates": null
+    },
+    "delta_Ea_D_minus_H": {
+      "audit_quantity": "nh_vs_nd_formation_apparent_ea_ru0001",
+      "audit_uncertainty_type": "reported_error_bar",
+      "bound_kind": "interval",
+      "evidence_tier": 1,
+      "note": "Derived from the two formation slopes. The audit JSON gives 2.62, rounded to 2.6 in §6.",
+      "record": {
+        "bound_interpretation": "expanded_uncertainty",
+        "coverage_factor": "2",
+        "data_sha256": "95c523cd41e913816546e465725ae07777e16f9dd88316c80ff0074d753a0a3b",
+        "dataset_doi": "10.1021/jz4020585",
+        "dataset_license": "not specified in audit",
+        "observation_id": "obs_waluyo2013_ru0001_nh_nd_delta_ea",
+        "operating_conditions": {
+          "T_range_ND_form": {
+            "lower": "340",
+            "unit": "K",
+            "upper": "390"
+          },
+          "T_range_NH_form": {
+            "lower": "320",
+            "unit": "K",
+            "upper": "390"
+          }
+        },
+        "quantity": "delta_ea_kie_D_minus_H",
+        "schema": "observable_observation@1",
+        "source": "sources/obs_waluyo2013_ru0001_nh_nd_delta_ea.excerpt.json",
+        "uncertainty_type": "reported_error_bar",
+        "unit": "kJ*mol^-1",
+        "value_lower": "483/50",
+        "value_upper": "1007/50"
+      },
+      "replicates": null
+    }
+  },
+  "evidence_tier": 1,
+  "observation_id": "obs_waluyo2013_ru0001_nh_nd_delta_ea",
+  "provenance": "lab_measured_literature",
+  "quantity": "delta_ea_kie_D_minus_H"
+}

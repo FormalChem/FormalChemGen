@@ -1,0 +1,176 @@
+{
+  "Kp_bar_inverse_squared": 0.0001796805,
+  "Kp_interval": [
+    0.00017968,
+    0.000179681
+  ],
+  "T_K": 673.15,
+  "controls": {
+    "differential_reactor_lining": [
+      "quartz",
+      "gold"
+    ],
+    "getter_ppb_strict_max": {
+      "H2O": 10,
+      "O2": 10
+    },
+    "line_T_K_strict_min": 423,
+    "lines": "SilcoNert",
+    "required": [
+      "empty_bed_subtraction",
+      "inert_SSITKA_tracer",
+      "CRDS_or_GC-MS_linearity"
+    ]
+  },
+  "coverage": {
+    "H_ML_strict_max": 0.191,
+    "H_method": "H2_D2_transient_inventory",
+    "N_method": "15N2_SSITKA_in_situ_at_each_setpoint",
+    "reactive_N_one_sided_95_upper_ML_max": 0.0095
+  },
+  "error_budget": {
+    "cases": {
+      "attractive": {
+        "a_TS": [
+          -1,
+          4
+        ],
+        "beta_by_m": [
+          [
+            -0.20152123898679553,
+            -0.03949787245801044
+          ],
+          [
+            0.1688600677901899,
+            0.33088343431903333
+          ]
+        ],
+        "gap": 0.2083579402482003,
+        "gap_after_allowances": 0.08835794024820032,
+        "relative_rate_se_max": 0.023212036164616735
+      },
+      "repulsive": {
+        "a_TS": [
+          0,
+          4
+        ],
+        "beta_by_m": [
+          [
+            -0.20152123898679553,
+            -0.07190254576376473
+          ],
+          [
+            0.1688600677901899,
+            0.298478761013279
+          ]
+        ],
+        "gap": 0.24076261355395462,
+        "gap_after_allowances": 0.12076261355395461,
+        "relative_rate_se_max": 0.03172489246890434
+      }
+    },
+    "criterion": "disjoint_pointwise_intervals_after_allowances",
+    "model_allowance_per_class": 0.05,
+    "normal_z95": 1.96,
+    "planning_noise": "iid_log_rate_point_means_small_relative_error",
+    "systematic_bias_per_class": 0.01
+  },
+  "estimator": {
+    "Q_over_Kp_max": 0.02,
+    "Sxx": 1.0604921168226376,
+    "correction": "(r_raw-r_empty)/(1-measured_bed_average_Q_over_Kp)",
+    "function": "estimate_ru",
+    "geometric_gain": 7.257461895490064,
+    "method": "OLS_mean_log_forward_rate_vs_log_H2",
+    "min_independent_replicates_per_point": 3,
+    "reference_pair_Pa": [
+      9000,
+      11000
+    ],
+    "variance": "within_point_Welch_Satterthwaite",
+    "weights": [
+      -0.6536089892272825,
+      -0.21041509670319358,
+      0.21041509670319358,
+      0.6536089892272825
+    ]
+  },
+  "inference": "conditional_model_class_exclusion_only",
+  "kie_companion": {
+    "T_K_example": [
+      473,
+      523,
+      573,
+      623,
+      673
+    ],
+    "min_temperatures": 5,
+    "quadratic_parameters": 3,
+    "reference_curvature_fraction": 0.00401,
+    "required": [
+      "replicate_variance",
+      "power_analysis",
+      "verify_Wigner_convex_domain"
+    ],
+    "role": "separate_experiment",
+    "three_T_residual_df": 0
+  },
+  "material": "Ru",
+  "model": {
+    "K_H_per_bar": 0.25,
+    "a_HH": 4,
+    "assumptions": [
+      "weak_reactive_N",
+      "cleavage_limited",
+      "shared_isotherm",
+      "constant_a_TS_across_pressures",
+      "verify_full_N_bias_per_class"
+    ],
+    "m": [
+      "pure_dissociation",
+      "H_assisted"
+    ],
+    "rate_factor": "theta_H^m*(1-theta_H)^(2-m)*exp(-a_TS*theta_H)"
+  },
+  "p_N2_Pa": 250000,
+  "p_total_Pa": 280000,
+  "points": [
+    {
+      "outlet_NH3_ppm_max": 11.968282914368599,
+      "p_Ar_plus_tracer_Pa": 25000,
+      "p_H2_Pa": 5000,
+      "p_NH3_eq_Pa": 23.69602419181144,
+      "ppm_eq": 84.628657827898,
+      "theta_H_design": 0.07616270082438881
+    },
+    {
+      "outlet_NH3_ppm_max": 24.222101562036947,
+      "p_Ar_plus_tracer_Pa": 22000,
+      "p_H2_Pa": 8000,
+      "p_NH3_eq_Pa": 47.95738107940787,
+      "ppm_eq": 171.27636099788523,
+      "theta_H_design": 0.08985346959367924
+    },
+    {
+      "outlet_NH3_ppm_max": 47.30879211335341,
+      "p_Ar_plus_tracer_Pa": 17500,
+      "p_H2_Pa": 12500,
+      "p_NH3_eq_Pa": 93.66675992071849,
+      "ppm_eq": 334.5241425739946,
+      "theta_H_design": 0.10431810621634519
+    },
+    {
+      "outlet_NH3_ppm_max": 95.74626331494879,
+      "p_Ar_plus_tracer_Pa": 10000,
+      "p_H2_Pa": 20000,
+      "p_NH3_eq_Pa": 189.5681935344915,
+      "ppm_eq": 677.029262623184,
+      "theta_H_design": 0.12108419957355387
+    }
+  ],
+  "protocol_id": "oed1",
+  "schema": "formalchemgen.oed_protocol@3",
+  "stage": "design",
+  "thermodynamics": "NIST_Shomate_1_bar_ideal_partial_pressures",
+  "unmet_assumptions": "withhold_exclusion"
+}

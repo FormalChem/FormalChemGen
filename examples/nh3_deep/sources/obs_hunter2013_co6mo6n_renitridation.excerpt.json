@@ -1,0 +1,85 @@
+{
+  "audit": {
+    "doi": "10.1021/cs400336z",
+    "locator": "ACS Catalysis 3(8), 1719-1725 (2013), Table 1 & Results [PMC3831547]",
+    "observations": [
+      {
+        "conditions_si": {
+          "BET_m2_g_upper": 5,
+          "TPNIE_onset_K": 723.15,
+          "T_temp": [
+            873.15,
+            873.15,
+            "K"
+          ],
+          "duration_s": 2400
+        },
+        "not_publicly_tabulated_fields": [
+          "Table1_error_bars",
+          "isotopic_exchange_Ea"
+        ],
+        "quantity": "co3mo3n_lattice_n15_exchange_fraction_40min",
+        "raw_values": {
+          "Ar_purge_600C": {
+            "N15_consumed_1e20_per_g": "1.45",
+            "N15_consumed_pct_331": "11",
+            "N15_exchanged_pct_331": "6",
+            "P0_mbar": "55.6",
+            "P40_mbar": "51.4",
+            "alpha_g_pct": "90.5"
+          },
+          "Ar_then_N2_purge_600C": {
+            "N15_consumed_1e20_per_g": "3.55",
+            "N15_exchanged_pct_331": "25",
+            "P0_mbar": "55.0",
+            "P40_mbar": "52.3",
+            "alpha_g_pct": "62.7"
+          },
+          "N2_purge_600C": {
+            "N15_consumed_1e20_per_g": "4.58",
+            "N15_consumed_pct_331": "33",
+            "N15_exchanged_pct_331": "28",
+            "P0_mbar": "55.1",
+            "P40_mbar": "48.5",
+            "alpha_g_pct": "53.8"
+          }
+        },
+        "replicates": null,
+        "reported_plus_minus": null,
+        "uncertainty_type": "not_publicly_tabulated",
+        "unit": "1",
+        "verbatim_excerpt": "After 40 min of reaction, the atomic fraction, alpha_g, of gas-phase 15N was 90.5% when the 331 phase was purged under an Ar flow and 53.8% when N2 was used as the purge gas ... after the Ar purge only 6% of the N atoms of the 331 phase are exchanged versus 28% when N2 is employed ... After 40 min [Ar/N2 purge], 25% of the total number of nitrogen atoms in the 331 phase are exchanged. Pure homomolecular exchange ... did not occur (PMC3831547)."
+      },
+      {
+        "conditions_si": {
+          "T_exchange_K": 973.15,
+          "T_reduction_K": 973.15,
+          "pretreatment": "3:1 H2:Ar at 700 C -> Co6Mo6N (661 phase) + Ar purge 30 min"
+        },
+        "quantity": "co6mo6n_re_nitridation_and_lattice_exchange",
+        "raw_values": {
+          "N15_consumed_1e20_per_g": "5.75",
+          "N15_exchanged_pct_331": "6",
+          "N2_consumed_20min_mbar": "33.3",
+          "N2_consumed_pct_331": "40",
+          "P0_mbar": "53.0",
+          "P40_mbar": "19.7",
+          "alpha_g_40min_pct": "84.5"
+        },
+        "replicates": null,
+        "reported_plus_minus": null,
+        "uncertainty_type": "not_publicly_tabulated",
+        "unit": "1",
+        "verbatim_excerpt": "33.3 mbar of N2 was consumed by the material after 20 min. This corresponds to 40% of the number of N atoms that compose the 331 phase, meaning that almost all of the sample was in the reduced form. The 15N atomic fraction obtained at 40 min allows us to calculate that only 6% of the 14N atoms from the solid are exchanged (on the basis of the stoichiometry of the 331 phase) (PMC3831547)."
+      }
+    ],
+    "pmcid": "PMC3831547",
+    "pmid": "24265977",
+    "source_group": "hunter2013_co3mo3n_co6mo6n_lattice_n",
+    "verification_status": "verified_pmc_fulltext_xml"
+  },
+  "audit_row": "| 8 | `obs_hunter2013_co6mo6n_renitridation` | Hunter et al., *ACS Catal.* 2013 (`10.1021/cs400336z`, `PMC3831547`) | `SubsurfaceAndDynamicEnsemble.lean` | `lattice_n_refill_and_exchange` (`1`) | $0.40$ refill ($20\\text{ min}$), $0.06$ exchange ($661$); $0.06\\text{–}0.28$ ($331$) | `assumed` (conservative $\\delta$) / `hard_bound` | **Tier 2** |",
+  "excerpt_scope": "The audit block is reproduced in full. Provenance applies only to the data selected for this §6 row.",
+  "observation_id": "obs_hunter2013_co6mo6n_renitridation",
+  "provenance": "lab_measured_literature"
+}

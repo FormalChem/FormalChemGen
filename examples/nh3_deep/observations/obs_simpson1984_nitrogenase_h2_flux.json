@@ -1,0 +1,38 @@
+{
+  "components": {
+    "h2_electron_flux_fraction": {
+      "audit_quantity": "h2_electron_flux_fraction",
+      "audit_uncertainty_type": "reported_error_bar",
+      "bound_kind": "interval",
+      "evidence_tier": 1,
+      "note": "The audit gives 5065 kPa for 50 atm. Assay temperature unavailable.",
+      "record": {
+        "bound_interpretation": "expanded_uncertainty",
+        "coverage_factor": "2",
+        "data_sha256": "dbd553720b03d03c67578032889275e55a6df417f827c487b03904179753afba",
+        "dataset_doi": "10.1126/science.6585956",
+        "dataset_license": "not specified in audit",
+        "observation_id": "obs_simpson1984_nitrogenase_h2_flux",
+        "operating_conditions": {
+          "P_N2": {
+            "lower": "5065000",
+            "unit": "Pa",
+            "upper": "5065000"
+          }
+        },
+        "quantity": "h2_electron_flux_fraction",
+        "schema": "observable_observation@1",
+        "source": "sources/obs_simpson1984_nitrogenase_h2_flux.excerpt.json",
+        "uncertainty_type": "reported_error_bar",
+        "unit": "1",
+        "value_lower": "9/40",
+        "value_upper": "321/1000"
+      },
+      "replicates": 4
+    }
+  },
+  "evidence_tier": 1,
+  "observation_id": "obs_simpson1984_nitrogenase_h2_flux",
+  "provenance": "lab_measured_literature",
+  "quantity": "h2_electron_flux_fraction"
+}

@@ -1,0 +1,469 @@
+{
+  "active_point_indices": [
+    0,
+    2
+  ],
+  "assumed_log_response_sigma": 0.06123724356957945,
+  "contraction": 0.5165814987714676,
+  "contrast_weights": [
+    -1.8037980806771194,
+    0.0,
+    2.373732807873657
+  ],
+  "converged": true,
+  "design_points": [
+    {
+      "Q_over_Kp": 0.006975466562243684,
+      "p_H2_Pa": 250000,
+      "p_NH3_Pa": 442.5344830556333
+    },
+    {
+      "Q_over_Kp": 0.0069754665622436835,
+      "p_H2_Pa": 306250,
+      "p_NH3_Pa": 600.0
+    },
+    {
+      "Q_over_Kp": 0.006975466562243679,
+      "p_H2_Pa": 400000,
+      "p_NH3_Pa": 895.6268221574343
+    }
+  ],
+  "estimate": 0.4195218106714377,
+  "estimator": "OLS through origin of center-bracketed log ratios vs ln(P/P_center)",
+  "final_uncertainty": 0.06395936197943732,
+  "initial_uncertainty": 0.13230640080364037,
+  "no_contraction_fallback": "If max_precision_ratio fails to reach a new minimum for two batches, resample the full design once. Stop inconclusive if still stalled.",
+  "noise_model": {
+    "distribution": "Gaussian",
+    "independent": true,
+    "scale": "ln(net rate)",
+    "sigma": 0.05
+  },
+  "observable": "I_MvK",
+  "provenance": "in_silico_simulation",
+  "schema": "sequential_oed@1",
+  "seed": 20261214,
+  "selection_rule": "Three shuffled replicates per active point, then prioritize any point above its SE limit, otherwise maximize the predicted contrast variance reduction.",
+  "stop_reason": "precision_reached",
+  "stopping_rule": {
+    "criterion": "Meet all applicable precision limits.",
+    "max_point_se": 0.042,
+    "max_steps": 48,
+    "target_uncertainty": 0.065
+  },
+  "synthetic_assumptions": {
+    "I_MvK": 0.46499999999999997,
+    "Kp_bar_inv2": 0.0001796805,
+    "T_K": 673.15,
+    "b_psi": -0.02,
+    "center_forward_rate": 1,
+    "center_index": 1,
+    "g_psi": -0.01,
+    "log_drift_per_reading": 0.002,
+    "m": 1,
+    "model": "Ideal matched trajectory with constant vacancy odds and power-law suppression. Assume SSITKA rates resolved and suppression known independently.",
+    "model_allowance": 0.05,
+    "p_N2_Pa": 100000
+  },
+  "trajectory": [
+    {
+      "contraction": 0.0,
+      "estimate": 0.5009283437219828,
+      "max_precision_ratio": 2.035483089286775,
+      "next_variance_reduction": [
+        0.0010167773487045186,
+        0.003359468574698864
+      ],
+      "observations": [
+        {
+          "center_after": 0.9824929850351023,
+          "center_before": 1.004085795363903,
+          "log_response": 0.254123166257634,
+          "point_index": 2,
+          "raw_rate": 1.2806027483631781
+        },
+        {
+          "center_after": 0.9807769742671816,
+          "center_before": 0.9629595368761842,
+          "log_response": 0.08738125179114982,
+          "point_index": 2,
+          "raw_rate": 1.0605675756918949
+        },
+        {
+          "center_after": 0.9517014182611695,
+          "center_before": 1.032214962400087,
+          "log_response": 0.1460178370359297,
+          "point_index": 2,
+          "raw_rate": 1.14696502298629
+        },
+        {
+          "center_after": 0.9906765732110374,
+          "center_before": 0.9611972262245588,
+          "log_response": -0.1092046829935811,
+          "point_index": 0,
+          "raw_rate": 0.8748733950894053
+        },
+        {
+          "center_after": 1.0333580923171375,
+          "center_before": 1.0267718575782323,
+          "log_response": -0.08606267743357812,
+          "point_index": 0,
+          "raw_rate": 0.9451176091192842
+        },
+        {
+          "center_after": 0.8939401607424524,
+          "center_before": 1.0332219818323232,
+          "log_response": 0.0037063074443859922,
+          "point_index": 0,
+          "raw_rate": 0.9646297944178777
+        }
+      ],
+      "point_se": [
+        0.035355339059327376,
+        0.048835254441875926
+      ],
+      "replicate_counts": [
+        3,
+        3
+      ],
+      "sample_variance": [
+        0.0035571524715070093,
+        0.007154646229208288
+      ],
+      "selection": "pilot",
+      "step": 1,
+      "uncertainty": 0.13230640080364037
+    },
+    {
+      "contraction": 0.14540433215969517,
+      "estimate": 0.45622449672245746,
+      "max_precision_ratio": 1.7395150300666782,
+      "next_variance_reduction": [
+        0.0010167773487045186,
+        0.0017434742171909402
+      ],
+      "observations": [
+        {
+          "center_after": 1.0719111078432546,
+          "center_before": 1.0374747780004672,
+          "log_response": 0.08717653554065215,
+          "point_index": 2,
+          "raw_rate": 1.1506108042283403
+        }
+      ],
+      "point_se": [
+        0.035355339059327376,
+        0.039333349811102675
+      ],
+      "replicate_counts": [
+        3,
+        4
+      ],
+      "sample_variance": [
+        0.0035571524715070093,
+        0.006188449629450283
+      ],
+      "selection": "adaptive",
+      "step": 2,
+      "uncertainty": 0.11306847695433409
+    },
+    {
+      "contraction": 0.26422122936438186,
+      "estimate": 0.44283987996003893,
+      "max_precision_ratio": 1.4976652450850132,
+      "next_variance_reduction": [
+        0.0010167773487045186,
+        0.0009015951029082724
+      ],
+      "observations": [
+        {
+          "center_after": 1.1145824907662591,
+          "center_before": 1.0319923002383053,
+          "log_response": 0.11548151450189834,
+          "point_index": 2,
+          "raw_rate": 1.2037805478377785
+        }
+      ],
+      "point_se": [
+        0.035355339059327376,
+        0.030984861908240634
+      ],
+      "replicate_counts": [
+        3,
+        5
+      ],
+      "sample_variance": [
+        0.0035571524715070093,
+        0.004800308337363707
+      ],
+      "selection": "adaptive",
+      "step": 3,
+      "uncertainty": 0.09734824093052587
+    },
+    {
+      "contraction": 0.2661161623166285,
+      "estimate": 0.3971301167169446,
+      "max_precision_ratio": 1.493808141105383,
+      "next_variance_reduction": [
+        0.0008036719107657215,
+        0.0009015951029082724
+      ],
+      "observations": [
+        {
+          "center_after": 1.0207111508578905,
+          "center_before": 1.0013553774652288,
+          "log_response": 0.0375096860690236,
+          "point_index": 0,
+          "raw_rate": 1.0496289402729255
+        }
+      ],
+      "point_se": [
+        0.03514280934823295,
+        0.030984861908240634
+      ],
+      "replicate_counts": [
+        4,
+        5
+      ],
+      "sample_variance": [
+        0.004940068195544998,
+        0.004800308337363707
+      ],
+      "selection": "adaptive",
+      "step": 4,
+      "uncertainty": 0.0970975291718499
+    },
+    {
+      "contraction": 0.3396555851926918,
+      "estimate": 0.3942333502924578,
+      "max_precision_ratio": 1.344119889445247,
+      "next_variance_reduction": [
+        0.0008036719107657215,
+        0.000516395952478732
+      ],
+      "observations": [
+        {
+          "center_after": 1.1267857326042916,
+          "center_before": 1.026806695969474,
+          "log_response": 0.13071400755369328,
+          "point_index": 2,
+          "raw_rate": 1.225838869038133
+        }
+      ],
+      "point_se": [
+        0.03514280934823295,
+        0.02532844935727692
+      ],
+      "replicate_counts": [
+        4,
+        6
+      ],
+      "sample_variance": [
+        0.004940068195544998,
+        0.0038491820810648497
+      ],
+      "selection": "adaptive",
+      "step": 5,
+      "uncertainty": 0.08736779281394107
+    },
+    {
+      "contraction": 0.38016059072672614,
+      "estimate": 0.4206841153557622,
+      "max_precision_ratio": 1.2616726356492531,
+      "next_variance_reduction": [
+        0.0005184431174552147,
+        0.000516395952478732
+      ],
+      "observations": [
+        {
+          "center_after": 1.085514785342109,
+          "center_before": 1.0998177525554165,
+          "log_response": -0.11183248140056509,
+          "point_index": 0,
+          "raw_rate": 0.9770347372030543
+        }
+      ],
+      "point_se": [
+        0.030919912868534658,
+        0.02532844935727692
+      ],
+      "replicate_counts": [
+        5,
+        6
+      ],
+      "sample_variance": [
+        0.004780205058988876,
+        0.0038491820810648497
+      ],
+      "selection": "adaptive",
+      "step": 6,
+      "uncertainty": 0.08200872131720145
+    },
+    {
+      "contraction": 0.42714530894869196,
+      "estimate": 0.4281630873914019,
+      "max_precision_ratio": 1.1660360362535376,
+      "next_variance_reduction": [
+        0.0003042439275043913,
+        0.000516395952478732
+      ],
+      "observations": [
+        {
+          "center_after": 1.023393045758039,
+          "center_before": 1.0365046290035749,
+          "log_response": -0.07805418398907912,
+          "point_index": 0,
+          "raw_rate": 0.9525951199681363
+        }
+      ],
+      "point_se": [
+        0.025584212811541523,
+        0.02532844935727692
+      ],
+      "replicate_counts": [
+        6,
+        6
+      ],
+      "sample_variance": [
+        0.0039273116711174725,
+        0.0038491820810648497
+      ],
+      "selection": "adaptive",
+      "step": 7,
+      "uncertainty": 0.07579234235647994
+    },
+    {
+      "contraction": 0.4576884669188188,
+      "estimate": 0.4338984416653859,
+      "max_precision_ratio": 1.1038659547119296,
+      "next_variance_reduction": [
+        0.0003042439275043913,
+        0.00037731746271266214
+      ],
+      "observations": [
+        {
+          "center_after": 1.0573782114734964,
+          "center_before": 1.0859208429678702,
+          "log_response": 0.1537289449801427,
+          "point_index": 2,
+          "raw_rate": 1.2496197931011273
+        }
+      ],
+      "point_se": [
+        0.025584212811541523,
+        0.023145502494313786
+      ],
+      "replicate_counts": [
+        6,
+        7
+      ],
+      "sample_variance": [
+        0.0039273116711174725,
+        0.003248517051433822
+      ],
+      "selection": "adaptive",
+      "step": 8,
+      "uncertainty": 0.07175128705627543
+    },
+    {
+      "contraction": 0.47793971661296475,
+      "estimate": 0.440926636144418,
+      "max_precision_ratio": 1.0626448784225715,
+      "next_variance_reduction": [
+        0.0003042439275043913,
+        0.00029346913766540385
+      ],
+      "observations": [
+        {
+          "center_after": 1.0526216527263457,
+          "center_before": 1.0247779782583555,
+          "log_response": 0.16291845026734153,
+          "point_index": 2,
+          "raw_rate": 1.2223782834367523
+        }
+      ],
+      "point_se": [
+        0.025584212811541523,
+        0.021650635094610966
+      ],
+      "replicate_counts": [
+        6,
+        8
+      ],
+      "sample_variance": [
+        0.0039273116711174725,
+        0.00285457480570571
+      ],
+      "selection": "adaptive",
+      "step": 9,
+      "uncertainty": 0.06907191709746716
+    },
+    {
+      "contraction": 0.49954187188921795,
+      "estimate": 0.437486691913062,
+      "max_precision_ratio": 1.0186740566656112,
+      "next_variance_reduction": [
+        0.00021788086043668256,
+        0.00029346913766540385
+      ],
+      "observations": [
+        {
+          "center_after": 1.0400173730005606,
+          "center_before": 1.079940280185469,
+          "log_response": -0.04397361230191241,
+          "point_index": 0,
+          "raw_rate": 1.0141978133583927
+        }
+      ],
+      "point_se": [
+        0.023145502494313786,
+        0.021650635094610966
+      ],
+      "replicate_counts": [
+        7,
+        8
+      ],
+      "sample_variance": [
+        0.003298217768167997,
+        0.00285457480570571
+      ],
+      "selection": "adaptive",
+      "step": 10,
+      "uncertainty": 0.06621381368326473
+    },
+    {
+      "contraction": 0.5165814987714676,
+      "estimate": 0.4195218106714377,
+      "max_precision_ratio": 0.9839901842990356,
+      "next_variance_reduction": [
+        0.00021788086043668256,
+        0.0002347753101323231
+      ],
+      "observations": [
+        {
+          "center_after": 1.0383239480248723,
+          "center_before": 1.148059428633852,
+          "log_response": 0.07407892636290203,
+          "point_index": 2,
+          "raw_rate": 1.1757654361762526
+        }
+      ],
+      "point_se": [
+        0.023145502494313786,
+        0.02041241452319315
+      ],
+      "replicate_counts": [
+        7,
+        9
+      ],
+      "sample_variance": [
+        0.003298217768167997,
+        0.003013251621319092
+      ],
+      "selection": "adaptive",
+      "step": 11,
+      "uncertainty": 0.06395936197943732
+    }
+  ],
+  "uncertainty_metric": "Independent point-mean SEs propagated through the contrast, using the larger of replicate and assumed variances. No sequential coverage claim."
+}

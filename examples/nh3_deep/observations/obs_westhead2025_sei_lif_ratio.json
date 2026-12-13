@@ -1,0 +1,98 @@
+{
+  "components": {
+    "0mM_EtOH": {
+      "audit_quantity": "sei_lif_to_organic_f_ratio_and_thickness_vs_ethanol",
+      "audit_uncertainty_type": "reported_error_bar_partial",
+      "bound_kind": "interval",
+      "evidence_tier": 1,
+      "note": null,
+      "record": {
+        "bound_interpretation": "expanded_uncertainty",
+        "coverage_factor": "2",
+        "data_sha256": "150f201fe12a5eae3768658f1630aea702ab416fae69aa531d4c71aa441cffd0",
+        "dataset_doi": "10.1021/jacs.5c03389",
+        "dataset_license": "not specified in audit",
+        "observation_id": "obs_westhead2025_sei_lif_ratio",
+        "operating_conditions": {
+          "EtOH": {
+            "lower": "0",
+            "unit": "mM",
+            "upper": "0"
+          },
+          "P_N2": {
+            "lower": "100000",
+            "unit": "Pa",
+            "upper": "100000"
+          },
+          "charge": {
+            "lower": "-10",
+            "unit": "C",
+            "upper": "-10"
+          },
+          "j_applied": {
+            "lower": "-20",
+            "unit": "A*m^-2",
+            "upper": "-20"
+          }
+        },
+        "quantity": "sei_lif_fraction",
+        "schema": "observable_observation@1",
+        "source": "sources/obs_westhead2025_sei_lif_ratio.excerpt.json",
+        "uncertainty_type": "reported_error_bar",
+        "unit": "1",
+        "value_lower": "1/2",
+        "value_upper": "31/50"
+      },
+      "replicates": 2
+    },
+    "17mM_EtOH": {
+      "audit_quantity": "sei_lif_to_organic_f_ratio_and_thickness_vs_ethanol",
+      "audit_uncertainty_type": "reported_error_bar_partial",
+      "bound_kind": "point_only",
+      "evidence_tier": 2,
+      "note": "No error bar or replicate count given for 17 mM.",
+      "record": {
+        "bound_interpretation": "hard_bound",
+        "coverage_factor": null,
+        "data_sha256": "150f201fe12a5eae3768658f1630aea702ab416fae69aa531d4c71aa441cffd0",
+        "dataset_doi": "10.1021/jacs.5c03389",
+        "dataset_license": "not specified in audit",
+        "observation_id": "obs_westhead2025_sei_lif_ratio.17mM_EtOH",
+        "operating_conditions": {
+          "EtOH": {
+            "lower": "17",
+            "unit": "mM",
+            "upper": "17"
+          },
+          "P_N2": {
+            "lower": "100000",
+            "unit": "Pa",
+            "upper": "100000"
+          },
+          "charge": {
+            "lower": "-10",
+            "unit": "C",
+            "upper": "-10"
+          },
+          "j_applied": {
+            "lower": "-20",
+            "unit": "A*m^-2",
+            "upper": "-20"
+          }
+        },
+        "quantity": "sei_lif_fraction_reported_point",
+        "schema": "observable_observation@1",
+        "source": "sources/obs_westhead2025_sei_lif_ratio.excerpt.json",
+        "uncertainty_type": "assumed",
+        "unit": "1",
+        "value_lower": "81/100",
+        "value_upper": "81/100"
+      },
+      "replicates": null
+    }
+  },
+  "evidence_tier": "1/2",
+  "observation_id": "obs_westhead2025_sei_lif_ratio",
+  "provenance": "lab_measured_literature",
+  "quantity": "sei_lif_fraction"
+}

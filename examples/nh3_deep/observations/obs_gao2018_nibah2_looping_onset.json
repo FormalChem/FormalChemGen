@@ -1,0 +1,38 @@
+{
+  "components": {
+    "looping_onset_T": {
+      "audit_quantity": "chemical_looping_min_operating_temperature",
+      "audit_uncertainty_type": "operating_onset_verified",
+      "bound_kind": "point_only",
+      "evidence_tier": 2,
+      "note": "Ni–BaH2/BaNH operating onset from secondary summaries. No error bar.",
+      "record": {
+        "bound_interpretation": "hard_bound",
+        "coverage_factor": null,
+        "data_sha256": "fb78060aef9a7802ad4443464b4552697024dd50e603fbdb7c3a1abb372ab88d",
+        "dataset_doi": "10.1038/s41560-018-0268-z",
+        "dataset_license": "not specified in audit",
+        "observation_id": "obs_gao2018_nibah2_looping_onset",
+        "operating_conditions": {
+          "P_total": {
+            "lower": "100000",
+            "unit": "Pa",
+            "upper": "100000"
+          }
+        },
+        "quantity": "looping_onset_T_reported_point",
+        "schema": "observable_observation@1",
+        "source": "sources/obs_gao2018_nibah2_looping_onset.excerpt.json",
+        "uncertainty_type": "assumed",
+        "unit": "K",
+        "value_lower": "7463/20",
+        "value_upper": "7463/20"
+      },
+      "replicates": null
+    }
+  },
+  "evidence_tier": 2,
+  "observation_id": "obs_gao2018_nibah2_looping_onset",
+  "provenance": "lab_measured_literature",
+  "quantity": "looping_onset_T"
+}
