@@ -1,0 +1,168 @@
+{
+  "components": {
+    "alpha_N2": {
+      "audit_quantity": "apparent_activation_energy_and_orders_tm_lih",
+      "audit_uncertainty_type": "cross_cited_without_primary_error_bars",
+      "bound_kind": "point_only",
+      "evidence_tier": 2,
+      "note": "Fe–LiH kinetics from secondary citations. No primary error bar or §6 margin. Kinetic temperature unresolved. The audit lists 498–598 K and quotes 300 °C and 147–227 °C without assigning a temperature to this value.",
+      "record": {
+        "bound_interpretation": "hard_bound",
+        "coverage_factor": null,
+        "data_sha256": "6282b214bd169aeb1b472031f904d8fe2a5e2c1d467ea7fa7fd2c5586b85a934",
+        "dataset_doi": "10.1038/nchem.2595",
+        "dataset_license": "not specified in audit",
+        "observation_id": "obs_wang2017_felih_ea_and_orders.alpha_N2",
+        "operating_conditions": {
+          "H2_N2_ratio": {
+            "lower": "3",
+            "unit": "1",
+            "upper": "3"
+          },
+          "P_total": {
+            "lower": "1000000",
+            "unit": "Pa",
+            "upper": "1000000"
+          },
+          "WHSV": {
+            "lower": "60000",
+            "unit": "mL*g^-1*h^-1",
+            "upper": "60000"
+          }
+        },
+        "quantity": "alpha_N2_reported_point",
+        "schema": "observable_observation@1",
+        "source": "sources/obs_wang2017_felih_ea_and_orders.excerpt.json",
+        "uncertainty_type": "assumed",
+        "unit": "1",
+        "value_lower": "37/100",
+        "value_upper": "37/100"
+      },
+      "replicates": null
+    },
+    "apparent_ea": {
+      "audit_quantity": "apparent_activation_energy_and_orders_tm_lih",
+      "audit_uncertainty_type": "cross_cited_without_primary_error_bars",
+      "bound_kind": "point_only",
+      "evidence_tier": 2,
+      "note": "Fe–LiH kinetics from secondary citations. No primary error bar or §6 margin. Kinetic temperature unresolved. The audit lists 498–598 K and quotes 300 °C and 147–227 °C without assigning a temperature to this value.",
+      "record": {
+        "bound_interpretation": "hard_bound",
+        "coverage_factor": null,
+        "data_sha256": "6282b214bd169aeb1b472031f904d8fe2a5e2c1d467ea7fa7fd2c5586b85a934",
+        "dataset_doi": "10.1038/nchem.2595",
+        "dataset_license": "not specified in audit",
+        "observation_id": "obs_wang2017_felih_ea_and_orders",
+        "operating_conditions": {
+          "H2_N2_ratio": {
+            "lower": "3",
+            "unit": "1",
+            "upper": "3"
+          },
+          "P_total": {
+            "lower": "1000000",
+            "unit": "Pa",
+            "upper": "1000000"
+          },
+          "WHSV": {
+            "lower": "60000",
+            "unit": "mL*g^-1*h^-1",
+            "upper": "60000"
+          }
+        },
+        "quantity": "apparent_ea_reported_point",
+        "schema": "observable_observation@1",
+        "source": "sources/obs_wang2017_felih_ea_and_orders.excerpt.json",
+        "uncertainty_type": "assumed",
+        "unit": "kJ*mol^-1",
+        "value_lower": "47",
+        "value_upper": "47"
+      },
+      "replicates": null
+    },
+    "beta_H2": {
+      "audit_quantity": "apparent_activation_energy_and_orders_tm_lih",
+      "audit_uncertainty_type": "cross_cited_without_primary_error_bars",
+      "bound_kind": "point_only",
+      "evidence_tier": 2,
+      "note": "Fe–LiH kinetics from secondary citations. No primary error bar or §6 margin. Kinetic temperature unresolved. The audit lists 498–598 K and quotes 300 °C and 147–227 °C without assigning a temperature to this value.",
+      "record": {
+        "bound_interpretation": "hard_bound",
+        "coverage_factor": null,
+        "data_sha256": "6282b214bd169aeb1b472031f904d8fe2a5e2c1d467ea7fa7fd2c5586b85a934",
+        "dataset_doi": "10.1038/nchem.2595",
+        "dataset_license": "not specified in audit",
+        "observation_id": "obs_wang2017_felih_ea_and_orders.beta_H2",
+        "operating_conditions": {
+          "H2_N2_ratio": {
+            "lower": "3",
+            "unit": "1",
+            "upper": "3"
+          },
+          "P_total": {
+            "lower": "1000000",
+            "unit": "Pa",
+            "upper": "1000000"
+          },
+          "WHSV": {
+            "lower": "60000",
+            "unit": "mL*g^-1*h^-1",
+            "upper": "60000"
+          }
+        },
+        "quantity": "beta_H2_reported_point",
+        "schema": "observable_observation@1",
+        "source": "sources/obs_wang2017_felih_ea_and_orders.excerpt.json",
+        "uncertainty_type": "assumed",
+        "unit": "1",
+        "value_lower": "22/25",
+        "value_upper": "22/25"
+      },
+      "replicates": null
+    },
+    "gamma_NH3": {
+      "audit_quantity": "apparent_activation_energy_and_orders_tm_lih",
+      "audit_uncertainty_type": "cross_cited_without_primary_error_bars",
+      "bound_kind": "point_only",
+      "evidence_tier": 2,
+      "note": "Fe–LiH kinetics from secondary citations. No primary error bar or §6 margin. Kinetic temperature unresolved. The audit lists 498–598 K and quotes 300 °C and 147–227 °C without assigning a temperature to this value.",
+      "record": {
+        "bound_interpretation": "hard_bound",
+        "coverage_factor": null,
+        "data_sha256": "6282b214bd169aeb1b472031f904d8fe2a5e2c1d467ea7fa7fd2c5586b85a934",
+        "dataset_doi": "10.1038/nchem.2595",
+        "dataset_license": "not specified in audit",
+        "observation_id": "obs_wang2017_felih_ea_and_orders.gamma_NH3",
+        "operating_conditions": {
+          "H2_N2_ratio": {
+            "lower": "3",
+            "unit": "1",
+            "upper": "3"
+          },
+          "P_total": {
+            "lower": "1000000",
+            "unit": "Pa",
+            "upper": "1000000"
+          },
+          "WHSV": {
+            "lower": "60000",
+            "unit": "mL*g^-1*h^-1",
+            "upper": "60000"
+          }
+        },
+        "quantity": "gamma_NH3_reported_point",
+        "schema": "observable_observation@1",
+        "source": "sources/obs_wang2017_felih_ea_and_orders.excerpt.json",
+        "uncertainty_type": "assumed",
+        "unit": "1",
+        "value_lower": "-13/10",
+        "value_upper": "-13/10"
+      },
+      "replicates": null
+    }
+  },
+  "evidence_tier": 2,
+  "observation_id": "obs_wang2017_felih_ea_and_orders",
+  "provenance": "lab_measured_literature",
+  "quantity": "apparent_ea"
+}

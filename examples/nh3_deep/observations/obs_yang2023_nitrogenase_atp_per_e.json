@@ -1,0 +1,56 @@
+{
+  "components": {
+    "atp_per_electron": {
+      "audit_quantity": "atp_per_electron_transferred",
+      "audit_uncertainty_type": "exact_stoichiometric_lower_bound",
+      "bound_kind": "lower_bound",
+      "evidence_tier": 1,
+      "note": "Minimum ATP per electron. No upper bound is specified.",
+      "record": {
+        "bound_interpretation": "hard_bound",
+        "coverage_factor": null,
+        "data_sha256": "2677710f7b03764b7864c6422d777e80673f3e25831907c390e6981b7169d86e",
+        "dataset_doi": "10.1021/jacs.2c09576",
+        "dataset_license": "not specified in audit",
+        "observation_id": "obs_yang2023_nitrogenase_atp_per_e",
+        "operating_conditions": {},
+        "quantity": "atp_per_electron_lower_bound",
+        "schema": "observable_observation@1",
+        "source": "sources/obs_yang2023_nitrogenase_atp_per_e.excerpt.json",
+        "uncertainty_type": "assumed",
+        "unit": "1",
+        "value_lower": "2",
+        "value_upper": "2"
+      },
+      "replicates": null
+    },
+    "atp_per_n2": {
+      "audit_quantity": "atp_per_electron_transferred",
+      "audit_uncertainty_type": "exact_stoichiometric_lower_bound",
+      "bound_kind": "lower_bound",
+      "evidence_tier": 1,
+      "note": "Derived for the limiting eight-electron stoichiometry in the audit.",
+      "record": {
+        "bound_interpretation": "hard_bound",
+        "coverage_factor": null,
+        "data_sha256": "2677710f7b03764b7864c6422d777e80673f3e25831907c390e6981b7169d86e",
+        "dataset_doi": "10.1021/jacs.2c09576",
+        "dataset_license": "not specified in audit",
+        "observation_id": "obs_yang2023_nitrogenase_atp_per_e.atp_per_n2",
+        "operating_conditions": {},
+        "quantity": "atp_per_n2_lower_bound",
+        "schema": "observable_observation@1",
+        "source": "sources/obs_yang2023_nitrogenase_atp_per_e.excerpt.json",
+        "uncertainty_type": "assumed",
+        "unit": "1",
+        "value_lower": "16",
+        "value_upper": "16"
+      },
+      "replicates": null
+    }
+  },
+  "evidence_tier": 1,
+  "observation_id": "obs_yang2023_nitrogenase_atp_per_e",
+  "provenance": "lab_measured_literature",
+  "quantity": "atp_per_electron"
+}

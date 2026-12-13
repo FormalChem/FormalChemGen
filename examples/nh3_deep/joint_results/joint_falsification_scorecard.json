@@ -1,0 +1,1398 @@
+{
+  "checker_backend": "python_interval",
+  "expanded_uncertainty": "For coverage_factor=2 use twice the quoted ± as the half-width. This convention assigns no confidence level.",
+  "groups": {
+    "kitano2015_ru_c12a7_joint": {
+      "assumptions": {
+        "feed_SI": {
+          "T_temp": 633,
+          "p_H2": 75000,
+          "p_N2": 25000,
+          "p_NH3": 0
+        },
+        "model": "ideal gas, assumed zero NH3, a_HH=0, single-metal K_H=4/3"
+      },
+      "constraints": [
+        {
+          "bound_kind": "interval",
+          "coverage_factor": "1",
+          "evidence_tier": 2,
+          "lower": "19/50",
+          "model_delta": "0",
+          "observable": "alpha_N2",
+          "observation_id": "obs_kitano2015_ru_c12a7_alpha_n2_assumed",
+          "reported": [
+            "19/50",
+            "27/50"
+          ],
+          "unit": "1",
+          "upper": "27/50"
+        },
+        {
+          "bound_kind": "interval",
+          "coverage_factor": "1",
+          "evidence_tier": 2,
+          "lower": "87/100",
+          "model_delta": "0",
+          "observable": "beta_H2",
+          "observation_id": "obs_kitano2015_ru_c12a7_beta_h2_assumed",
+          "reported": [
+            "87/100",
+            "107/100"
+          ],
+          "unit": "1",
+          "upper": "107/100"
+        }
+      ],
+      "evidence_tier": 2,
+      "exclusion_scope": "restricted_rate_law",
+      "results": [
+        {
+          "cert_tree": {
+            "enclosure": [
+              "1",
+              "1"
+            ],
+            "observable_index": 0
+          },
+          "model": "weak_N_pure",
+          "parameter_evaluations": 2,
+          "root_box": {
+            "a_TS": [
+              "-1",
+              "4"
+            ]
+          },
+          "verdict": "joint_excluded_on_box"
+        },
+        {
+          "cert_tree": {
+            "enclosure": [
+              "1",
+              "1"
+            ],
+            "observable_index": 0
+          },
+          "model": "H_assisted",
+          "parameter_evaluations": 2,
+          "root_box": {
+            "a_TS": [
+              "-1",
+              "4"
+            ]
+          },
+          "verdict": "joint_excluded_on_box"
+        },
+        {
+          "model": "electride_H_transfer",
+          "parameter_evaluations": 1,
+          "root_box": {
+            "K_H": [
+              "1/100",
+              "1"
+            ],
+            "K_N": [
+              "1/1000",
+              "1"
+            ],
+            "K_cage": [
+              "1",
+              "10"
+            ]
+          },
+          "verdict": "joint_consistent_witness",
+          "witness": {
+            "parameters": {
+              "K_H": "1/12",
+              "K_N": "1/100",
+              "K_cage": "4"
+            },
+            "predictions": {
+              "alpha_N2": [
+                "23/52",
+                "23/52"
+              ],
+              "beta_H2": [
+                "25/26",
+                "25/26"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "linrr_sei_joint": {
+      "assumptions": {
+        "inference": "product of study-specific constraints; no transfer of conditions or FE",
+        "ledger": "attainable ceiling with all electron sinks in eta and all recovery losses in h",
+        "lif": "odds multiplier at 17 mM. Point without spread used only for interpolation",
+        "strata": {
+          "Du": [
+            "eta",
+            "h"
+          ],
+          "Steinberg": [
+            "L0",
+            "dose_no",
+            "dose_ethanol"
+          ],
+          "Westhead": [
+            "lif_odds",
+            "ethanol_multiplier"
+          ]
+        },
+        "thickness": "shared initial L0 (m), separate D*t (m^2) by ethanol condition"
+      },
+      "constraints": [
+        {
+          "bound_kind": "interval",
+          "coverage_factor": "2",
+          "evidence_tier": 1,
+          "lower": "47/50",
+          "model_delta": "0",
+          "observable": "faradaic_efficiency",
+          "observation_id": "obs_du2022_linrr_highfe",
+          "reported": [
+            "47/50",
+            "1"
+          ],
+          "unit": "1",
+          "upper": "1"
+        },
+        {
+          "bound_kind": "interval",
+          "coverage_factor": null,
+          "evidence_tier": 2,
+          "lower": "7/1000000000",
+          "model_delta": "0",
+          "observable": "no_ethanol",
+          "observation_id": "obs_steinberg2023_cryoem_sei_thickness",
+          "reported": [
+            "7/1000000000",
+            "9/1000000000"
+          ],
+          "unit": "m",
+          "upper": "9/1000000000"
+        },
+        {
+          "bound_kind": "interval",
+          "coverage_factor": null,
+          "evidence_tier": 2,
+          "lower": "1/25000000",
+          "model_delta": "0",
+          "observable": "with_ethanol_Ar",
+          "observation_id": "obs_steinberg2023_cryoem_sei_thickness",
+          "reported": [
+            "1/25000000",
+            "3/50000000"
+          ],
+          "unit": "m",
+          "upper": "3/50000000"
+        },
+        {
+          "bound_kind": "interval",
+          "coverage_factor": "2",
+          "evidence_tier": 1,
+          "lower": "1/2",
+          "model_delta": "0",
+          "observable": "0mM_EtOH",
+          "observation_id": "obs_westhead2025_sei_lif_ratio",
+          "reported": [
+            "1/2",
+            "31/50"
+          ],
+          "unit": "1",
+          "upper": "31/50"
+        },
+        {
+          "bound_kind": "point_only",
+          "coverage_factor": null,
+          "evidence_tier": 2,
+          "lower": "81/100",
+          "model_delta": "0",
+          "observable": "17mM_EtOH",
+          "observation_id": "obs_westhead2025_sei_lif_ratio",
+          "reported": [
+            "81/100",
+            "81/100"
+          ],
+          "unit": "1",
+          "upper": "81/100"
+        }
+      ],
+      "evidence_tier": 2,
+      "exclusion_scope": "conditional_on_shared_parameters",
+      "results": [
+        {
+          "model": "stratified_electron_ledger",
+          "parameter_evaluations": 1,
+          "root_box": {
+            "L0": [
+              "1/1000000000",
+              "3/500000000"
+            ],
+            "dose_ethanol": [
+              "1/10000000000000000",
+              "1/500000000000000"
+            ],
+            "dose_no": [
+              "1/1000000000000000000",
+              "1/10000000000000000"
+            ],
+            "eta": [
+              "0",
+              "1/10"
+            ],
+            "ethanol_multiplier": [
+              "1",
+              "5"
+            ],
+            "h": [
+              "0",
+              "1/10"
+            ],
+            "lif_odds": [
+              "1",
+              "2"
+            ]
+          },
+          "verdict": "joint_consistent_witness",
+          "witness": {
+            "parameters": {
+              "L0": "1/250000000",
+              "dose_ethanol": "621/500000000000000000",
+              "dose_no": "3/125000000000000000",
+              "eta": "1/25",
+              "ethanol_multiplier": "891/266",
+              "h": "0",
+              "lif_odds": "14/11"
+            },
+            "predictions": {
+              "0mM_EtOH": [
+                "14/25",
+                "14/25"
+              ],
+              "17mM_EtOH": [
+                "81/100",
+                "81/100"
+              ],
+              "faradaic_efficiency": [
+                "25/26",
+                "25/26"
+              ],
+              "no_ethanol": [
+                "1/125000000",
+                "1/125000000"
+              ],
+              "with_ethanol_Ar": [
+                "1/20000000",
+                "1/20000000"
+              ]
+            }
+          }
+        },
+        {
+          "cert_tree": {
+            "enclosure": [
+              "9/11",
+              "25/27"
+            ],
+            "observable_index": 0
+          },
+          "model": "Du_high_loss",
+          "parameter_evaluations": 2,
+          "root_box": {
+            "L0": [
+              "1/1000000000",
+              "3/500000000"
+            ],
+            "dose_ethanol": [
+              "1/10000000000000000",
+              "1/500000000000000"
+            ],
+            "dose_no": [
+              "1/1000000000000000000",
+              "1/10000000000000000"
+            ],
+            "eta": [
+              "2/25",
+              "1/10"
+            ],
+            "ethanol_multiplier": [
+              "1",
+              "5"
+            ],
+            "h": [
+              "0",
+              "1/10"
+            ],
+            "lif_odds": [
+              "1",
+              "2"
+            ]
+          },
+          "verdict": "joint_excluded_on_box"
+        }
+      ]
+    },
+    "nitrogenase_femoco_joint": {
+      "assumptions": {
+        "comparator": "six productive electrons, no H2 branch or coupled D2 exchange",
+        "hd_per_d2_stoichiometry": "Mechanistic prediction used for consistency only. No independent measurement or exclusion from HD/D2 alone.",
+        "shared": "cross-study stoichiometric constraints; no pooled assay kinetics"
+      },
+      "constraints": [
+        {
+          "bound_kind": "interval",
+          "coverage_factor": "2",
+          "evidence_tier": 1,
+          "lower": "9/40",
+          "model_delta": "0",
+          "observable": "h2_electron_flux_fraction",
+          "observation_id": "obs_simpson1984_nitrogenase_h2_flux",
+          "reported": [
+            "9/40",
+            "321/1000"
+          ],
+          "unit": "1",
+          "upper": "321/1000"
+        },
+        {
+          "bound_kind": "lower_bound",
+          "coverage_factor": null,
+          "evidence_tier": 1,
+          "lower": "2",
+          "model_delta": "0",
+          "observable": "atp_per_electron",
+          "observation_id": "obs_yang2023_nitrogenase_atp_per_e",
+          "reported": [
+            "2",
+            null
+          ],
+          "unit": "1",
+          "upper": null
+        },
+        {
+          "bound_kind": "mechanistic_constraint",
+          "coverage_factor": null,
+          "evidence_tier": 1,
+          "lower": "2",
+          "model_delta": "0",
+          "observable": "hd_per_d2_stoichiometry",
+          "observation_id": "obs_lukoyanov2016_d2_to_2hd",
+          "reported": [
+            "2",
+            "2"
+          ],
+          "unit": "1",
+          "upper": "2"
+        }
+      ],
+      "evidence_tier": 1,
+      "exclusion_scope": "conditional_on_shared_parameters",
+      "results": [
+        {
+          "cert_tree": {
+            "axis": "atp_per_electron",
+            "cut": "3",
+            "left": {
+              "enclosure": [
+                "0",
+                "0"
+              ],
+              "observable_index": 0
+            },
+            "right": {
+              "enclosure": [
+                "0",
+                "0"
+              ],
+              "observable_index": 0
+            }
+          },
+          "model": "uncoupled_6e",
+          "parameter_evaluations": 4,
+          "root_box": {
+            "atp_per_electron": [
+              "2",
+              "4"
+            ]
+          },
+          "verdict": "joint_excluded_on_box"
+        },
+        {
+          "model": "LT_E4_re_oa",
+          "parameter_evaluations": 1,
+          "root_box": {
+            "atp_per_electron": [
+              "2",
+              "4"
+            ],
+            "f": [
+              "0",
+              "2"
+            ]
+          },
+          "verdict": "joint_consistent_witness",
+          "witness": {
+            "parameters": {
+              "atp_per_electron": "2",
+              "f": "0"
+            },
+            "predictions": {
+              "atp_per_electron": [
+                "2",
+                "2"
+              ],
+              "h2_electron_flux_fraction": [
+                "1/4",
+                "1/4"
+              ],
+              "hd_per_d2_stoichiometry": [
+                "2",
+                "2"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "waluyo2013_ru0001_multiT_kie_joint": {
+      "assumptions": {
+        "box": "free effective ZPE in kJ/mol; Wigner c in (kJ/mol)^2; slopes alone cannot identify curvature",
+        "delta": "derived contrast, not an independent replicate",
+        "estimator": "endpoint secant proxy; separate NH [320,390] and ND [340,390] K"
+      },
+      "constraints": [
+        {
+          "bound_kind": "interval",
+          "coverage_factor": "2",
+          "evidence_tier": 1,
+          "lower": "342/5",
+          "model_delta": "0",
+          "observable": "Ea_NH_form",
+          "observation_id": "obs_waluyo2013_ru0001_nh_nd_delta_ea",
+          "reported": [
+            "342/5",
+            "76"
+          ],
+          "unit": "kJ*mol^-1",
+          "upper": "76"
+        },
+        {
+          "bound_kind": "interval",
+          "coverage_factor": "2",
+          "evidence_tier": 1,
+          "lower": "167/2",
+          "model_delta": "0",
+          "observable": "Ea_ND_form",
+          "observation_id": "obs_waluyo2013_ru0001_nh_nd_delta_ea",
+          "reported": [
+            "167/2",
+            "907/10"
+          ],
+          "unit": "kJ*mol^-1",
+          "upper": "907/10"
+        },
+        {
+          "bound_kind": "interval",
+          "coverage_factor": "2",
+          "evidence_tier": 1,
+          "lower": "483/50",
+          "model_delta": "0",
+          "observable": "delta_Ea_D_minus_H",
+          "observation_id": "obs_waluyo2013_ru0001_nh_nd_delta_ea",
+          "reported": [
+            "483/50",
+            "1007/50"
+          ],
+          "unit": "kJ*mol^-1",
+          "upper": "1007/50"
+        }
+      ],
+      "evidence_tier": 1,
+      "exclusion_scope": "restricted_rate_law",
+      "results": [
+        {
+          "model": "classical_ZPE_only",
+          "parameter_evaluations": 1,
+          "root_box": {
+            "E_H": [
+              "60",
+              "85"
+            ],
+            "c_D": [
+              "0",
+              "0"
+            ],
+            "c_H": [
+              "0",
+              "0"
+            ],
+            "delta_ZPE": [
+              "0",
+              "30"
+            ]
+          },
+          "verdict": "joint_consistent_witness",
+          "witness": {
+            "parameters": {
+              "E_H": "145/2",
+              "c_D": "0",
+              "c_H": "0",
+              "delta_ZPE": "15"
+            },
+            "predictions": {
+              "Ea_ND_form": [
+                "175/2",
+                "175/2"
+              ],
+              "Ea_NH_form": [
+                "145/2",
+                "145/2"
+              ],
+              "delta_Ea_D_minus_H": [
+                "15",
+                "15"
+              ]
+            }
+          }
+        },
+        {
+          "model": "Wigner",
+          "parameter_evaluations": 1,
+          "root_box": {
+            "E_H": [
+              "60",
+              "85"
+            ],
+            "c_D": [
+              "1/4",
+              "3/4"
+            ],
+            "c_H": [
+              "1",
+              "2"
+            ],
+            "delta_ZPE": [
+              "0",
+              "30"
+            ]
+          },
+          "verdict": "joint_consistent_witness",
+          "witness": {
+            "parameters": {
+              "E_H": "145/2",
+              "c_D": "1/2",
+              "c_H": "3/2",
+              "delta_ZPE": "15"
+            },
+            "predictions": {
+              "Ea_ND_form": [
+                "108982756722565982967481951079164531/1250000000000000000000000000000000",
+                "21796551344513196593497492713576053/250000000000000000000000000000000"
+              ],
+              "Ea_NH_form": [
+                "1119186525643121874064646939210039/15625000000000000000000000000000",
+                "8953492205144974992517546101157/125000000000000000000000000000"
+              ],
+              "delta_Ea_D_minus_H": [
+                "19447834671116233042306490067594531/1250000000000000000000000000000000",
+                "3889566934223246608463141686215429/250000000000000000000000000000000"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "ye2020_nilan_bulk_joint": {
+      "assumptions": {
+        "assumed_feed_SI": {
+          "T_temp": "13463/20",
+          "p_H2": "56250",
+          "p_N2": "43700",
+          "p_NH3": "50"
+        },
+        "feed_basis": "v0.4 illustrative composition; scan partial pressures unavailable",
+        "model": "ideal gas, net orders, a_HH=0, single-metal K_H=16/9; remaining v0.4 defaults"
+      },
+      "constraints": [
+        {
+          "bound_kind": "interval",
+          "coverage_factor": "1",
+          "evidence_tier": 2,
+          "lower": "5/4",
+          "model_delta": "3/20",
+          "observable": "beta_H2",
+          "observation_id": "obs_ye2020_nilan_bulk_beta_h2",
+          "reported": [
+            "7/5",
+            "7/5"
+          ],
+          "unit": "1",
+          "upper": "31/20"
+        },
+        {
+          "bound_kind": "interval",
+          "coverage_factor": "1",
+          "evidence_tier": 2,
+          "lower": "-41/20",
+          "model_delta": "1/4",
+          "observable": "gamma_NH3",
+          "observation_id": "obs_ye2020_nilan_bulk_gamma_nh3",
+          "reported": [
+            "-9/5",
+            "-9/5"
+          ],
+          "unit": "1",
+          "upper": "-31/20"
+        }
+      ],
+      "evidence_tier": 2,
+      "exclusion_scope": "restricted_rate_law",
+      "results": [
+        {
+          "cert_tree": {
+            "axis": "a_TS",
+            "cut": "3/2",
+            "left": {
+              "enclosure": [
+                "-569240667343/899480243408",
+                "-900472437/2810859832"
+              ],
+              "observable_index": 0
+            },
+            "right": {
+              "enclosure": [
+                "-53145515213/56217515213",
+                "-3557732269/5621719664"
+              ],
+              "observable_index": 0
+            }
+          },
+          "model": "weak_N_pure",
+          "parameter_evaluations": 4,
+          "root_box": {
+            "a_TS": [
+              "-1",
+              "4"
+            ]
+          },
+          "verdict": "joint_excluded_on_box"
+        },
+        {
+          "cert_tree": {
+            "enclosure": [
+              "-532313686689566284738613051882891/562175152130000000000000000000000",
+              "-224394999991229627057003034651/702714958000000000000000000000"
+            ],
+            "observable_index": 0
+          },
+          "model": "full_N_pure",
+          "parameter_evaluations": 2,
+          "root_box": {
+            "a_TS": [
+              "-1",
+              "4"
+            ]
+          },
+          "verdict": "joint_excluded_on_box"
+        },
+        {
+          "cert_tree": {
+            "enclosure": [
+              "-50073515213/112435030426",
+              "504957479/2810859832"
+            ],
+            "observable_index": 0
+          },
+          "model": "H_assisted",
+          "parameter_evaluations": 2,
+          "root_box": {
+            "a_TS": [
+              "-1",
+              "4"
+            ]
+          },
+          "verdict": "joint_excluded_on_box"
+        },
+        {
+          "model": "MvK_m0_nu1",
+          "parameter_evaluations": 1,
+          "root_box": {
+            "K_H": [
+              "1/10",
+              "10"
+            ],
+            "K_NH3": [
+              "1",
+              "50000"
+            ],
+            "K_V": [
+              "1/10000000",
+              "1"
+            ]
+          },
+          "verdict": "joint_consistent_witness",
+          "witness": {
+            "parameters": {
+              "K_H": "16/9",
+              "K_NH3": "18000",
+              "K_V": "2957338401120335312108/130833745565020556262658875"
+            },
+            "predictions": {
+              "beta_H2": [
+                "100861699005530888650919/79009777683535312108000",
+                "100861723471937288650919/79009777683535312108000"
+              ],
+              "gamma_NH3": [
+                "-75759122588531262674573/39504888841767656054000",
+                "-75759114433062462674573/39504888841767656054000"
+              ]
+            }
+          }
+        },
+        {
+          "model": "MvK_m0_nu2",
+          "parameter_evaluations": 1,
+          "root_box": {
+            "K_H": [
+              "1/10",
+              "10"
+            ],
+            "K_NH3": [
+              "1",
+              "50000"
+            ],
+            "K_V": [
+              "1/10000000",
+              "1"
+            ]
+          },
+          "verdict": "joint_consistent_witness",
+          "witness": {
+            "parameters": {
+              "K_H": "16/9",
+              "K_NH3": "18000",
+              "K_V": "3038494919228278547996/2769429905539773542418375"
+            },
+            "predictions": {
+              "beta_H2": [
+                "2153016197212273254943/1580195553670706242160",
+                "2153016686540401254943/1580195553670706242160"
+              ],
+              "gamma_NH3": [
+                "-1560443190804510414133/790097776835353121080",
+                "-1560443027695134414133/790097776835353121080"
+              ]
+            }
+          }
+        },
+        {
+          "model": "MvK_m1_nu1",
+          "parameter_evaluations": 1,
+          "root_box": {
+            "K_H": [
+              "1/10",
+              "10"
+            ],
+            "K_NH3": [
+              "1",
+              "50000"
+            ],
+            "K_V": [
+              "1/10000000",
+              "1"
+            ]
+          },
+          "verdict": "joint_consistent_witness",
+          "witness": {
+            "parameters": {
+              "K_H": "16/9",
+              "K_NH3": "18000",
+              "K_V": "639418302487851184756/1460425804890363150595875"
+            },
+            "predictions": {
+              "beta_H2": [
+                "138267095654682796189/98762222104419140135",
+                "138267126237690796189/98762222104419140135"
+              ],
+              "gamma_NH3": [
+                "-98762228221020740135/59257333262651484081",
+                "-98762215987817540135/59257333262651484081"
+              ]
+            }
+          }
+        },
+        {
+          "model": "MvK_m1_nu2",
+          "parameter_evaluations": 1,
+          "root_box": {
+            "K_H": [
+              "1/10",
+              "10"
+            ],
+            "K_NH3": [
+              "1",
+              "50000"
+            ],
+            "K_V": [
+              "1/10000000",
+              "1"
+            ]
+          },
+          "verdict": "joint_consistent_witness",
+          "witness": {
+            "parameters": {
+              "K_H": "16/9",
+              "K_NH3": "18000",
+              "K_V": "3009711632993910547996/1460425804890363150595875"
+            },
+            "predictions": {
+              "beta_H2": [
+                "138267095654682796189/98762222104419140135",
+                "138267126237690796189/98762222104419140135"
+              ],
+              "gamma_NH3": [
+                "-98762228221020740135/59257333262651484081",
+                "-98762215987817540135/59257333262651484081"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "ye2020_nilan_cross_morphology_joint": {
+      "assumptions": {
+        "assumed_feed_SI": {
+          "T_temp": "13463/20",
+          "p_H2": "56250",
+          "p_N2": "43700",
+          "p_NH3": "50"
+        },
+        "feed_basis": "v0.4 illustrative composition; scan partial pressures unavailable",
+        "model": "ideal gas, net orders, a_HH=0, single-metal K_H=16/9; remaining v0.4 defaults"
+      },
+      "constraints": [
+        {
+          "bound_kind": "interval",
+          "coverage_factor": "1",
+          "evidence_tier": 2,
+          "lower": "5/4",
+          "model_delta": "3/20",
+          "observable": "beta_H2",
+          "observation_id": "obs_ye2020_nilan_bulk_beta_h2",
+          "reported": [
+            "7/5",
+            "7/5"
+          ],
+          "unit": "1",
+          "upper": "31/20"
+        },
+        {
+          "bound_kind": "interval",
+          "coverage_factor": "1",
+          "evidence_tier": 2,
+          "lower": "-41/20",
+          "model_delta": "1/4",
+          "observable": "gamma_NH3",
+          "observation_id": "obs_ye2020_nilan_bulk_gamma_nh3",
+          "reported": [
+            "-9/5",
+            "-9/5"
+          ],
+          "unit": "1",
+          "upper": "-31/20"
+        },
+        {
+          "bound_kind": "interval",
+          "coverage_factor": "1",
+          "evidence_tier": 2,
+          "lower": "21/20",
+          "model_delta": "3/20",
+          "observable": "beta_H2",
+          "observation_id": "obs_ye2020_nilan_np_beta_h2",
+          "reported": [
+            "6/5",
+            "6/5"
+          ],
+          "unit": "1",
+          "upper": "27/20"
+        },
+        {
+          "bound_kind": "interval",
+          "coverage_factor": "1",
+          "evidence_tier": 2,
+          "lower": "-39/20",
+          "model_delta": "1/4",
+          "observable": "gamma_NH3",
+          "observation_id": "obs_ye2020_nilan_np_gamma_nh3",
+          "reported": [
+            "-17/10",
+            "-17/10"
+          ],
+          "unit": "1",
+          "upper": "-29/20"
+        }
+      ],
+      "evidence_tier": 2,
+      "exclusion_scope": "conditional_on_shared_parameters",
+      "results": [
+        {
+          "cert_tree": {
+            "enclosure": [
+              "-53145515213/56217515213",
+              "-900472437/2810859832"
+            ],
+            "observable_index": 0
+          },
+          "model": "weak_N_pure",
+          "parameter_evaluations": 2,
+          "root_box": {
+            "a_TS": [
+              "-1",
+              "4"
+            ]
+          },
+          "verdict": "joint_excluded_on_box"
+        },
+        {
+          "cert_tree": {
+            "enclosure": [
+              "-532313686689566284738613051882891/562175152130000000000000000000000",
+              "-224394999991229627057003034651/702714958000000000000000000000"
+            ],
+            "observable_index": 0
+          },
+          "model": "full_N_pure",
+          "parameter_evaluations": 2,
+          "root_box": {
+            "a_TS": [
+              "-1",
+              "4"
+            ]
+          },
+          "verdict": "joint_excluded_on_box"
+        },
+        {
+          "cert_tree": {
+            "enclosure": [
+              "-50073515213/112435030426",
+              "504957479/2810859832"
+            ],
+            "observable_index": 0
+          },
+          "model": "H_assisted",
+          "parameter_evaluations": 2,
+          "root_box": {
+            "a_TS": [
+              "-1",
+              "4"
+            ]
+          },
+          "verdict": "joint_excluded_on_box"
+        },
+        {
+          "model": "MvK_m0_nu1",
+          "parameter_evaluations": 1,
+          "root_box": {
+            "K_H": [
+              "1/10",
+              "10"
+            ],
+            "K_NH3": [
+              "1",
+              "50000"
+            ],
+            "K_V": [
+              "1/10000000",
+              "1"
+            ]
+          },
+          "verdict": "joint_consistent_witness",
+          "witness": {
+            "parameters": {
+              "K_H": "16/9",
+              "K_NH3": "18000",
+              "K_V": "2957338401120335312108/130833745565020556262658875"
+            },
+            "predictions": {
+              "beta_H2": [
+                "100861699005530888650919/79009777683535312108000",
+                "100861723471937288650919/79009777683535312108000"
+              ],
+              "gamma_NH3": [
+                "-75759122588531262674573/39504888841767656054000",
+                "-75759114433062462674573/39504888841767656054000"
+              ]
+            }
+          }
+        },
+        {
+          "model": "MvK_m0_nu2",
+          "parameter_evaluations": 1,
+          "root_box": {
+            "K_H": [
+              "1/10",
+              "10"
+            ],
+            "K_NH3": [
+              "1",
+              "50000"
+            ],
+            "K_V": [
+              "1/10000000",
+              "1"
+            ]
+          },
+          "verdict": "joint_consistent_witness",
+          "witness": {
+            "parameters": {
+              "K_H": "16/9",
+              "K_NH3": "18000",
+              "K_V": "3196514474595349172212/2636100905698807703236125"
+            },
+            "predictions": {
+              "beta_H2": [
+                "2034501530686970286781/1580195553670706242160",
+                "2034502020015098286781/1580195553670706242160"
+              ],
+              "gamma_NH3": [
+                "-1520938301962742758079/790097776835353121080",
+                "-1520938138853366758079/790097776835353121080"
+              ]
+            }
+          }
+        },
+        {
+          "model": "MvK_m1_nu1",
+          "parameter_evaluations": 1,
+          "root_box": {
+            "K_H": [
+              "1/10",
+              "10"
+            ],
+            "K_NH3": [
+              "1",
+              "50000"
+            ],
+            "K_V": [
+              "1/10000000",
+              "1"
+            ]
+          },
+          "verdict": "joint_consistent_witness",
+          "witness": {
+            "parameters": {
+              "K_H": "16/9",
+              "K_NH3": "18000",
+              "K_V": "265812619284973936324/442365601683132437137875"
+            },
+            "predictions": {
+              "beta_H2": [
+                "256781746888481764351/197524444208838280270",
+                "256781808054497764351/197524444208838280270"
+              ],
+              "gamma_NH3": [
+                "-158019565561406624216/98762222104419140135",
+                "-158019545172734624216/98762222104419140135"
+              ]
+            }
+          }
+        },
+        {
+          "model": "MvK_m1_nu2",
+          "parameter_evaluations": 1,
+          "root_box": {
+            "K_H": [
+              "1/10",
+              "10"
+            ],
+            "K_NH3": [
+              "1",
+              "50000"
+            ],
+            "K_V": [
+              "1/10000000",
+              "1"
+            ]
+          },
+          "verdict": "joint_consistent_witness",
+          "witness": {
+            "parameters": {
+              "K_H": "16/9",
+              "K_NH3": "18000",
+              "K_V": "1055910396120327057404/442365601683132437137875"
+            },
+            "predictions": {
+              "beta_H2": [
+                "256781746888481764351/197524444208838280270",
+                "256781808054497764351/197524444208838280270"
+              ],
+              "gamma_NH3": [
+                "-158019565561406624216/98762222104419140135",
+                "-158019545172734624216/98762222104419140135"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "ye2020_nilan_np_joint": {
+      "assumptions": {
+        "assumed_feed_SI": {
+          "T_temp": "13463/20",
+          "p_H2": "56250",
+          "p_N2": "43700",
+          "p_NH3": "50"
+        },
+        "feed_basis": "v0.4 illustrative composition; scan partial pressures unavailable",
+        "model": "ideal gas, net orders, a_HH=0, single-metal K_H=16/9; remaining v0.4 defaults"
+      },
+      "constraints": [
+        {
+          "bound_kind": "interval",
+          "coverage_factor": "1",
+          "evidence_tier": 2,
+          "lower": "21/20",
+          "model_delta": "3/20",
+          "observable": "beta_H2",
+          "observation_id": "obs_ye2020_nilan_np_beta_h2",
+          "reported": [
+            "6/5",
+            "6/5"
+          ],
+          "unit": "1",
+          "upper": "27/20"
+        },
+        {
+          "bound_kind": "interval",
+          "coverage_factor": "1",
+          "evidence_tier": 2,
+          "lower": "-39/20",
+          "model_delta": "1/4",
+          "observable": "gamma_NH3",
+          "observation_id": "obs_ye2020_nilan_np_gamma_nh3",
+          "reported": [
+            "-17/10",
+            "-17/10"
+          ],
+          "unit": "1",
+          "upper": "-29/20"
+        }
+      ],
+      "evidence_tier": 2,
+      "exclusion_scope": "restricted_rate_law",
+      "results": [
+        {
+          "cert_tree": {
+            "enclosure": [
+              "-53145515213/56217515213",
+              "-900472437/2810859832"
+            ],
+            "observable_index": 0
+          },
+          "model": "weak_N_pure",
+          "parameter_evaluations": 2,
+          "root_box": {
+            "a_TS": [
+              "-1",
+              "4"
+            ]
+          },
+          "verdict": "joint_excluded_on_box"
+        },
+        {
+          "cert_tree": {
+            "enclosure": [
+              "-532313686689566284738613051882891/562175152130000000000000000000000",
+              "-224394999991229627057003034651/702714958000000000000000000000"
+            ],
+            "observable_index": 0
+          },
+          "model": "full_N_pure",
+          "parameter_evaluations": 2,
+          "root_box": {
+            "a_TS": [
+              "-1",
+              "4"
+            ]
+          },
+          "verdict": "joint_excluded_on_box"
+        },
+        {
+          "cert_tree": {
+            "enclosure": [
+              "-50073515213/112435030426",
+              "504957479/2810859832"
+            ],
+            "observable_index": 0
+          },
+          "model": "H_assisted",
+          "parameter_evaluations": 2,
+          "root_box": {
+            "a_TS": [
+              "-1",
+              "4"
+            ]
+          },
+          "verdict": "joint_excluded_on_box"
+        },
+        {
+          "model": "MvK_m0_nu1",
+          "parameter_evaluations": 1,
+          "root_box": {
+            "K_H": [
+              "1/10",
+              "10"
+            ],
+            "K_NH3": [
+              "1",
+              "50000"
+            ],
+            "K_V": [
+              "1/10000000",
+              "1"
+            ]
+          },
+          "verdict": "joint_consistent_witness",
+          "witness": {
+            "parameters": {
+              "K_H": "16/9",
+              "K_NH3": "18000",
+              "K_V": "40475926276775130779524/365835436726868500951526625"
+            },
+            "predictions": {
+              "beta_H2": [
+                "92960721237177357440119/79009777683535312108000",
+                "92960745703583757440119/79009777683535312108000"
+              ],
+              "gamma_NH3": [
+                "-219376389997240256812919/118514666525302968162000",
+                "-219376365530833856812919/118514666525302968162000"
+              ]
+            }
+          }
+        },
+        {
+          "model": "MvK_m0_nu2",
+          "parameter_evaluations": 1,
+          "root_box": {
+            "K_H": [
+              "1/10",
+              "10"
+            ],
+            "K_NH3": [
+              "1",
+              "50000"
+            ],
+            "K_V": [
+              "1/10000000",
+              "1"
+            ]
+          },
+          "verdict": "joint_consistent_witness",
+          "witness": {
+            "parameters": {
+              "K_H": "16/9",
+              "K_NH3": "18000",
+              "K_V": "81772973162034640108/58999893741860478023835"
+            },
+            "predictions": {
+              "beta_H2": [
+                "375296395063979932513/316039110734141248432",
+                "375296492929605532513/316039110734141248432"
+              ],
+              "gamma_NH3": [
+                "-4404795350521157650021/2370293330506059363240",
+                "-4404794861193029650021/2370293330506059363240"
+              ]
+            }
+          }
+        },
+        {
+          "model": "MvK_m1_nu1",
+          "parameter_evaluations": 1,
+          "root_box": {
+            "K_H": [
+              "1/10",
+              "10"
+            ],
+            "K_NH3": [
+              "1",
+              "50000"
+            ],
+            "K_V": [
+              "1/10000000",
+              "1"
+            ]
+          },
+          "verdict": "joint_consistent_witness",
+          "witness": {
+            "parameters": {
+              "K_H": "16/9",
+              "K_NH3": "18000",
+              "K_V": "3742819875204434420644/4841735720754208808516625"
+            },
+            "predictions": {
+              "beta_H2": [
+                "1915986864161667318619/1580195553670706242160",
+                "1915987353489795318619/1580195553670706242160"
+              ],
+              "gamma_NH3": [
+                "-730840492505514436999/474058666101211872648",
+                "-730840394639888836999/474058666101211872648"
+              ]
+            }
+          }
+        },
+        {
+          "model": "MvK_m1_nu2",
+          "parameter_evaluations": 1,
+          "root_box": {
+            "K_H": [
+              "1/10",
+              "10"
+            ],
+            "K_NH3": [
+              "1",
+              "50000"
+            ],
+            "K_V": [
+              "1/10000000",
+              "1"
+            ]
+          },
+          "verdict": "joint_consistent_witness",
+          "witness": {
+            "parameters": {
+              "K_H": "16/9",
+              "K_NH3": "18000",
+              "K_V": "13223993197228671873604/4841735720754208808516625"
+            },
+            "predictions": {
+              "beta_H2": [
+                "1915986864161667318619/1580195553670706242160",
+                "1915987353489795318619/1580195553670706242160"
+              ],
+              "gamma_NH3": [
+                "-730840492505514436999/474058666101211872648",
+                "-730840394639888836999/474058666101211872648"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "inner_budget": {
+    "grid": 10000000000000000000000,
+    "max_bits": 4096,
+    "max_depth": 24,
+    "max_leaves": 512,
+    "max_wall_sec": 60
+  },
+  "max_param_boxes": 2048,
+  "producer": "FormalChemGen@0.5.0",
+  "schema": "joint_falsification_scorecard@1"
+}

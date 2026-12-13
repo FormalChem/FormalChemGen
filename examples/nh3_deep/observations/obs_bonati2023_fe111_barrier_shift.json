@@ -1,0 +1,48 @@
+{
+  "components": {
+    "delta_barrier_high_vs_low_T": {
+      "audit_quantity": "free_energy_barrier_increase_alpha_to_2n",
+      "audit_uncertainty_type": "opes_statistical_uncertainty",
+      "bound_kind": "interval",
+      "evidence_tier": 2,
+      "note": "Unit coverage retains the §6 OPES profile allowance. No separate error on the difference.",
+      "record": {
+        "bound_interpretation": "standard_uncertainty",
+        "coverage_factor": "1",
+        "data_sha256": "cc02cffbcf386635aaf5178add7f45d312cc0b063ad965f3a0f43926d9521325",
+        "dataset_doi": "10.1073/pnas.2313023120",
+        "dataset_license": "not specified in audit",
+        "observation_id": "obs_bonati2023_fe111_barrier_shift",
+        "operating_conditions": {
+          "P_N2_effective": {
+            "lower": "1000000",
+            "unit": "Pa",
+            "upper": "1000000"
+          },
+          "T_high_regime": {
+            "lower": "600",
+            "unit": "K",
+            "upper": "800"
+          },
+          "T_low_regime": {
+            "lower": "300",
+            "unit": "K",
+            "upper": "500"
+          }
+        },
+        "quantity": "delta_barrier_high_vs_low_T",
+        "schema": "observable_observation@1",
+        "source": "sources/obs_bonati2023_fe111_barrier_shift.excerpt.json",
+        "uncertainty_type": "assumed",
+        "unit": "eV",
+        "value_lower": "9/50",
+        "value_upper": "11/50"
+      },
+      "replicates": null
+    }
+  },
+  "evidence_tier": 2,
+  "observation_id": "obs_bonati2023_fe111_barrier_shift",
+  "provenance": "in_silico_mlip_md",
+  "quantity": "delta_barrier_high_vs_low_T"
+}

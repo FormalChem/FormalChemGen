@@ -1,0 +1,194 @@
+{
+  "Kp_bar_inverse_squared": 0.0001796805,
+  "Kp_interval": [
+    0.00017968,
+    0.000179681
+  ],
+  "T_K": 673.15,
+  "assumptions": [
+    "common_vacancy_order",
+    "fast_equilibrium_odds=K_V*p_H2^(3/2)/p_NH3",
+    "forward_or_shared_1-Q/Kp",
+    "one_refill_path_per_model",
+    "ideal_activities_distal_sqrt_H2",
+    "shared_differentiable_inhibition_psi"
+  ],
+  "controls": {
+    "inline_H2O_ppb_strict_max": 50,
+    "transfer": "anhydrous_glovebox"
+  },
+  "error_budget": {
+    "criterion": "2*(z*sigma_I+allowance)<branch_gap_after_shared_suppression_control",
+    "independent_endpoint_se_strict_max": 0.033912525859382404,
+    "model_allowance_per_class": 0.05,
+    "normal_z95": 1.96,
+    "original_design_reference_se": 0.042,
+    "protocol_relative_rate_se_max": 0.033912525859382404,
+    "reference_qualifies_for_95pct_separation": false,
+    "sigma_I_strict_max": 0.10204081632653061
+  },
+  "estimator": {
+    "H2_span": 1.6,
+    "K_V_sensitivity": 0,
+    "branch_gap": 0.5,
+    "contrast": "drift_corrected_endpoint_log_rate_secant",
+    "drift": "repeated_center_linear_GLS_full_log_rate_covariance",
+    "function": "estimate_mvk",
+    "local": "beta+1.5*gamma=m/2+b_psi+1.5*g_psi",
+    "log_H2_span": 0.47000362924573563,
+    "matched_beta_gamma_gap": 0.3333333333333333,
+    "order": "randomized",
+    "secant": "m/2+delta_log_psi/delta_log_H2"
+  },
+  "grid": [
+    {
+      "Q_over_Kp": 0.0032056900999273717,
+      "Q_over_Kp_upper": 0.0032056990204808555,
+      "p_H2_Pa": 250000,
+      "p_NH3_Pa": 300,
+      "vacancy_odds_per_K_V": 1317.6156917368246
+    },
+    {
+      "Q_over_Kp": 0.012822760399709487,
+      "Q_over_Kp_upper": 0.012822796081923422,
+      "p_H2_Pa": 250000,
+      "p_NH3_Pa": 600,
+      "vacancy_odds_per_K_V": 658.8078458684123
+    },
+    {
+      "Q_over_Kp": 0.04710583507948831,
+      "Q_over_Kp_upper": 0.047105966162065895,
+      "p_H2_Pa": 250000,
+      "p_NH3_Pa": 1150,
+      "vacancy_odds_per_K_V": 343.72583262699777
+    },
+    {
+      "Q_over_Kp": 0.0017438666405609207,
+      "Q_over_Kp_upper": 0.0017438714932619464,
+      "p_H2_Pa": 306250,
+      "p_NH3_Pa": 300,
+      "vacancy_odds_per_K_V": 1786.4583333333333
+    },
+    {
+      "Q_over_Kp": 0.006975466562243683,
+      "Q_over_Kp_upper": 0.006975485973047786,
+      "p_H2_Pa": 306250,
+      "p_NH3_Pa": 600,
+      "vacancy_odds_per_K_V": 893.2291666666666
+    },
+    {
+      "Q_over_Kp": 0.02790186624897473,
+      "Q_over_Kp_upper": 0.027901943892191142,
+      "p_H2_Pa": 306250,
+      "p_NH3_Pa": 1200,
+      "vacancy_odds_per_K_V": 446.6145833333333
+    },
+    {
+      "Q_over_Kp": 0.000782639184552581,
+      "Q_over_Kp_upper": 0.0007826413624220839,
+      "p_H2_Pa": 400000,
+      "p_NH3_Pa": 300,
+      "vacancy_odds_per_K_V": 2666.6666666666665
+    },
+    {
+      "Q_over_Kp": 0.003130556738210324,
+      "Q_over_Kp_upper": 0.0031305654496883357,
+      "p_H2_Pa": 400000,
+      "p_NH3_Pa": 600,
+      "vacancy_odds_per_K_V": 1333.3333333333333
+    },
+    {
+      "Q_over_Kp": 0.012522226952841296,
+      "Q_over_Kp_upper": 0.012522261798753343,
+      "p_H2_Pa": 400000,
+      "p_NH3_Pa": 1200,
+      "vacancy_odds_per_K_V": 666.6666666666666
+    }
+  ],
+  "grid_role": [
+    "bound_shared_b_psi_g_psi",
+    "check_assumptions"
+  ],
+  "inference": "conditional_model_class_exclusion_only",
+  "matched_trajectory": [
+    {
+      "Q_over_Kp": 0.006975466562243685,
+      "Q_over_Kp_upper": 0.006975485973047788,
+      "p_H2_Pa": 250000,
+      "p_NH3_Pa": 442.5344830556333,
+      "vacancy_odds_per_K_V": 893.2291666666665
+    },
+    {
+      "Q_over_Kp": 0.006975466562243683,
+      "Q_over_Kp_upper": 0.006975485973047786,
+      "p_H2_Pa": 306250,
+      "p_NH3_Pa": 600.0,
+      "vacancy_odds_per_K_V": 893.2291666666666
+    },
+    {
+      "Q_over_Kp": 0.006975466562243679,
+      "Q_over_Kp_upper": 0.006975485973047782,
+      "p_H2_Pa": 400000,
+      "p_NH3_Pa": 895.6268221574343,
+      "vacancy_odds_per_K_V": 893.2291666666669
+    }
+  ],
+  "material": "Ni/LaN",
+  "max_Q_over_Kp": 0.047105966162065895,
+  "p_N2_Pa": 100000,
+  "p_NH3_Pa": "600*(p_H2_Pa/306250)^(3/2)",
+  "protocol_id": "oed2",
+  "reagents": {
+    "alternative": "subtract_and_propagate_error",
+    "batch_residual_15N_atom_percent_max": 0.0087,
+    "depleted_14NH3": {
+      "atom_percent_14N": 99.99,
+      "catalog": "608777"
+    },
+    "enriched_15N2": {
+      "atom_percent_15N_min": 99.8,
+      "catalog": "917540"
+    },
+    "per_cylinder": [
+      "acid_trap_15N2",
+      "quantify_15NH3_blank",
+      "quantify_NOx_blank"
+    ],
+    "supplier": "Sigma-Aldrich"
+  },
+  "schema": "formalchemgen.oed_protocol@3",
+  "ssitka": {
+    "alternative_HR_MS": {
+      "calibrate_crosstalk_m_z": {
+        "14NH2D": 18.0328,
+        "H2O": 18.0106
+      },
+      "resolution_min": 2500
+    },
+    "calibrated_isotopologue_selective_IR": [
+      "CRDS",
+      "QCL"
+    ],
+    "channels": [
+      28,
+      29,
+      30,
+      "14NH3",
+      "15NH3"
+    ],
+    "function": "isotope_balance",
+    "jacobian": "Five columns, five rows per calibration or time point, unit L2 column norms.",
+    "low_NH3_anchor_Pa": 300,
+    "steps": [
+      "15N2_switch",
+      "integrate_full_transient",
+      "verify_steady_dot_L15_zero",
+      "full_column_rank_scaled_Jacobian",
+      "calibrate_condition_number_limit",
+      "independent_total_rate_at_low_NH3_anchor"
+    ]
+  },
+  "stage": "design",
+  "thermodynamics": "NIST_Shomate_1_bar_ideal_partial_pressures",
+  "unmet_assumptions": "withhold_exclusion"
+}

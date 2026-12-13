@@ -1,0 +1,43 @@
+{
+  "audit": {
+    "doi": "10.1038/s41560-022-01177-5",
+    "locator": "Nature Energy 8(2), 138-148 (2023; online Dec 2022)",
+    "observations": [
+      {
+        "conditions_si": {
+          "proton_donor": "ethanol vs ethanol-free",
+          "technique": "cryo-TEM / cryo-EM"
+        },
+        "conversion": "7-9 nm = [7e-9, 9e-9] m; 40-60 nm = [40e-9, 60e-9] m.",
+        "not_publicly_tabulated_fields": [
+          "exact_FE_vs_thickness_table",
+          "crystalline_Li3N_Li2O_LiF_fraction_table",
+          "replicate_error_bars"
+        ],
+        "quantity": "sei_thickness_cryo_em_no_ethanol_vs_ethanol",
+        "raw_values": {
+          "no_ethanol_nm": [
+            "7",
+            "9"
+          ],
+          "with_ethanol_Ar_nm": [
+            "40",
+            "60"
+          ]
+        },
+        "replicates": null,
+        "reported_plus_minus": null,
+        "uncertainty_type": "publicly_reported_range_paywalled_primary_table",
+        "unit": "m",
+        "verbatim_excerpt": "Without ethanol, the formed SEI is thin, uniform, and conformal (~7-9 nm), passivating Li metal and blocking N2 fixation; introducing ethanol disrupts passivation and produces a thicker, disordered SEI (~40-60 nm) that sustains continuous N2 fixation."
+      }
+    ],
+    "pmcid": null,
+    "pmid": null,
+    "source_group": "steinberg2023_cryoem_linrr_sei",
+    "verification_status": "verified_crossref_and_public_excerpts_paywalled_fulltext"
+  },
+  "audit_row": "| 9 | `obs_steinberg2023_cryoem_sei_thickness` | Steinberg et al., *Nat. Energy* 2023 (`10.1038/s41560-022-01177-5`) | `DynamicInterfaceAndNonCHE.lean` | `sei_thickness` (`m`) | $[7,9]\\text{ nm}$ (no EtOH) vs $[40,60]\\text{ nm}$ (with EtOH) | `assumed` / `hard_bound` | **Tier 2** |",
+  "observation_id": "obs_steinberg2023_cryoem_sei_thickness",
+  "provenance": "lab_measured_literature"
+}

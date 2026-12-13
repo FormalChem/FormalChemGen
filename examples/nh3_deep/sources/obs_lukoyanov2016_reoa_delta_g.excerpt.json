@@ -1,0 +1,48 @@
+{
+  "audit": {
+    "doi": "10.1021/jacs.6b06362",
+    "locator": "JACS 138(4), 1320-1327 (2016) [PMC4773049]; JACS 138(33), 10674-10683 (2016) [PMC5024552]; Inorg. Chem. 56(4), 2233-2240 (2017) [PMC5444871]; JACS 142(52), 21679-21690 (2020) [PMC7783777]",
+    "observations": [
+      {
+        "conditions_si": {
+          "Fe_protein_uM": 75,
+          "MoFe_uM": 50,
+          "turnover_time_s": [
+            20,
+            25
+          ]
+        },
+        "not_publicly_tabulated_fields": [
+          "exact_Kre_error_bar"
+        ],
+        "quantity": "re_oa_equilibrium_free_energy_wt",
+        "raw_values": [
+          "-2"
+        ],
+        "replicates": null,
+        "reported_plus_minus": null,
+        "uncertainty_type": "approximate_freeze_quench_fit",
+        "unit": "kcal*mol^-1",
+        "verbatim_excerpt": "Relative populations of E4(2N2H)/E4(4H) freeze-trapped during WT turnover furthermore show that the reversible re/oa equilibrium between [E4(4H) + N2] and [E4(2N2H) + H2] is ~ thermoneutral (Delta_re G(0) ~ -2 kcal/mol) (PMC5024552)."
+      }
+    ],
+    "pmcid": "PMC5024552",
+    "related_dois": [
+      "10.1073/pnas.1315852110",
+      "10.1021/jacs.5b11650",
+      "10.1021/acs.inorgchem.6b02899",
+      "10.1021/jacs.0c07914"
+    ],
+    "related_pmcids": [
+      "PMC3799348",
+      "PMC4773049",
+      "PMC5444871",
+      "PMC7783777"
+    ],
+    "source_group": "lukoyanov2016_2020_nitrogenase_reoa_kie",
+    "verification_status": "verified_pmc_fulltext_xml"
+  },
+  "audit_row": "| 3 | `obs_lukoyanov2016_reoa_delta_g` | Lukoyanov et al., *JACS* 2016b (`10.1021/jacs.6b06362`, `PMC5024552`) | `NitrogenaseFeMoCo.lean` | `re_oa_delta_g` (`kJ*mol^-1`) | $\\approx -8.4\\text{ kJ mol}^{-1}$ ($-2\\text{ kcal mol}^{-1}$, conservative $\\pm 8.4$) | `assumed` / `hard_bound` | **Tier 2** |",
+  "observation_id": "obs_lukoyanov2016_reoa_delta_g",
+  "provenance": "lab_measured_literature"
+}

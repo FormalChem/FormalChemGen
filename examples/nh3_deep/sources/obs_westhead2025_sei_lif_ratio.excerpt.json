@@ -1,0 +1,64 @@
+{
+  "audit": {
+    "doi": "10.1021/jacs.5c03389",
+    "locator": "J. Mater. Chem. A 11(24), 12746-12758 (2023) [PMC10281334]; JACS 147(33), 29687-29701 (2025) [PMC12371868]",
+    "observations": [
+      {
+        "conditions_si": {
+          "EtOH_scan_mM": [
+            0,
+            17,
+            26,
+            34,
+            86
+          ],
+          "P_N2": [
+            100000,
+            100000,
+            "Pa"
+          ],
+          "Q_C": -10,
+          "electrolyte": "1 M LiNTf2/THF",
+          "j_applied": [
+            -20,
+            -20,
+            "A*m^-2"
+          ]
+        },
+        "not_publicly_tabulated_fields": [
+          "pointwise_FE_volcano_values_Fig1b",
+          "quantitative_diffusion_permeability_coefficients"
+        ],
+        "quantity": "sei_lif_to_organic_f_ratio_and_thickness_vs_ethanol",
+        "raw_values": {
+          "0mM_EtOH_LiF_pct": "56",
+          "0mM_EtOH_SEI_thickness_um": "60",
+          "0mM_EtOH_orgF_pct": "44",
+          "17mM_EtOH_LiF_pct": "81",
+          "17mM_EtOH_orgF_pct": "19"
+        },
+        "replicates": 2,
+        "reported_plus_minus": {
+          "0mM_EtOH_LiF_pct": "3"
+        },
+        "uncertainty_type": "reported_error_bar_partial",
+        "unit": "1",
+        "verbatim_excerpt": "0 mM EtOH forms ~60 um SEI with isolated dead Li; XPS F 1s LiF:organic-F shifts from 56 +/- 3 : 44 +/- 3 (n=2) at 0 mM EtOH to 81:19 at 17 mM EtOH; ToF-SIMS NTf2- penetration and bulk Li2O/LiOH rise monotonically with EtOH concentration; metallic Li0 observed only at 0 mM EtOH (Westhead 2025, PMC12371868)."
+      }
+    ],
+    "pmcid": "PMC12371868",
+    "related_dois": [
+      "10.1039/d2ta07686a",
+      "10.1038/s41570-023-00462-5",
+      "10.1021/acsenergylett.2c02792"
+    ],
+    "related_pmcids": [
+      "PMC10281334"
+    ],
+    "source_group": "westhead2023_2025_sei_solvation_ethanol",
+    "verification_status": "verified_pmc_fulltext_xml"
+  },
+  "audit_row": "| 10 | `obs_westhead2025_sei_lif_ratio` | Westhead et al., *JACS* 2025 (`10.1021/jacs.5c03389`, `PMC12371868`) | `DynamicInterfaceAndNonCHE.lean` | `sei_lif_fraction` (`1`) | $0.56 \\pm 0.03$ ($0\\text{ mM}$, $n=2$) $\\to 0.81$ ($17\\text{ mM}$ EtOH) | `reported_error_bar` / `expanded_uncertainty` (`k=2`) | **Tier 1/2** |",
+  "observation_id": "obs_westhead2025_sei_lif_ratio",
+  "provenance": "lab_measured_literature"
+}
