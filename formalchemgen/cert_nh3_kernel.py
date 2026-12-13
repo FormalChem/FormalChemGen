@@ -1,8 +1,13 @@
-"""Export closed proof terms for concrete joint tests and site equilibria."""
+"""Export proofs for explicit reductions of the Python rate laws.
+
+Lean checks the reduced equations, covers and bounds. The choice of reduction
+and the external Shomate interval are inputs, not derived from Python by Lean.
+"""
 from fractions import Fraction as Q
 from math import ceil
 
-from .joint_falsification import EXCLUDED, YE_FEED, encode, problems, verify_tree
+from .joint_falsification import Candidate, EXCLUDED, YE_FEED, encode, problems, solve_joint, verify_tree
+from .krawczyk_interval import I, iv
 from .nh3_thermal_models import equilibrium_kp
 
 _HEADER = """import Papers.NH3SynthesisDeepTheory.Statement
@@ -45,11 +50,32 @@ def _vector(items):
     return "![" + ", ".join(items) + "]"
 
 
-def _tree(node, targets):
+def _leaf_bound(name, lo, hi):
+    if name == "Nitrogenase":
+        return "    norm_num [InInterval, model]"
+    proof = """    have h := hx 0
+    obtain ⟨hlo, hhi⟩ := hs
+    norm_num [InInterval, root, CertTree.lower, CertTree.upper, model] at h ⊢
+"""
+    if name == "YeBulk":
+        return proof + "    constructor <;> linarith"
+    # 1-phi_V is strictly decreasing in K_V. The denominator is
+    # 1 + p_H2^(3/2) / p_NH3 * K_V with activities on a 1 bar basis.
+    lower = 1/(1+Q(3375, 4)*hi)
+    upper = 1/(1+Q(3375, 4)*lo)
+    return proof + f"""    have hp : 0 < 1 + 3375 / 4 * x 0 := by linarith
+    have hl : {_rat(lower)} ≤ 1 / (1 + 3375 / 4 * x 0) := (le_div_iff₀ hp).2 (by linarith)
+    have hu : 1 / (1 + 3375 / 4 * x 0) ≤ {_rat(upper)} := (div_le_iff₀ hp).2 (by linarith)
+    simp only [one_div] at hl hu
+    constructor <;> linarith only [hlo, hhi, hl, hu]"""
+
+
+def _tree(name, node, targets, lower, upper):
     """Emit the dependent proof in preorder, matching successive tactic goals."""
     if "axis" in node:
-        l, pl = _tree(node["left"], targets)
-        r, pr = _tree(node["right"], targets)
+        cut = Q(node["cut"])
+        l, pl = _tree(name, node["left"], targets, lower, cut)
+        r, pr = _tree(name, node["right"], targets, cut, upper)
         expr = f"(.split 0 {_rat(node['cut'])}\n    {l}\n    {r})"
         return expr, "  refine ⟨by decide +kernel, by decide +kernel, ?_, ?_⟩\n"+pl+pr
 
@@ -65,9 +91,7 @@ def _tree(node, targets):
     args = f"{u.numerator} {u.denominator} {v.numerator} {v.denominator} {offset}"
     proof = f"""  refine ⟨?_, ?_⟩
   · intro x hx
-    have h := hx 0
-    norm_num [InInterval, root, CertTree.lower, CertTree.upper, model] at h ⊢
-    constructor <;> linarith
+{_leaf_bound(name, lower, upper)}
   · rw [separated, Bool.or_eq_true]
     apply Or.{order}
     apply crossNat _ _ {args} <;> decide +kernel
@@ -76,14 +100,19 @@ def _tree(node, targets):
 
 
 def _exclusion(name, row, targets):
-    is_ye = name == "YeBulk"
+    is_ye = name in ("YeBulk", "YeFixedInhibition")
     k = len(targets)
-    (domain,) = row["root_box"].values()
-    # The ATP observation is one-sided. Intersect with its parameter range.
+    ((axis, domain),) = row["root_box"].items()
+    # Only clip a one-sided observation when the model component is the
+    # identity on that axis, so the upper bound is already implied by InBox.
+    for j, target in enumerate(targets):
+        if target.upper is None and (name, j, target.key, axis) != (
+                "Nitrogenase", 1, "atp_per_electron", "atp_per_electron"):
+            raise ValueError("cannot project this one-sided constraint")
     obs = _vector(_interval((t.reported.lower, domain[1] if t.upper is None else t.reported.upper))
                   for t in targets)
     delta = _vector(_rat(t.delta) for t in targets)
-    tree, proof = _tree(row["cert_tree"], targets)
+    tree, proof = _tree(name, row["cert_tree"], targets, *map(Q, domain))
     if is_ye:
         n, h, a = (Q(YE_FEED[k], 100000) for k in ("p_N2", "p_H2", "p_NH3"))
         ratio = a**2/(n*h**3*equilibrium_kp(YE_FEED["T_temp"]))
@@ -93,15 +122,19 @@ def _exclusion(name, row, targets):
 -- Conditional on the Shomate enclosure for s = (Q/Kp)/(1-Q/Kp).
 private noncomputable def model (s : ℝ) (x : Fin 1 → ℝ) : Fin 2 → ℝ :=
   ![-1 / 2 - x 0 / 8 + 3 * s, -2 * s]"""
+        if name == "YeFixedInhibition":
+            info = """-- Ye bulk sensitivity control, m=0, nu=2, K_H=16/9, K_NH3=500.
+-- x is K_V. The Shomate correction s is (Q/Kp)/(1-Q/Kp).
+private noncomputable def model (s : ℝ) (x : Fin 1 → ℝ) : Fin 2 → ℝ :=
+  ![3 * (1 / (1 + 3375 / 4 * x 0)) - 1 / 4 + 3 * s,
+    -2 * (1 / (1 + 3375 / 4 * x 0)) - 1 / 5 - 2 * s]"""
         model = "(model s)"
-        proof = proof.replace("    norm_num", "    obtain ⟨hlo, hhi⟩ := hs\n    norm_num")
     else:
         parameters = ""
         info = """-- H2 electron fraction, ATP/e (lower bound clipped to the root), HD/D2.
 -- Uncoupled 6e comparator without a hydrogen branch or coupled isotope exchange.
 private noncomputable def model (x : Fin 1 → ℝ) : Fin 3 → ℝ := ![0, x 0, 0]"""
         model = "model"
-        proof = proof.replace("    constructor <;> linarith\n", "")
     return _HEADER + f"""namespace NH3Deep.{name}
 {_CROSS}{info}
 
@@ -124,6 +157,14 @@ end NH3Deep.{name}
 """
 
 
+def fixed_inhibition_control(models):
+    """A slice of the Ye bulk box. Neither order alone excludes this slice."""
+    parent, = [m for m in models if m.name == "MvK_m0_nu2"]
+    fixed = dict(K_H=iv(Q(16, 9)), K_NH3=iv(500))
+    return Candidate("MvK_m0_nu2_fixed_inhibition", dict(K_V=I(Q(1, 5000), Q(1, 500))),
+                     lambda box: parent.predict(box | fixed))
+
+
 def export_certs(card, docs, legacy):
     sources = {}
     cases = {"ye2020_nilan_bulk_joint": ("weak_N_pure", "YeBulk"),
@@ -140,6 +181,14 @@ def export_certs(card, docs, legacy):
                 or "axis" not in row["cert_tree"] or not verify_tree(model, targets, row["cert_tree"])):
             raise ValueError("no verified multibox exclusion")
         sources[name+".lean"] = _exclusion(name, row, targets)
+        if name == "YeBulk":
+            # An additional conditional slice illustrates why joint fitting
+            # matters even when the wider box contains a shared witness.
+            control = fixed_inhibition_control(models)
+            result = solve_joint(control, targets)
+            if result["verdict"] != EXCLUDED:
+                raise ValueError("no joint fixed-inhibition certificate")
+            sources["YeFixedInhibition.lean"] = _exclusion("YeFixedInhibition", result, targets)
     sources["Electride.lean"] = _electride(contraction_inputs())
     return sources
 

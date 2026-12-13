@@ -42,15 +42,13 @@ theorem excluded  :
   refine ⟨by decide +kernel, by decide +kernel, ?_, ?_⟩
   refine ⟨?_, ?_⟩
   · intro x hx
-    have h := hx 0
-    norm_num [InInterval, root, CertTree.lower, CertTree.upper, model] at h ⊢
+    norm_num [InInterval, model]
   · rw [separated, Bool.or_eq_true]
     apply Or.inl
     apply crossNat _ _ 0 1 9 40 0 <;> decide +kernel
   refine ⟨?_, ?_⟩
   · intro x hx
-    have h := hx 0
-    norm_num [InInterval, root, CertTree.lower, CertTree.upper, model] at h ⊢
+    norm_num [InInterval, model]
   · rw [separated, Bool.or_eq_true]
     apply Or.inl
     apply crossNat _ _ 0 1 9 40 0 <;> decide +kernel

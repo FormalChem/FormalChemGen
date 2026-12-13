@@ -81,11 +81,14 @@ def physics():
     assert deep.evaluate_nitrogenase_lt(uncoupled=True)["electrons_per_n2"] == iv(6)
     d = deep.evaluate_dynamic_sei_and_non_che(
         L0=3, D=2, t=4, eta=Q(1, 4), h=Q(1, 10), Q_N=100, Q_tot=125, Q_rec=90,
-        a1=2, a2=1, mu1=1, mu2=4, alpha1=2, alpha2=5, c1=3, c2=6, theta=1)
+        a1=2, a2=1, mu1=1, mu2=4, alpha1=2, alpha2=5, c1=3, c2=6, theta=1,
+        delta_g_convert=-2, delta_g_regenerate=1)
     assert d["sei_thickness"] == iv(5) and d["proton_supply"] == iv(Q(1, 6))
     assert d["cumulative_fe"] == d["cumulative_fe_bound"] == iv(Q(18, 25))
     assert [d[k] for k in ("mu_eff", "alpha_eff", "c_eff")] == list(map(iv, (3, 4, 5)))
     assert d["delta_phi_second_derivative"].upper < 0 and d["apparent_ea"] == d["ea_lower_bound"]
+    assert d["looping_exergonic"] == iv(1) and d["imide_amide_stage_sum"] == iv(-3)
+    assert d["imide_amide_exergonic"] == iv(0)
     for k in ("imide", "imide_amide"):
         assert [d[f"{k}_net_{s}"] for s in ("N2", "H2", "NH3")] == list(map(iv, (-1, -3, 2)))
     rejects(deep.evaluate_dynamic_sei_and_non_che, lambda_=0)
@@ -142,6 +145,16 @@ def joint_results(card, docs):
 
 def fail_closed(card, docs):
     name, _, _, ts, models = next(joint.problems(docs, demo.LEGACY))
+    # Same material and condition. A single-observable search can fit each
+    # order separately, but no common K_V fits both at this fixed inhibition.
+    control = kernel.fixed_inhibition_control(models)
+    for target in ts:
+        row = joint.solve_joint(control, [target])
+        assert joint.verify_witness(control, [target], row["witness"])
+    cover = joint.solve_joint(control, ts)
+    assert cover["verdict"] == joint.EXCLUDED and joint.verify_tree(control, ts, cover["cert_tree"])
+    partial = joint.solve_joint(control, ts, max_param_boxes=cover["parameter_evaluations"]-1)
+    assert partial["verdict"] == joint.UNKNOWN and "cert_tree" not in partial
     m = models[0]
     tree = card["groups"][name]["results"][0]["cert_tree"]
     assert not joint.verify_tree(m, ts, tree | {"cut": "5"})
@@ -230,7 +243,7 @@ def trajectories(records):
 def lean_check(root):
     directory = demo.HERE / "joint_results/lean_kernel_certs"
     files = sorted(directory.glob("*.lean"))
-    assert {p.stem for p in files} == {"Electride", "YeBulk", "Nitrogenase"}
+    assert {p.stem for p in files} == {"Electride", "YeBulk", "YeFixedInhibition", "Nitrogenase"}
     for p in files:
         s = p.read_text()
         assert s.startswith("import Papers.NH3SynthesisDeepTheory.Statement\n")

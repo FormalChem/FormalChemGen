@@ -177,14 +177,17 @@ def evaluate_dynamic_sei_and_non_che(
     Q_N=None, Q_tot=None, Q_rec=None,
     a1=1, a2=1, b1=0, b2=0, mu1=0, mu2=0, alpha1=0, alpha2=0, c1=0, c2=0,
     E=0, delta_pH=0, U_eq0=0, mu_eq=0, alpha_eq=0, c_eq=0, E_max=1,
-    delta_g1=-1, delta_g2=-1, theta=0, delta_phi_max=1, lambda_=1, gamma=1, Ea0=1,
+    delta_g1=-1, delta_g2=-1, delta_g_convert=-1, delta_g_regenerate=-1,
+    theta=0, delta_phi_max=1, lambda_=1, gamma=1, Ea0=1,
 ) -> dict[str, I]:
     """Parabolic SEI, two affine barriers, chemical looping and promotion.
 
     j_nh3 is normalized by its constant positive prefactor. h counts lost
     product only. Supply all three charges to evaluate recovered FE as well
     as its upper bound. The field optimization is at zero pH shift. The
-    stage energies may refer to different temperatures and pressures. Their
+    first stage is common. The imide release uses delta_g2, the amide route
+    uses two conversion and two regeneration steps. Stage energies may
+    refer to different temperatures and pressures. Their
     sum differs from a single-condition reaction energy by interstage work.
     """
     initial = _param(L0, "L0", _POS)
@@ -239,12 +242,17 @@ def evaluate_dynamic_sei_and_non_che(
     obs.update(hydride_imide_amide_cycles())
     g1, g2 = iv(delta_g1), iv(delta_g2)
     worst = I(max(g1.lower, g2.lower), max(g1.upper, g2.upper))
+    convert, regenerate = iv(delta_g_convert), iv(delta_g_regenerate)
+    stages = (g1, convert, regenerate)
+    worst_amide = I(max(g.lower for g in stages), max(g.upper for g in stages))
     coverage = _param(theta, "theta", _UNIT)
     saturation = _param(lambda_, "lambda_", _POS)
     amplitude = _param(delta_phi_max, "delta_phi_max", _POS)
     coupling = _param(gamma, "gamma", _POS)
     phi = amplitude*hull(x/(1+saturation*x) for x in (coverage.lower, coverage.upper))
     obs.update(looping_max_delta_g=worst, looping_exergonic=_positive(-worst),
+               imide_stage_sum=g1+g2, imide_amide_stage_sum=g1+2*convert+2*regenerate,
+               imide_amide_max_delta_g=worst_amide, imide_amide_exergonic=_positive(-worst_amide),
                delta_phi=phi, delta_phi_second_derivative=-2*saturation*amplitude/(1+saturation*coverage)**3,
                apparent_ea=iv(Ea0)-coupling*phi, ea_lower_bound=iv(Ea0)-coupling*amplitude/(1+saturation))
     return obs
