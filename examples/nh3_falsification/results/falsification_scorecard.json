@@ -14,13 +14,21 @@
     "inconclusive": 0,
     "inconsistent_at_coverage": 12
   },
+  "exclusion_scope_counts": {
+    "loss_threshold_conditional": 1,
+    "mechanism_family_unconditional": 0,
+    "necessity_conditional": 3,
+    "point_parameter_scenario": 32,
+    "restricted_rate_law": 2,
+    "zero_signal_null": 2
+  },
   "family_extension": {
     "downstream_enum_update_required": true,
     "families": [
       "nh3_thermal",
       "nh3_electro"
     ],
-    "producer": "FormalChemGen@0.4.0"
+    "producer": "FormalChemGen@0.4.1"
   },
   "observations": [
     {
@@ -29,8 +37,9 @@
       "comparisons": [
         {
           "cert_id": "obs_andersen2019_aq_enrr_conc_upper__high_selectivity_aqueous_CHE",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "high_selectivity_aqueous_CHE",
-          "mechanism_ref_id": "fcg:c5c20621117dd87fb222100941169823b7ac0a3f1c761c592dc817feafd21738",
+          "mechanism_ref_id": "fcg:9f2de5bd2f618d6fd89235c4b503fd80f061d7051c1f7e7bb29b1cec04c1dbdf",
           "model_interval": [
             "408744/25",
             "408744/25"
@@ -39,11 +48,12 @@
         },
         {
           "cert_id": "obs_andersen2019_aq_enrr_conc_upper__HER_dominated_aqueous_CHE",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "HER_dominated_aqueous_CHE",
-          "mechanism_ref_id": "fcg:a7f9e43ab7b42e02680ca0b096a1cded8d977f4d8d7271e4a76c14ff98ebdb76",
+          "mechanism_ref_id": "fcg:09a208288de3f7016e6bb9930f96f1ac426c62202ce12730ff278ee7e02f11e7",
           "model_interval": [
-            "51093/31250",
-            "51093/31250"
+            "51093/62500",
+            "51093/62500"
           ],
           "verdict": "consistent"
         }
@@ -53,13 +63,15 @@
       "verdict": "falsified_hard_bound"
     },
     {
+      "assumed_charge_min_C": "1.275",
       "bound_interpretation": "hard_bound",
       "certificates_untouched": true,
       "comparisons": [
         {
           "cert_id": "obs_andersen2019_aq_enrr_fe_upper__high_selectivity_aqueous_CHE",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "high_selectivity_aqueous_CHE",
-          "mechanism_ref_id": "fcg:c5c20621117dd87fb222100941169823b7ac0a3f1c761c592dc817feafd21738",
+          "mechanism_ref_id": "fcg:9f2de5bd2f618d6fd89235c4b503fd80f061d7051c1f7e7bb29b1cec04c1dbdf",
           "model_interval": [
             "30/31",
             "30/31"
@@ -68,11 +80,12 @@
         },
         {
           "cert_id": "obs_andersen2019_aq_enrr_fe_upper__HER_dominated_aqueous_CHE",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "HER_dominated_aqueous_CHE",
-          "mechanism_ref_id": "fcg:a7f9e43ab7b42e02680ca0b096a1cded8d977f4d8d7271e4a76c14ff98ebdb76",
+          "mechanism_ref_id": "fcg:09a208288de3f7016e6bb9930f96f1ac426c62202ce12730ff278ee7e02f11e7",
           "model_interval": [
-            "3/20003",
-            "3/20003"
+            "3/40003",
+            "3/40003"
           ],
           "verdict": "consistent"
         }
@@ -87,8 +100,9 @@
       "comparisons": [
         {
           "cert_id": "obs_dahl2000_ru_b5_beta_h2__negligible_H_competition",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "negligible_H_competition",
-          "mechanism_ref_id": "fcg:9169390f791a07579150aef034c5209a48b444b40723bffaac5b96214ffed4de",
+          "mechanism_ref_id": "fcg:7ceb6fefec546e1de6325cde0f3d155761cf52b5ed3d3fe8a410f6a47babb99b",
           "model_interval": [
             "-86602540378443864677/10086602540378443864677",
             "-21650635094610966169/2521650635094610966169"
@@ -97,8 +111,9 @@
         },
         {
           "cert_id": "obs_dahl2000_ru_b5_beta_h2__H_poisoned_direct",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "H_poisoned_direct",
-          "mechanism_ref_id": "fcg:54df12c20e564cf5adb9a2ad830c9f5887a3c77f5e6354aa2f06c7c101d66a9a",
+          "mechanism_ref_id": "fcg:4afe045d8faad092d4343560bf321dad715a627945a8f77c5abec55dcb835f8b",
           "model_interval": [
             "-1/2",
             "-1/2"
@@ -107,8 +122,9 @@
         },
         {
           "cert_id": "obs_dahl2000_ru_b5_beta_h2__H_poisoned_assisted",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "H_poisoned_assisted",
-          "mechanism_ref_id": "fcg:effa00418d863cd9bb13d107da215fd0f74e6056b9d1ebdbca2368a2c9681634",
+          "mechanism_ref_id": "fcg:f04dffef9a8d4d3815b72d457df8f378806058df5872dcc07649cf1ce2f4037f",
           "model_interval": [
             "-7/16",
             "-7/16"
@@ -117,6 +133,8 @@
         }
       ],
       "observation_id": "obs_dahl2000_ru_b5_beta_h2",
+      "primary_data_doi": "10.1038/ncomms7731",
+      "proxy_source": "Kitano 2015 Table 3 (DOI 10.1038/ncomms7731) supplies the Ru powder and Ru/MgO control values. Dahl 2000 supports the negative sign only.",
       "quantity": "beta_H2",
       "verdict": "inconsistent_at_coverage"
     },
@@ -126,18 +144,20 @@
       "comparisons": [
         {
           "cert_id": "obs_du2022_linrr_highfe__bulk_loss_8_percent",
+          "exclusion_scope": "loss_threshold_conditional",
           "hypothesis": "bulk_loss_8_percent",
-          "mechanism_ref_id": "fcg:382e52ffbe7c1bf07d23cfb69b9453e09f10ea85fb198161d51434260fff168d",
+          "mechanism_ref_id": "fcg:e21386ac1c912b8a00aebba7d73966c9717a59a885dd9eec316632a7569f014f",
           "model_interval": [
-            "0",
-            "25/27"
+            "4500/4861",
+            "4500/4861"
           ],
           "verdict": "inconsistent_at_coverage"
         },
         {
           "cert_id": "obs_du2022_linrr_highfe__unthrottled_HER",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "unthrottled_HER",
-          "mechanism_ref_id": "fcg:fd09788bc13e3614210a4ed9392799562520f444b2dd6d8cf8bd2f9cb081a953",
+          "mechanism_ref_id": "fcg:50301830350f69007161d85e1de95e302ce75577a4416be32fb049f5a70b1ffd",
           "model_interval": [
             "9/11",
             "9/11"
@@ -146,11 +166,12 @@
         },
         {
           "cert_id": "obs_du2022_linrr_highfe__low_loss_alloy",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "low_loss_alloy",
-          "mechanism_ref_id": "fcg:945225d77f71b043fddeb877ae956a662c43af2ebea9887552d36be2936b2657",
+          "mechanism_ref_id": "fcg:3a1edd5814779be1974dc5b0120a2ebcef6a44d0588b237ab9afd16a7c4f166c",
           "model_interval": [
-            "889390591922356687105650/907803403760803820847763",
-            "14230249470757706993999550/14524854460172861133879541"
+            "45/46",
+            "45/46"
           ],
           "verdict": "consistent"
         }
@@ -165,8 +186,9 @@
       "comparisons": [
         {
           "cert_id": "obs_fu2023_hor_flow_fe__sacrificial_anode_required",
+          "exclusion_scope": "necessity_conditional",
           "hypothesis": "sacrificial_anode_required",
-          "mechanism_ref_id": "fcg:cb845b8226e4eabb087907a201daa5328715c491888c93d051572324abdbb8bb",
+          "mechanism_ref_id": "fcg:60e93e0e903b06e1abc143653569ddd71d1f772fdbf30849379a9bcaf14ee898",
           "model_interval": [
             "0",
             "0"
@@ -175,11 +197,12 @@
         },
         {
           "cert_id": "obs_fu2023_hor_flow_fe__permissive_alloy",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "permissive_alloy",
-          "mechanism_ref_id": "fcg:cf2ccc120a82cacea11219021f5eb5d761edf3017e36326019669e031f552cd1",
+          "mechanism_ref_id": "fcg:e4aaa1843d19b33d1df19f9f310464b543222b9d5f2e63640921bb971caaf696",
           "model_interval": [
-            "5929270612815711247371/11921041225631422494742",
-            "94868329805051379959997/95868329805051379959997"
+            "30/61",
+            "30/31"
           ],
           "verdict": "consistent"
         }
@@ -194,8 +217,9 @@
       "comparisons": [
         {
           "cert_id": "obs_goodwin2024_fe210_theta_nhx__zero_NHx",
+          "exclusion_scope": "zero_signal_null",
           "hypothesis": "zero_NHx",
-          "mechanism_ref_id": "fcg:25082b401d11b29d153a80d08ae354a1d9511f6fbb784997477f86d5fe26f248",
+          "mechanism_ref_id": "fcg:1cdae34f06dd1d409506936f0d09fe5629cc2d93e6a3d421073fab25d1622c5d",
           "model_interval": [
             "0",
             "0"
@@ -204,8 +228,9 @@
         },
         {
           "cert_id": "obs_goodwin2024_fe210_theta_nhx__accumulated_NHx",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "accumulated_NHx",
-          "mechanism_ref_id": "fcg:ae6069ad8d247a1a478ddda0d1ca7fd305dd72a62f57ef2802f8f258df25d508",
+          "mechanism_ref_id": "fcg:121de1895d70796682bf0389d0a4afcda438154097d1a3c8b7432b16161af3e9",
           "model_interval": [
             "2193792239930007031639/10000000000000000000000",
             "442132864284556298441/2000000000000000000000"
@@ -223,8 +248,9 @@
       "comparisons": [
         {
           "cert_id": "obs_goodwin2024_ru1013_theta_n__N_saturated",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "N_saturated",
-          "mechanism_ref_id": "fcg:e16c30af56def7f4e8e941b3b5bf2887a3055b65d9f842ec1c2ab2f9fda7c322",
+          "mechanism_ref_id": "fcg:5ad1caf143e9f2de1eb70fdcfdad1b9844383ba6cc03e64241f7d76e7679714f",
           "model_interval": [
             "79621104100217830704278799122523811154707805499/80640789897948556635619639520000000000000000000",
             "9952638014904894169567695020349530525410735642141/10080098737243569579452454930000000000000000000000"
@@ -233,8 +259,9 @@
         },
         {
           "cert_id": "obs_goodwin2024_ru1013_theta_n__clean",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "clean",
-          "mechanism_ref_id": "fcg:25082b401d11b29d153a80d08ae354a1d9511f6fbb784997477f86d5fe26f248",
+          "mechanism_ref_id": "fcg:1cdae34f06dd1d409506936f0d09fe5629cc2d93e6a3d421073fab25d1622c5d",
           "model_interval": [
             "17726893149443663/10000000000000000000000",
             "17726959951704389/10000000000000000000000"
@@ -252,8 +279,9 @@
       "comparisons": [
         {
           "cert_id": "obs_hodgetts2026_gali_alloy_fe__bulk_deposition_required",
+          "exclusion_scope": "necessity_conditional",
           "hypothesis": "bulk_deposition_required",
-          "mechanism_ref_id": "fcg:8206fecfeddb1eb45c446a3ee89874356d535332e72066aecd34ca9a48f78f8b",
+          "mechanism_ref_id": "fcg:995d4657ab7a2a6c3b315ea0b08e163b79ad63347d931d10458d017885634978",
           "model_interval": [
             "0",
             "0"
@@ -262,17 +290,25 @@
         },
         {
           "cert_id": "obs_hodgetts2026_gali_alloy_fe__alloy_window_witness",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "alloy_window_witness",
-          "mechanism_ref_id": "fcg:0e8c40c938048c53a6fdf2099cb019d65df82b8cc5feed96d0e40cae81920b32",
+          "mechanism_ref_id": "fcg:3831dd727bcf337a046e3cd6c6f1d630a67e40314692d0cdd22859f3a841bd55",
           "model_interval": [
-            "2142301090238104327137400/2207728948306247482417203",
-            "214230109023810432718400/220772894830624748246473"
+            "75/79",
+            "75/79"
           ],
           "verdict": "consistent"
         }
       ],
       "observation_id": "obs_hodgetts2026_gali_alloy_fe",
       "quantity": "faradaic_efficiency",
+      "underpotential_premise": "Requires preexisting_bulk_li=false and iR-corrected U_eff(t) > U_eq_bulk throughout. Full potential history unavailable. Numerical offsets are hypothetical.",
+      "unspecified_conditions": [
+        "T_temp",
+        "P_total",
+        "delta_U_V",
+        "effective_potential_history"
+      ],
       "verdict": "inconsistent_at_coverage"
     },
     {
@@ -281,8 +317,9 @@
       "comparisons": [
         {
           "cert_id": "obs_hunter2013_co3mo3n_inie__zero_exchange",
+          "exclusion_scope": "zero_signal_null",
           "hypothesis": "zero_exchange",
-          "mechanism_ref_id": "fcg:d4bd6574ada46e4ccc3fc28c5f9a87b4ca1429ba012b922537723aba9ccaa4f5",
+          "mechanism_ref_id": "fcg:80dd57e485bbaf0d184b88f4adc8f8554bfcb8093171da0b2a04d2f5b34dd655",
           "model_interval": [
             "0",
             "0"
@@ -291,8 +328,9 @@
         },
         {
           "cert_id": "obs_hunter2013_co3mo3n_inie__mobile_lattice",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "mobile_lattice",
-          "mechanism_ref_id": "fcg:de926b83ad958fc531b5e629e11083d5a3a4126e8ccbf94940400a68f9d34d5e",
+          "mechanism_ref_id": "fcg:a2571f09bcc06f8858a9aa9284c22807f8f0d54e7eb933afd5a714ca8d5723f7",
           "model_interval": [
             "1194424565238632918103/10000000000000000000000",
             "2498400555983274156733/20000000000000000000000"
@@ -310,8 +348,9 @@
       "comparisons": [
         {
           "cert_id": "obs_kitano2015_ru_c12a7_alpha_n2_assumed__weak_N_dissociation",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "weak_N_dissociation",
-          "mechanism_ref_id": "fcg:85594de123084a31d381ec8aaa8eaa25484562c23da585abec4e9217c91ae5c5",
+          "mechanism_ref_id": "fcg:368dd905cad20e91e19d29bd3413a925d1751a94d2e7e951d7b3ed7c2cdd878b",
           "model_interval": [
             "1",
             "1"
@@ -320,8 +359,9 @@
         },
         {
           "cert_id": "obs_kitano2015_ru_c12a7_alpha_n2_assumed__weak_N_assisted",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "weak_N_assisted",
-          "mechanism_ref_id": "fcg:ad81dc358011044c420815d050036e83a39c835ba4737efcd067c064f1a6a39f",
+          "mechanism_ref_id": "fcg:144925e33a36496f397b654e15da11404560e61a668fe7aa3e183ed67fde74a4",
           "model_interval": [
             "1",
             "1"
@@ -330,8 +370,9 @@
         },
         {
           "cert_id": "obs_kitano2015_ru_c12a7_alpha_n2_assumed__cage_buffer",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "cage_buffer",
-          "mechanism_ref_id": "fcg:37b824ad8225841575dcbf5fed6cc4fb99a948ffdf470a7eddb545fb21247c46",
+          "mechanism_ref_id": "fcg:f310374e8cb776099d3efd9a9d704a050fd90dab040792426b260fbec2643068",
           "model_interval": [
             "23/52",
             "23/52"
@@ -349,8 +390,9 @@
       "comparisons": [
         {
           "cert_id": "obs_kitano2015_ru_c12a7_beta_h2_assumed__weak_N_dissociation",
+          "exclusion_scope": "restricted_rate_law",
           "hypothesis": "weak_N_dissociation",
-          "mechanism_ref_id": "fcg:85594de123084a31d381ec8aaa8eaa25484562c23da585abec4e9217c91ae5c5",
+          "mechanism_ref_id": "fcg:368dd905cad20e91e19d29bd3413a925d1751a94d2e7e951d7b3ed7c2cdd878b",
           "model_interval": [
             "-12187223910367220693525807957/34469221265034678766384613034",
             "-2437444782073401917458654993/6893844253006992048272264738"
@@ -359,8 +401,9 @@
         },
         {
           "cert_id": "obs_kitano2015_ru_c12a7_beta_h2_assumed__weak_N_assisted",
+          "exclusion_scope": "restricted_rate_law",
           "hypothesis": "weak_N_assisted",
-          "mechanism_ref_id": "fcg:ad81dc358011044c420815d050036e83a39c835ba4737efcd067c064f1a6a39f",
+          "mechanism_ref_id": "fcg:144925e33a36496f397b654e15da11404560e61a668fe7aa3e183ed67fde74a4",
           "model_interval": [
             "-761234532028059498110938055/11489740421678226255461537678",
             "-2283703596083967388100281173/34469221265034960241361323690"
@@ -369,8 +412,9 @@
         },
         {
           "cert_id": "obs_kitano2015_ru_c12a7_beta_h2_assumed__cage_buffer",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "cage_buffer",
-          "mechanism_ref_id": "fcg:37b824ad8225841575dcbf5fed6cc4fb99a948ffdf470a7eddb545fb21247c46",
+          "mechanism_ref_id": "fcg:f310374e8cb776099d3efd9a9d704a050fd90dab040792426b260fbec2643068",
           "model_interval": [
             "25/26",
             "25/26"
@@ -388,8 +432,9 @@
       "comparisons": [
         {
           "cert_id": "obs_li2024_diglyme_300h_fe__THF_polymer_required",
+          "exclusion_scope": "necessity_conditional",
           "hypothesis": "THF_polymer_required",
-          "mechanism_ref_id": "fcg:cb845b8226e4eabb087907a201daa5328715c491888c93d051572324abdbb8bb",
+          "mechanism_ref_id": "fcg:60e93e0e903b06e1abc143653569ddd71d1f772fdbf30849379a9bcaf14ee898",
           "model_interval": [
             "0",
             "0"
@@ -398,11 +443,12 @@
         },
         {
           "cert_id": "obs_li2024_diglyme_300h_fe__permissive_alloy",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "permissive_alloy",
-          "mechanism_ref_id": "fcg:cf2ccc120a82cacea11219021f5eb5d761edf3017e36326019669e031f552cd1",
+          "mechanism_ref_id": "fcg:e4aaa1843d19b33d1df19f9f310464b543222b9d5f2e63640921bb971caaf696",
           "model_interval": [
-            "5929270612815711247371/11921041225631422494742",
-            "94868329805051379959997/95868329805051379959997"
+            "30/61",
+            "30/31"
           ],
           "verdict": "consistent"
         }
@@ -412,46 +458,56 @@
       "verdict": "inconsistent_at_coverage"
     },
     {
+      "assumed_partial_pressures_Pa": {
+        "p_H2": 56250,
+        "p_N2": 43700,
+        "p_NH3": 50
+      },
       "bound_interpretation": "standard_uncertainty",
+      "calibration": "Same-morphology beta fitted at the assumed feed. Only gamma held out.",
       "certificates_untouched": true,
       "comparisons": [
         {
           "cert_id": "obs_ye2020_nilan_bulk_beta_h2__single_metal",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "single_metal",
-          "mechanism_ref_id": "fcg:0453707a0e5655fff1900573a039c4b02781d63bac18a33e77bedb520dade07b",
+          "mechanism_ref_id": "fcg:9c13ea7d8299a500aa08480692fe1898ece1f83539cbf41f95d7dec5763a17a5",
           "model_interval": [
-            "-361686251342050825315075869/1057535571817158565272587834",
-            "-32880568303822202567755383/96139597437924305578691822"
+            "-17084353060532372826252093357708695097/59452022096919765697644960049773718642",
+            "-9706953316510128491322975077159457/33779366587863943000954794695836738"
           ],
           "verdict": "inconsistent_at_coverage"
         },
         {
           "cert_id": "obs_ye2020_nilan_bulk_beta_h2__single_metal_assisted",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "single_metal_assisted",
-          "mechanism_ref_id": "fcg:fada6e02463ec1f2d2d1a728052ac8914f0c7cb6e8c94d89201adeee61fd37cc",
+          "mechanism_ref_id": "fcg:9aa3d8524b2c0d864589ddf846d29020444b5f36dc8cb3b53f0eca32e50dbe9b",
           "model_interval": [
-            "-52201241520705756590294813/1057535571817158565272587834",
-            "-52201241520699159520528157/1057535571817167361365610042"
+            "314125187294547986905816168065509831/59452022096919765697644960049773718642",
+            "178489668864239121060735528578527/33779366587863943000954794695836738"
           ],
           "verdict": "inconsistent_at_coverage"
         },
         {
           "cert_id": "obs_ye2020_nilan_bulk_beta_h2__matched_direct",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "matched_direct",
-          "mechanism_ref_id": "fcg:a842697d04ed035585fbdab8f748eed295700019da04dedf985408e45352fe31",
+          "mechanism_ref_id": "fcg:a62798888c7cc3bd59dbc319e994a7a9d0b45abf266e686f28a2508e735acc93",
           "model_interval": [
-            "7/5",
-            "7/5"
+            "138267095654682796189/98762222104419140135",
+            "138267126237690796189/98762222104419140135"
           ],
           "verdict": "consistent"
         },
         {
           "cert_id": "obs_ye2020_nilan_bulk_beta_h2__matched_distal",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "matched_distal",
-          "mechanism_ref_id": "fcg:eba2698073249e8c55dd221ab8e17facf39484c1c8b1c602db7bc8a13741d400",
+          "mechanism_ref_id": "fcg:7371654ec23817853219c7f489499a672e88b18ff3300fdad16d320ea8759a48",
           "model_interval": [
-            "7/5",
-            "7/5"
+            "138267095654682796189/98762222104419140135",
+            "138267126237690796189/98762222104419140135"
           ],
           "verdict": "consistent"
         }
@@ -461,26 +517,34 @@
       "verdict": "inconsistent_at_coverage"
     },
     {
+      "assumed_partial_pressures_Pa": {
+        "p_H2": 56250,
+        "p_N2": 43700,
+        "p_NH3": 50
+      },
       "bound_interpretation": "standard_uncertainty",
+      "calibration": "Same-morphology beta fitted at the assumed feed. Only gamma held out.",
       "certificates_untouched": true,
       "comparisons": [
         {
           "cert_id": "obs_ye2020_nilan_bulk_gamma_nh3__matched_direct",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "matched_direct",
-          "mechanism_ref_id": "fcg:a842697d04ed035585fbdab8f748eed295700019da04dedf985408e45352fe31",
+          "mechanism_ref_id": "fcg:a62798888c7cc3bd59dbc319e994a7a9d0b45abf266e686f28a2508e735acc93",
           "model_interval": [
-            "-2",
-            "-2"
+            "-39504890880634856054/19752444420883828027",
+            "-39504886802900456054/19752444420883828027"
           ],
           "verdict": "consistent"
         },
         {
           "cert_id": "obs_ye2020_nilan_bulk_gamma_nh3__matched_distal",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "matched_distal",
-          "mechanism_ref_id": "fcg:eba2698073249e8c55dd221ab8e17facf39484c1c8b1c602db7bc8a13741d400",
+          "mechanism_ref_id": "fcg:7371654ec23817853219c7f489499a672e88b18ff3300fdad16d320ea8759a48",
           "model_interval": [
-            "-5/3",
-            "-5/3"
+            "-98762228221020740135/59257333262651484081",
+            "-98762215987817540135/59257333262651484081"
           ],
           "verdict": "consistent"
         }
@@ -490,46 +554,56 @@
       "verdict": "consistent"
     },
     {
+      "assumed_partial_pressures_Pa": {
+        "p_H2": 56250,
+        "p_N2": 43700,
+        "p_NH3": 50
+      },
       "bound_interpretation": "standard_uncertainty",
+      "calibration": "Same-morphology beta fitted at the assumed feed. Only gamma held out.",
       "certificates_untouched": true,
       "comparisons": [
         {
           "cert_id": "obs_ye2020_nilan_np_beta_h2__single_metal",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "single_metal",
-          "mechanism_ref_id": "fcg:0453707a0e5655fff1900573a039c4b02781d63bac18a33e77bedb520dade07b",
+          "mechanism_ref_id": "fcg:9c13ea7d8299a500aa08480692fe1898ece1f83539cbf41f95d7dec5763a17a5",
           "model_interval": [
-            "-361686251342050825315075869/1057535571817158565272587834",
-            "-32880568303822202567755383/96139597437924305578691822"
+            "-17084353060532372826252093357708695097/59452022096919765697644960049773718642",
+            "-9706953316510128491322975077159457/33779366587863943000954794695836738"
           ],
           "verdict": "inconsistent_at_coverage"
         },
         {
           "cert_id": "obs_ye2020_nilan_np_beta_h2__single_metal_assisted",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "single_metal_assisted",
-          "mechanism_ref_id": "fcg:fada6e02463ec1f2d2d1a728052ac8914f0c7cb6e8c94d89201adeee61fd37cc",
+          "mechanism_ref_id": "fcg:9aa3d8524b2c0d864589ddf846d29020444b5f36dc8cb3b53f0eca32e50dbe9b",
           "model_interval": [
-            "-52201241520705756590294813/1057535571817158565272587834",
-            "-52201241520699159520528157/1057535571817167361365610042"
+            "314125187294547986905816168065509831/59452022096919765697644960049773718642",
+            "178489668864239121060735528578527/33779366587863943000954794695836738"
           ],
           "verdict": "inconsistent_at_coverage"
         },
         {
           "cert_id": "obs_ye2020_nilan_np_beta_h2__matched_direct",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "matched_direct",
-          "mechanism_ref_id": "fcg:d993ef2f031f723cb20dd84ff2a040b58140f706f99e2c3ee66f4dc5bfea4750",
+          "mechanism_ref_id": "fcg:5a931c6b132a953772633ad74f25db406294b4fad6ee86eb360cfe1064405c0c",
           "model_interval": [
-            "6/5",
-            "6/5"
+            "118514651233798968162/98762222104419140135",
+            "118514681816806968162/98762222104419140135"
           ],
           "verdict": "consistent"
         },
         {
           "cert_id": "obs_ye2020_nilan_np_beta_h2__matched_distal",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "matched_distal",
-          "mechanism_ref_id": "fcg:16e0ed85f7ed6cdd8ed7ddf02e108ad42dd159d28928975b5edc6f3a65e72327",
+          "mechanism_ref_id": "fcg:77128ce9bae3f0608c1485a2347052862535bef06fa42ade0759115b2142b7b4",
           "model_interval": [
-            "6/5",
-            "6/5"
+            "118514651233798968162/98762222104419140135",
+            "118514681816806968162/98762222104419140135"
           ],
           "verdict": "consistent"
         }
@@ -539,26 +613,34 @@
       "verdict": "inconsistent_at_coverage"
     },
     {
+      "assumed_partial_pressures_Pa": {
+        "p_H2": 56250,
+        "p_N2": 43700,
+        "p_NH3": 50
+      },
       "bound_interpretation": "standard_uncertainty",
+      "calibration": "Same-morphology beta fitted at the assumed feed. Only gamma held out.",
       "certificates_untouched": true,
       "comparisons": [
         {
           "cert_id": "obs_ye2020_nilan_np_gamma_nh3__matched_direct",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "matched_direct",
-          "mechanism_ref_id": "fcg:d993ef2f031f723cb20dd84ff2a040b58140f706f99e2c3ee66f4dc5bfea4750",
+          "mechanism_ref_id": "fcg:5a931c6b132a953772633ad74f25db406294b4fad6ee86eb360cfe1064405c0c",
           "model_interval": [
-            "-28/15",
-            "-28/15"
+            "-553068474367755184756/296286666313257420405",
+            "-553068413201739184756/296286666313257420405"
           ],
           "verdict": "consistent"
         },
         {
           "cert_id": "obs_ye2020_nilan_np_gamma_nh3__matched_distal",
+          "exclusion_scope": "point_parameter_scenario",
           "hypothesis": "matched_distal",
-          "mechanism_ref_id": "fcg:16e0ed85f7ed6cdd8ed7ddf02e108ad42dd159d28928975b5edc6f3a65e72327",
+          "mechanism_ref_id": "fcg:77128ce9bae3f0608c1485a2347052862535bef06fa42ade0759115b2142b7b4",
           "model_interval": [
-            "-23/15",
-            "-23/15"
+            "-454306252263336044621/296286666313257420405",
+            "-454306191097320044621/296286666313257420405"
           ],
           "verdict": "consistent"
         }
@@ -568,5 +650,6 @@
       "verdict": "consistent"
     }
   ],
-  "proof_status": "not_run"
+  "proof_status": "not_run",
+  "scope_basis": "All comparisons including controls. Scope describes what a disjoint interval could exclude."
 }

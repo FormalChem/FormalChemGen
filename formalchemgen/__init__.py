@@ -10,7 +10,7 @@ from .schema import (
     RepairAttemptRecord, RepairReport,
 )
 
-__version__ = "0.4.0"
+__version__ = "0.4.1"
 
 # Keep the immutable models and diagram renderer usable without loading the solvers.
 _OPERATIONS = {

@@ -21,5 +21,12 @@
   "reported_plus_minus": "6",
   "source_group": "hodgetts2026",
   "uncertainty_type": "reported_error_bar",
-  "unit": "1"
+  "underpotential_premise": "Requires preexisting_bulk_li=false and iR-corrected U_eff(t) > U_eq_bulk throughout. Full potential history unavailable. Numerical offsets are hypothetical.",
+  "unit": "1",
+  "unspecified_conditions": [
+    "T_temp",
+    "P_total",
+    "delta_U_V",
+    "effective_potential_history"
+  ]
 }

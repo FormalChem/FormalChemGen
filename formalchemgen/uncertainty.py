@@ -116,6 +116,7 @@ _OBSERVABLES = {
 NH3_OBSERVABLE_UNITS = {
     "nh3_thermal": {
         "tof_nh3": "s^-1", "alpha_N2": "1", "beta_H2": "1", "gamma_NH3": "1", "rho_NIER": "1",
+        "K_p": "bar^-2", "reaction_quotient": "bar^-2", "beta_eq": "1",
         "kie_H2_D2": "1", "theta_N_total": "1", "theta_NHx": "1", "theta_H": "1",
         "nier_zero_h2_rate": "s^-1", "lattice_n15_fraction": "1", "fugacity_coeff_N2": "1",
         "phi_V": "1", "phi_H_minus": "1",

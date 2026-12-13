@@ -34,9 +34,9 @@ def _reaction(name, lhs, rhs, params=(), reversible=False):
 
 def _steps(kind):
     if kind in (DISSOCIATIVE, ASSOCIATIVE):
-        nrr = ("k_N", "a_N2", "alpha_N", "U", "E_N")
+        nrr = ("k_N", "a_N2", "c_H", "alpha_N", "U", "E_N")
         if kind == DISSOCIATIVE:
-            split = (_reaction("E2", {"N2*": 1, "*": 1}, {"N*": 2}, nrr),)
+            split = (_reaction("E2", {"N2*": 1, "*": 1}, {"N*": 2}, ("k_N", "a_N2")),)
         else:
             split = (
                 _reaction("E2", {"N2*": 1, "H_plus": 1, "e_minus": 1}, {"NNH*": 1}, nrr),
@@ -45,7 +45,8 @@ def _steps(kind):
         return (
             _reaction("E1", {"N2": 1, "*": 1}, {"N2*": 1}, ("a_N2",), True),
             *split,
-            _reaction("E4", {"N*": 1, "H_plus": 3, "e_minus": 3}, {"NH3": 1, "*": 1}),
+            _reaction("E4", {"N*": 1, "H_plus": 3, "e_minus": 3}, {"NH3": 1, "*": 1},
+                      ("k_N", "c_H", "alpha_N", "U", "E_N") if kind == DISSOCIATIVE else ()),
             _reaction("H1", {"H_plus": 1, "e_minus": 1, "*": 1}, {"H*": 1},
                       ("k_H", "c_H", "alpha_H", "U", "E_H"), True),
             _reaction("H2", {"H*": 1, "H_plus": 1, "e_minus": 1}, {"H2": 1, "*": 1}),
@@ -57,7 +58,7 @@ def _steps(kind):
         deposition = _reaction("A1", {"Li_plus": 6, "e_minus": 6, "Ga": 6}, {"Ga_Li": 6},
                                ("a_Li", "U", "U_eq_bulk"), True)
         nitridation = _reaction("A2", {"Ga_Li": 6, "N2": 1, "*SEI": 2},
-                                {"Li3N_surf": 2, "Ga": 6}, ("k_alloy", "a_N2", "alpha_N"))
+                                {"Li3N_surf": 2, "Ga": 6}, ("k_alloy", "n_coeff", "a_N2", "alpha_N"))
     else:
         deposition = _reaction("L1", {"Li_plus": 6, "e_minus": 6, "*SEI": 6}, {"Li0_bulk": 6},
                                ("U", "U_eq_bulk"), True)
@@ -66,9 +67,9 @@ def _steps(kind):
     return (
         deposition, nitridation,
         _reaction("A3" if kind == ALLOY else "L3", {"Li3N_surf": 2, "H_plus": 6},
-                  {"NH3": 2, "Li_plus": 6, "*SEI": 2}),
+                  {"NH3": 2, "Li_plus": 6, "*SEI": 2}, ("c_SEI", "h_coeff", "n_coeff", "a_N2")),
         _reaction("HER", {"H_plus": 2, "e_minus": 2}, {"H2": 1},
-                  ("h_coeff", "k_H", "c_SEI", "alpha_H", "U", "E_H")),
+                  ("h_coeff", "k_H", "c_SEI", "n_coeff", "a_N2", "alpha_H", "U", "U_eq_bulk")),
         _reaction("S1", {"Li_plus": 1, "H_plus": 1, "e_minus": 2, "*SEI": 1}, {"LiH": 1},
                   ("lambda_LiH", "r_LiH")),
     )
@@ -76,10 +77,16 @@ def _steps(kind):
 
 def _constraints(kind):
     if kind in (DISSOCIATIVE, ASSOCIATIVE):
+        law = (_assume("H6_split_then_clear", "Serial chemical N2 cleavage and PCET clearance share k_N.")
+               if kind == DISSOCIATIVE else
+               _assume("H6_first_pcet", "First PCET to NNH controls the nitrogen flux."))
         return (SURFACE_PROJECTION, BV_RATIO,
+                law,
                 _assume("H6_aqueous_unthrottled_proton", "HER receives the aqueous proton supply."))
     common = (SURFACE_PROJECTION, BV_RATIO,
-              _assume("H6_sei_proton_throttle", "Effective SEI proton activity controls HER."),
+              _assume("H6_sei_proton_throttle", "NRR and HER share a competitive Langmuir factor. "
+                      "n_coeff and h_coeff are K_N and K_H. Electron activity e is normalized to one. "
+                      "Both BV factors use the lithium phase overpotential."),
               _assume("H7_lih_competing_branch_2e", "Each irreversibly lost LiH consumes two electrons."),
               _assume("H7_loss_ratio", "Parasitic loss is measured in ammonia-equivalent charge units."))
     if kind == ALLOY:
@@ -158,7 +165,7 @@ def mutate_lih_competition(base, r_LiH):
 
 
 def _efficiency(j, eta, competing):
-    # Monotone in NRR current, with the inactive branch defined to have FE=0.
+    # Monotone in NRR current. Caller requires strictly positive total current.
     def point(n, loss, other):
         return 1/(1+iv(loss)+iv(other)/n) if n else O
     lo = point(j.lower, eta.upper, competing.upper)
@@ -182,27 +189,48 @@ def evaluate_electro(graph, box=None, *, budget=None):
             shift = -log_positive(b["a_Li"])/slope
             eq, supply = b["U_eq_bulk"]+shift, b["k_alloy"]*b["a_Li"]
         else:
-            eq, supply = b["U_eq_bulk"], b["n_coeff"]*b["k_N"]
+            eq, supply = b["U_eq_bulk"], b["k_N"]
         drive = b["U"]-eq
         inactive = not aqueous and (drive.lower >= 0 if alloy else drive.lower > 0)
-        if inactive or not supply.upper:
-            j = O
+        bv_n = O if inactive else exp_interval_pos(rounded(-b["alpha_N"]*slope*drive))
+        if aqueous:
+            pcet = b["c_H"]*bv_n
+            # Add waiting times for N2 splitting and NHx clearance. At large
+            # cathodic drive only the associative branch keeps growing.
+            cycles = supply*b["a_N2"]*pcet
+            if kind == DISSOCIATIVE:
+                cycles /= b["a_N2"]+pcet
+            her = 2*faraday*b["k_H"]*b["c_H"]*exp_interval_pos(
+                rounded(-b["alpha_H"]*slope*(b["U"]-b["E_H"])))
         else:
-            j = 6*faraday*supply*b["a_N2"]*exp_interval_pos(rounded(-b["alpha_N"]*slope*drive))
-            if not aqueous and (drive.upper >= 0 if alloy else drive.upper > 0):
-                j = O.hull(j)
-        protons = b["c_H"] if aqueous else b["h_coeff"]*b["c_SEI"]
-        her = 2*faraday*b["k_H"]*protons*exp_interval_pos(rounded(-b["alpha_H"]*slope*(b["U"]-b["E_H"])))
+            # ElectroLiSEI.ElectrochemicalParams.commonFactor, e = 1.
+            ce = b["c_SEI"]
+            kn_a = b["n_coeff"]*b["a_N2"]
+            kh_ce = b["h_coeff"]*ce
+            common = ce/(1+kh_ce+kn_a)
+            supply *= kn_a
+            cycles = supply*bv_n*common
+            if (drive.upper >= 0 if alloy else drive.upper > 0):
+                cycles = O.hull(cycles)
+            bv_h = exp_interval_pos(rounded(-b["alpha_H"]*slope*drive))
+            her = 2*faraday*b["k_H"]*bv_h*kh_ce*common
+        j = 6*faraday*cycles
         eta = O if aqueous else b["eta_loss"]
         lih = O if aqueous else 2*faraday*b["r_LiH"]
         competing = her+b["lambda_LiH"]*lih
-        fe = _efficiency(j, eta, competing)
         rate = j/(3*faraday)
         moles = rate*b["area"]*b["duration"]
-        obs = dict(faradaic_efficiency=fe, j_nrr=j, j_her=her, j_lih=lih,
+        obs = dict(j_nrr=j, j_her=her, j_lih=lih,
                    j_loss=eta*j, j_total=(1+eta)*j+competing,
                    nh3_yield_rate=rate, nh3_moles_nmol=moles*10**9,
                    nh3_conc_ppb=moles*Q("0.017031")*10**9/b["solution_mass"])
+        if obs["j_total"].lower > 0:
+            if not aqueous and j.lower > 0 and lih == O:
+                # Cancel the common factor only for strictly positive supply.
+                ratio = exp_interval_pos(rounded((b["alpha_N"]-b["alpha_H"])*slope*drive))
+                obs["faradaic_efficiency"] = 1/(1+eta+b["k_H"]*kh_ce*ratio/(3*supply))
+            else:
+                obs["faradaic_efficiency"] = _efficiency(j, eta, competing)
         if not aqueous:
             obs.update(eta_loss=eta, f_loss=1-1/(1+eta), fe_ceiling=1/(1+eta), r_loss=eta*rate)
         if alloy:

@@ -4,8 +4,8 @@ import ChemPaperLib.SurfaceAndCatalysis.FowlerGuggenheim
 
 -- Tier B_rational_disjointness_witness
 -- External premises: Tier A python_interval coverage and model enclosures.
-def L : Fin 1 → ℚ := ![0]
-def H : Fin 1 → ℚ := ![25/27]
+def L : Fin 1 → ℚ := ![4500/4861]
+def H : Fin 1 → ℚ := ![4500/4861]
 def yLo : ℚ := 47/50
 def yHi : ℚ := 1
 

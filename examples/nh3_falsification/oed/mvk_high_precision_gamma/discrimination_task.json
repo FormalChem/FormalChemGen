@@ -1,7 +1,7 @@
 {
   "candidate_ref_ids": [
-    "fcg:d993ef2f031f723cb20dd84ff2a040b58140f706f99e2c3ee66f4dc5bfea4750",
-    "fcg:16e0ed85f7ed6cdd8ed7ddf02e108ad42dd159d28928975b5edc6f3a65e72327"
+    "fcg:fb033a3cb486f77a26d8fd922161da7fd752b9bcd4c402c79820f51580f01b67",
+    "fcg:0e006bef3510647b7b15766fe5c80ac40c633265c59e9d8dbac4d3cf3b2c84f1"
   ],
   "condition_domain": {
     "T_temp": {
@@ -10,19 +10,19 @@
       "upper": "13463/20"
     },
     "p_H2": {
-      "lower": "28125/2",
+      "lower": "250000",
       "unit": "Pa",
-      "upper": "703125/8"
+      "upper": "400000"
     },
     "p_N2": {
-      "lower": "33750",
+      "lower": "100000",
       "unit": "Pa",
-      "upper": "33750"
+      "upper": "100000"
     },
     "p_NH3": {
-      "lower": "1250",
+      "lower": "300",
       "unit": "Pa",
-      "upper": "78125/4"
+      "upper": "1200"
     }
   },
   "criterion": "max_interval_separation",

@@ -5,6 +5,16 @@
   "delta_semantics": "observable_residual",
   "delta_space": "linear",
   "domain": {
+    "P_total": {
+      "lower": "100000",
+      "unit": "Pa",
+      "upper": "100000"
+    },
+    "T_temp": {
+      "lower": "13463/20",
+      "unit": "K",
+      "upper": "13463/20"
+    },
     "nanoparticle": {
       "lower": "1",
       "unit": "1",
@@ -12,19 +22,19 @@
     }
   },
   "empirical_verdict": "consistent",
-  "envelope_H": "27/20",
-  "envelope_L": "21/20",
+  "envelope_H": "533316060529879356729/395048888417676560540",
+  "envelope_L": "414801271672544388567/395048888417676560540",
   "initial_bound_d0": null,
   "input_bound_dU": null,
   "input_digests": {
-    "mechanism_ref_sha256": "aa10086b2f354f70478b445155bc0cae31f49f1d62f7eff6b49fc9fceb6e75bb",
-    "observations_sha256": "1bc4b22fe4927b0da48d16d48c6d67fb05b504a0c630dedb78a238cbe22048ba",
+    "mechanism_ref_sha256": "9b49c54f02d576d3bdd2491d0469bcc188ee9c82cdb1950a4a27153f9ac2d3b5",
+    "observations_sha256": "d267da2223ad2ccb6e23f20702605a2ecb08d5f0533309b8f5ce3bcbbb9dd068",
     "parameter_intervals_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "lean_certificate_path": null,
   "lipschitz_Lu": null,
   "lipschitz_Lx": null,
-  "mechanism_ref_id": "fcg:16e0ed85f7ed6cdd8ed7ddf02e108ad42dd159d28928975b5edc6f3a65e72327",
+  "mechanism_ref_id": "fcg:77128ce9bae3f0608c1485a2347052862535bef06fa42ade0759115b2142b7b4",
   "observation_ids": [
     "obs_ye2020_nilan_np_beta_h2"
   ],

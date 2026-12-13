@@ -1,7 +1,7 @@
 {
   "bound_interpretation": "hard_bound",
   "coverage_factor": null,
-  "data_sha256": "b3a7557a1a9efdfa1d6bc8076870d643816b5cc32c14dbe6190fd6405f096051",
+  "data_sha256": "c4ece2dbf7bd7dace4a11342091ea0c30feafd205ea4aaab13ed0e23044282b4",
   "dataset_doi": "10.1038/s41586-019-1260-x",
   "dataset_license": "not specified in audit",
   "observation_id": "obs_andersen2019_aq_enrr_fe_upper",
@@ -12,9 +12,9 @@
       "upper": "298"
     },
     "charge_min": {
-      "lower": "637/500",
+      "lower": "51/40",
       "unit": "C",
-      "upper": "637/500"
+      "upper": "51/40"
     }
   },
   "quantity": "faradaic_efficiency",

@@ -14,7 +14,7 @@
   },
   "conversion": "FE in percent. Expand reported spread by 2, divide by 100 and intersect [0,1].",
   "doi": "10.1038/s41586-022-05108-y",
-  "locator": "Nature 609, 722-727, 24 h replicates",
+  "locator": "Nature 609, 722-727, Fig. 4, 24 h replicates. https://research.monash.edu/files/560712791/404393227_oa.pdf#page=13",
   "model_delta": "0",
   "pmcid": null,
   "protocol": {
@@ -22,7 +22,9 @@
     "LiNTf2_M_min": 2,
     "N2_bar": 15,
     "activity_basis": "ideal gas, 1 bar reference",
+    "applied_V_vs_apparent_Li": "-0.55",
     "electrode": "Ni",
+    "potential_model": "U_eq_bulk=0 on the apparent lithium scale. +/-0.01 V is an assumed scenario range, not a measured interfacial history.",
     "solvent": "THF"
   },
   "quantity": "faradaic_efficiency",

@@ -27,19 +27,19 @@
     }
   },
   "empirical_verdict": "consistent",
-  "envelope_H": "94868329805051379959997/95868329805051379959997",
-  "envelope_L": "5929270612815711247371/11921041225631422494742",
+  "envelope_H": "30/31",
+  "envelope_L": "30/61",
   "initial_bound_d0": null,
   "input_bound_dU": null,
   "input_digests": {
-    "mechanism_ref_sha256": "485f2370f038f0f036eeb54b6ee8ef394eacffd360b9fdbd9d0df7375b73cb17",
+    "mechanism_ref_sha256": "daa7f80f8c4a248199259d667e0d335a3bc31f0c66a208fe2875c77ed6c36ccd",
     "observations_sha256": "e80ee25509d101b646566c559b0f3e32638d15f6468db47214ef4d352460fe17",
-    "parameter_intervals_sha256": "fc630494aeb95d5ecdf1e6b22afe99da119430411e8b8ff4f30a9ff593361007"
+    "parameter_intervals_sha256": "c34b021eea66a6825417c996c734c01c163e4d41c9eb278062a72252a15251c5"
   },
   "lean_certificate_path": null,
   "lipschitz_Lu": null,
   "lipschitz_Lx": null,
-  "mechanism_ref_id": "fcg:cf2ccc120a82cacea11219021f5eb5d761edf3017e36326019669e031f552cd1",
+  "mechanism_ref_id": "fcg:e4aaa1843d19b33d1df19f9f310464b543222b9d5f2e63640921bb971caaf696",
   "observation_ids": [
     "obs_li2024_diglyme_300h_fe"
   ],

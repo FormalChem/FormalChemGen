@@ -45,7 +45,7 @@ def legacy():
         cert = export_model_discrepancy_cert(ref, params, [], pred, cert_id="compat",
                                              operating_domain={}, discrepancy=delta)
         assert lab_canonical_sha256(cert["input_digests"]) == expected
-        assert export_mechanism_ref(graph, sibling_repo_ref="FormalChemGen@0.4.0") != ref
+        assert export_mechanism_ref(graph, sibling_repo_ref="FormalChemGen@0.4.1") != ref
     for family in ("elementary_kinetics", "electrolysis_polarization"):
         validate_lab_contract(dict(ref, family=family, source_type="standalone_literature",
                                    equation_sha256=ref["spec_sha256"], spec_sha256=None,
@@ -97,7 +97,7 @@ def certificates(directory):
         assert proof.count("#print axioms ") == 7
         assert all("#print axioms " + name in proof for name in result.verified_theorems)
         ref = export_mechanism_ref(graph, verification_result=result)
-        assert ref["cert_status"] == "verified" and ref["sibling_repo_ref"] == "FormalChemGen@0.4.0"
+        assert ref["cert_status"] == "verified" and ref["sibling_repo_ref"] == "FormalChemGen@0.4.1"
         return graph.name, len(result.verified_theorems)
 
     # The screen uses the default Z3 context. Only the private Lean builds
@@ -165,10 +165,12 @@ def evidence(output, card):
             if comparison["hypothesis"].startswith("matched_"):
                 assert cert["empirical_verdict"] == "consistent"
             if comparison["hypothesis"] == "bulk_loss_8_percent":
-                assert low == 0 and high == Q(25, 27) < Q(obs["value_lower"]) == Q(94, 100)
+                assert 0 < low <= high < Q(25, 27) < Q(obs["value_lower"]) == Q(94, 100)
         assert any(m["verdict"] == "consistent" for m in row["comparisons"])
     assert len(groups) == 10 and len(cert_ids) == len(list((output / "results/discrepancy_certs").glob("*.json")))
     assert card["certificates_untouched"]
+    assert sum(card["exclusion_scope_counts"].values()) == len(cert_ids)
+    assert card["exclusion_scope_counts"]["mechanism_family_unconditional"] == 0
     assert card["counts"] == dict(falsified_hard_bound=2, inconsistent_at_coverage=12,
                                   consistent=2, inconclusive=0)
     print(f"  {len(cert_ids)} bundles, {card['counts']}")
@@ -238,7 +240,7 @@ def oed(output, designs):
         for rid, member in zip(ids, ensemble["candidates"], strict=True):
             ref = member["mechanism_ref"]
             validate_lab_contract(ref)
-            assert ref["mechanism_ref_id"] == rid and ref["sibling_repo_ref"] == "FormalChemGen@0.4.0"
+            assert ref["mechanism_ref_id"] == rid and ref["sibling_repo_ref"] == "FormalChemGen@0.4.1"
             raw = experiment.read(dest / (ref["graph_sha256"] + ".graph.json"))
             assert lab_canonical_sha256(raw) == ref["graph_sha256"]
             assert lab_canonical_sha256(raw["kinetic_spec"]) == ref["spec_sha256"]
@@ -257,14 +259,20 @@ def oed(output, designs):
         assert ensemble["degenerate_separation"] == (max(gaps) == 0) == (name == "beta_baseline")
         p = Q(design["recommendation"]["p_H2"]["lower"])
         if name == "ru":
-            assert p == 5000 and gaps[-1] == 0
-            assert design["within_0_1_to_10_bar"] == dict(p_H2_Pa=10000, separation=str(max(gaps[1:])))
+            assert p == 10000 and design["limiting_candidate"]["p_H2"] == 5000
+            assert Q(design["attractive_sensitivity"]["separation"]) < gaps[best]
+            low, high = design["full_nitrogen_balance"]["pure_dissociation"]
+            assert Q(low["beta_H2"][1]) < 0 < Q(high["beta_H2"][0])
         if name == "gamma_high_precision":
-            assert all(x["gamma_gap"] == "1/3" for x in design["matched_orders"])
-            assert Q(design["delta"]) < Q(1, 6) and set(gaps) == {Q(7, 30)}
+            assert best == design["matched_grid_index"] and design["matched_gamma_gap"] == "1/3"
+            assert min(gaps) > 0 and gaps[best] <= Q(7, 30)
+            matched = design["grid_orders"][best]
+            assert matched["beta_H2"][0] == matched["beta_H2"][1]
+            assert 2*Q("1.96")*Q(design["statistical_budget"]["sigma_gamma_strict_upper"]) == gaps[best]
         if name == "transient_nier":
             first, second = design["lattice_n15_fraction"][best]
-            assert p == 0 and Q(first[0]) > Q(second[1]) == 0
+            assert p == 0 and Q(first[0]) > Q(second[1]) > 0
+            assert Q(design["recommendation"]["p_H2"]["upper"]) == design["residual_H2_Pa"][1]
 
 
 def compare_outputs(output):

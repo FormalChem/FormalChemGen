@@ -6,6 +6,7 @@ from fractions import Fraction as Q
 import math
 from pathlib import Path
 import sys
+import tempfile
 
 import numpy as np
 from scipy.optimize import brentq, root
@@ -22,13 +23,13 @@ from formalchemgen.krawczyk_interval import (
 from formalchemgen.lab_bridge import export_mechanism_ref, lab_canonical_sha256
 from formalchemgen.mutate import addition
 from formalchemgen.nh3_electro_models import (
-    ALLOY, BULK, DISSOCIATIVE, build_nh3_electro, evaluate_electro,
+    ALLOY, ASSOCIATIVE, BULK, DISSOCIATIVE, build_nh3_electro, evaluate_electro,
     generate_nh3_electro_candidates, mutate_lih_competition,
 )
 from formalchemgen.nh3_thermal_models import (
     ALTERNATING, ASSISTED, DIRECT, DISTAL, ELECTRIDE, PURE, TRANSIENT, VACANCY,
     build_nh3_thermal, compose_mvk_branch_by_crossover, compose_parallel_cleavage_by_addition,
-    evaluate_thermal, generate_nh3_thermal_candidates, mutate_frumkin_interaction_by_substitution,
+    equilibrium_kp, evaluate_thermal, generate_nh3_thermal_candidates, mutate_frumkin_interaction_by_substitution,
     parent_kind, site_pools,
 )
 from formalchemgen.schema import (
@@ -266,11 +267,26 @@ def budgets():
 
 
 def thermal_orders():
-    direct = build_nh3_thermal(DIRECT, K_V=Q(1, 20), a_HH=0)
-    distal = build_nh3_thermal(VACANCY, K_V=Q(1, 5), a_HH=0)
+    for t, reference in ((673, "0.000180430"), (Q("673.15"), "0.000179680")):
+        kp = equilibrium_kp(t)
+        assert kp.contains(Q(reference)) and kp.width <= Q("1e-9")
+    direct = build_nh3_thermal(DIRECT, K_V=Q(1, 2000), a_HH=0, p_NH3=100)
+    distal = build_nh3_thermal(VACANCY, K_V=Q(1, 500), a_HH=0, p_NH3=100)
+    for product in (10000, I(100, 10000)):
+        refused = evaluate_thermal(direct, {"p_NH3": product})
+        assert refused.status == UNKNOWN and refused.thermodynamic_regime == "decomposition_or_equilibrium"
+        assert not refused.observables
+    # Exactly touching the upper approach bound also rejects a synthesis claim.
+    boundary = evaluate_thermal(direct, {"p_N2": Q(100000, 10**6)/equilibrium_kp(673).lower})
+    assert boundary.reason == "decomposition_or_equilibrium" and not boundary.observables
     first, second = (evaluate_thermal(g).observables for g in (direct, distal))
     assert first["beta_H2"] == second["beta_H2"]
-    assert second["gamma_NH3"]-first["gamma_NH3"] == iv(Q(1, 3))
+    assert second["gamma_NH3"] == first["gamma_NH3"]+Q(1, 3)
+    ratio = first["beta_eq"]
+    shift = ratio/(1-ratio)
+    assert first["alpha_N2"] == 1+shift and first["beta_H2"] == first["rho_NIER"]+3*shift
+    assert first["gamma_NH3"] == -Q(2, 3)-Q(1, 1001)-2*shift
+    assert first["tof_nh3"] == 2*first["nier_zero_h2_rate"]*(1-ratio)
     for g in (build_nh3_thermal(DIRECT, vacancy_order=2), build_nh3_thermal(ELECTRIDE, K_cage=2),
               build_nh3_thermal(ASSISTED, weak_nitrogen=True), build_nh3_thermal(PURE, K_H_over_K_D=2)):
         assert simulate_mechanism(g).status == STATUS_SIM_PASSED
@@ -278,12 +294,21 @@ def thermal_orders():
 
 
 def electrochemistry():
-    bulk = build_nh3_electro(BULK, c_SEI=0)
+    for kind in (BULK, ALLOY):
+        dry = evaluate_electro(build_nh3_electro(kind, c_SEI=0, U=Q("-0.55"))).observables
+        assert dry["j_nrr"] == dry["j_her"] == dry["nh3_yield_rate"] == iv(0)
+        assert "faradaic_efficiency" not in dry
+    for u in (0, Q("-0.1")):
+        diss, assoc = [evaluate_electro(build_nh3_electro(k, U=u)).observables
+                       for k in (DISSOCIATIVE, ASSOCIATIVE)]
+        assert 0 < diss["j_nrr"].upper < assoc["j_nrr"].lower
+        assert diss["j_her"] == assoc["j_her"]
+    bulk = build_nh3_electro(BULK, U=Q("-0.55"))
     loss = evaluate_electro(bulk).observables
     assert loss["eta_loss"] == iv(Q(2, 25)) and loss["f_loss"] == iv(Q(2, 27))
-    assert loss["faradaic_efficiency"] == iv(Q(25, 27)) and Q(25, 27) < Q(94, 100)
-    band = predict_interval(bulk, operating_conditions={"U": I(0, Q(1, 50))})
-    assert I(band.model_lower, band.model_upper) == I(0, Q(25, 27))
+    assert loss["fe_ceiling"] == iv(Q(25, 27)) and loss["faradaic_efficiency"].upper < Q(25, 27)
+    band = predict_interval(bulk, operating_conditions={"U": I(Q("-0.56"), Q("-0.54"))})
+    assert 0 < band.model_lower <= band.model_upper < Q(25, 27) < Q(94, 100)
     assert I(band.model_lower, band.model_upper).is_disjoint(I(Q(94, 100), 1))
     last = Q(1)
     for flux in (0, Q(1, 10**7), Q(1, 10**6)):
@@ -300,8 +325,34 @@ def electrochemistry():
     assert predict_interval(alloy, observable="nh3_yield_rate").observable_unit == "mol*m^-2*s^-1"
 
 
+def experimental_bounds():
+    from examples.nh3_falsification import run_nh3_falsification as ex
+    src = ex.read(ex.HERE / "sources/obs_andersen2019_aq_enrr_fe_upper.excerpt.json")
+    charge = Q(src["protocol"]["assumed_charge_min_C"])
+    nmol = Q(src["protocol"]["nh3_moles_nmol_upper"])
+    assert charge == Q("1.275") and nmol >= Q("4.403734")
+    assert 3*96485*nmol/10**9/charge < Q("0.001")
+    with tempfile.TemporaryDirectory() as directory:
+        designs = ex.experiment_designs(Path(directory))
+    gamma = designs["gamma_high_precision"]
+    rows = gamma["grid_orders"]
+    hs, ns = ({r[key] for r in rows} for key in ("p_H2_Pa", "p_NH3_Pa"))
+    assert len(hs)*len(ns) == len(rows) == len({(r["p_H2_Pa"], r["p_NH3_Pa"]) for r in rows})
+    assert min(len(hs), len(ns)) >= 2
+    graph = ex.calibrated_pair()[0]
+    corners = [evaluate_thermal(graph, dict(p_H2=h, p_NH3=a)).observables["beta_eq"].upper
+               for h in (min(hs), max(hs)) for a in (min(ns), max(ns))]
+    assert max(corners) == Q(gamma["max_Q_over_Kp"]) < Q("0.10")
+    nier = designs["transient_nier"]
+    assert nier["exchange_time_s"] == 600 and nier["vacancy_order"] == gamma["vacancy_order"]
+    direct, distal = nier["exchange_rate_s_inv"][0]
+    assert Q(direct[0]) >= Q("0.001") and 0 < Q(distal[1]) < Q(direct[0])
+    print(f'  max Q/Kp={float(max(corners)):.8g}, direct exchange >= {float(Q(direct[0])):.8g} s^-1')
+
+
 if __name__ == "__main__":
-    cases = (legacy, graphs, mutations, adsorption, gas, multiphase, budgets, thermal_orders, electrochemistry, surfaces)
+    cases = (legacy, graphs, mutations, adsorption, gas, multiphase, budgets, thermal_orders,
+             electrochemistry, experimental_bounds, surfaces)
     for case in cases:
         case()
         print(f"{case.__name__}: matched", flush=True)

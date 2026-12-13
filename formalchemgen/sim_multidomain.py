@@ -310,7 +310,7 @@ def nh3_pr_reference(partial_bar, temperature=673., kij=(0., 0., 0.)):
 
 def _thermal_reference(spec, p, start=(.3, 1e-5)):
     from .nh3_thermal_models import (
-        ALTERNATING, ASSISTED, DIRECT, DISTAL, ELECTRIDE, PARALLEL, VACANCY, parent_kind,
+        ALTERNATING, ASSISTED, DIRECT, DISTAL, ELECTRIDE, PARALLEL, VACANCY, _SHOMATE, parent_kind,
     )
     kind = parent_kind(spec)
     rt = float(spec.T_temp*spec.R_gas)
@@ -388,6 +388,21 @@ def _thermal_reference(spec, p, start=(.3, 1e-5)):
                        theta_NHx=n if kind in (DISTAL, ALTERNATING) else n/2 if kind == ASSISTED else 0.,
                        nier_zero_h2_rate=float(spec.eta_esc)*rate/2)
     metrics["theta_N"] = n
+    if "tof_nh3" in metrics and fh > 0:
+        # Independent floating ΔH and ΔS calculation using the source table.
+        T = float(spec.T_temp)
+        t = T/1000
+        dh = ds = 0.
+        for nu, table in _SHOMATE:
+            row = next(values for lo, hi, values in table if lo <= T <= hi)
+            A, B, C, D, E, F, G = map(float, row.split())
+            dh += nu*1000*(A*t+B*t*t/2+C*t**3/3+D*t**4/4-E/t+F)
+            ds += nu*(A*math.log(t)+B*t+C*t*t/2+D*t**3/3-E/(2*t*t)+G)
+        kp = math.exp((ds-dh/T)/8.314462618)
+        quotient = fa**2/(fn*fh**3)
+        metrics.update(K_p=kp, reaction_quotient=quotient, beta_eq=quotient/kp,
+                       forward_tof=metrics["tof_nh3"])
+        metrics["tof_nh3"] *= 1-quotient/kp
     return metrics
 
 
@@ -399,19 +414,32 @@ def _electro_reference(spec):
     f = F/float(spec.R_gas*spec.T_temp)
     shift = -math.log(float(spec.a_Li))/f if kind == ALLOY else 0.
     eq = float(spec.E_N if aqueous else spec.U_eq_bulk)+shift
-    k = float(spec.k_N if aqueous else spec.n_coeff*spec.k_N)
+    k = float(spec.k_N)
     if kind == ALLOY:
         k = float(spec.k_alloy*spec.a_Li) if U < eq else 0.
     elif not aqueous and U > eq:
         k = 0.
-    rate = 2*k*float(spec.a_N2)*math.exp(-float(spec.alpha_N)*f*(U-eq))
-    protons = float(spec.c_H if aqueous else spec.h_coeff*spec.c_SEI)
-    hydrogen = float(spec.k_H)*protons*math.exp(-float(spec.alpha_H)*f*(U-float(spec.E_H)))
+    bv = math.exp(float(spec.alpha_N)*f*(eq-U))
+    if aqueous:
+        cleavage = k*float(spec.a_N2)
+        clearance = k*float(spec.c_H)*bv
+        if kind == DISSOCIATIVE:
+            rate = 2/(1/cleavage+1/clearance) if clearance else 0.
+        else:
+            rate = 2*float(spec.a_N2)*clearance
+        hydrogen = float(spec.k_H*spec.c_H)*math.exp(float(spec.alpha_H)*f*(float(spec.E_H)-U))
+    else:
+        n, h = float(spec.n_coeff*spec.a_N2), float(spec.h_coeff*spec.c_SEI)
+        free = 1/(1+n+h)
+        rate = 2*k*bv*(n*free)*float(spec.c_SEI)
+        hydrogen = float(spec.k_H*spec.c_SEI)*(h*free)*math.exp(float(spec.alpha_H)*f*(eq-U))
     lih = 0. if aqueous else float(spec.r_LiH)
     loss = 0. if aqueous else float(spec.eta_loss)
-    total = 3*rate*(1+loss)+2*(hydrogen+float(spec.lambda_LiH)*lih)
+    total = math.fsum((3*rate, 3*rate*loss, 2*hydrogen, 2*float(spec.lambda_LiH)*lih))
     moles = rate*float(spec.area*spec.duration)
-    metrics = dict(faradaic_efficiency=3*rate/total if total else 0., j_nrr=3*F*rate,
+    if not total:
+        raise ArithmeticError("undefined FE at zero total current")
+    metrics = dict(faradaic_efficiency=3*rate/total, j_nrr=3*F*rate,
                    j_her=2*F*hydrogen, j_lih=2*F*lih, j_total=F*total, j_loss=3*F*rate*loss,
                    nh3_yield_rate=rate, nh3_conc_ppb=moles*17.031e6/float(spec.solution_mass),
                    nh3_moles_nmol=moles*1e9)
@@ -443,17 +471,16 @@ def simulate_nh3_mechanism(graph, *, prediction_override=None, rhs_sign=1):
         nominal = metrics.get("theta_H", 0.), metrics[key]
         simplex = (0 <= nominal[0] <= 1 and 0 <= metrics["theta_N"] <= 1-nominal[0])
         if nominal[1] > 0:
-            for i, name in enumerate(("alpha_N2", "beta_H2", "gamma_NH3")):
-                if name not in exact.observables and not (i == 1 and "rho_NIER" in exact.observables):
+            for i, name in ((0, "alpha_N2"), (1, "beta_H2"), (2, "gamma_NH3"), (1, "rho_NIER")):
+                if name not in exact.observables:
                     continue
+                observable = "forward_tof" if name == "rho_NIER" and key == "tof_nh3" else key
                 logs = []
                 for delta in (1e-5, -1e-5):
                     perturbed = p.copy()
                     perturbed[i] *= math.exp(delta)
-                    logs.append(math.log(_thermal_reference(spec, perturbed)[key]))
+                    logs.append(math.log(_thermal_reference(spec, perturbed)[observable]))
                 metrics[name] = (logs[0]-logs[1])/2e-5
-            if "rho_NIER" in exact.observables:
-                metrics["rho_NIER"] = metrics["beta_H2"]
         if "kie_H2_D2" in exact.observables:
             other = replace(spec, K_H=spec.K_H/spec.K_H_over_K_D, Ea=spec.Ea+spec.zpe_shift,
                             Ea_parallel=spec.Ea_parallel+spec.zpe_shift)

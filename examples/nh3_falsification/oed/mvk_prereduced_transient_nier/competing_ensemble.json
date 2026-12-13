@@ -1,7 +1,7 @@
 {
   "candidate_ref_ids": [
-    "fcg:0ec192290159e16dbb9e5816a380c0070d8549cbd61cd7053c808a42108d1009",
-    "fcg:5e5577d48c6bbe9286bb83089c179375f78d6da2cc6cd746f1398b082e7d4ba7"
+    "fcg:2ebbda91ccd95cbe1923657d542600555666f6c906e5b8e4c80738537ea58c1c",
+    "fcg:f26062915d4c4e62a43a34ceea3d82ba7a5f8cdf5395a7452796f47a76fb154b"
   ],
   "candidates": [
     {
@@ -22,9 +22,9 @@
         "cert_status": "not_run",
         "equation_sha256": null,
         "family": "nh3_thermal",
-        "graph_sha256": "0ec192290159e16dbb9e5816a380c0070d8549cbd61cd7053c808a42108d1009",
-        "mechanism_ref_id": "fcg:0ec192290159e16dbb9e5816a380c0070d8549cbd61cd7053c808a42108d1009",
-        "module_prefix": "M0ec192290159",
+        "graph_sha256": "2ebbda91ccd95cbe1923657d542600555666f6c906e5b8e4c80738537ea58c1c",
+        "mechanism_ref_id": "fcg:2ebbda91ccd95cbe1923657d542600555666f6c906e5b8e4c80738537ea58c1c",
+        "module_prefix": "M2ebbda91ccd9",
         "name": "NH3_MvK_PreReduced_Transient",
         "required_theorems": [
           "nh3_thermal_element_site_balanced",
@@ -37,9 +37,9 @@
         ],
         "schema": "mechanism_ref@1",
         "screen_status": "unknown",
-        "sibling_repo_ref": "FormalChemGen@0.4.0",
+        "sibling_repo_ref": "FormalChemGen@0.4.1",
         "source_type": "formalchemgen",
-        "spec_sha256": "44a2471738decf9c581c6011ca179a120601af99bd9e3959b4aae14ad37b8ebc"
+        "spec_sha256": "959182ae757c2a65d89951db8ace20db7a427e58ea6afa757fae7bc7682166c0"
       },
       "multiscale_assumptions": {
         "calibrated_params": [
@@ -385,8 +385,8 @@
             "source_kind": "modeling_assumption"
           },
           {
-            "constraint_id": "H5_mvk_first_order_vacancy_approx",
-            "description": "Refilling flux has vacancy order 1.",
+            "constraint_id": "H5_mvk_dual_vacancy_refill",
+            "description": "Refilling flux has vacancy order 2.",
             "node_id": "conditions",
             "reference": "NH3 reduced kinetic model",
             "source_kind": "modeling_assumption"
@@ -428,25 +428,25 @@
       "parameter_intervals": [
         {
           "basis": "assumed",
-          "graph_sha256": "0ec192290159e16dbb9e5816a380c0070d8549cbd61cd7053c808a42108d1009",
-          "lower": "1/20",
-          "mechanism_ref_id": "fcg:0ec192290159e16dbb9e5816a380c0070d8549cbd61cd7053c808a42108d1009",
+          "graph_sha256": "2ebbda91ccd95cbe1923657d542600555666f6c906e5b8e4c80738537ea58c1c",
+          "lower": "1/10",
+          "mechanism_ref_id": "fcg:2ebbda91ccd95cbe1923657d542600555666f6c906e5b8e4c80738537ea58c1c",
           "parameter": "phi_V0",
-          "provenance": "Pinned pre-reduced vacancy fraction",
+          "provenance": "Assumed controlled vacancy fraction",
           "schema": "parameter_interval@1",
           "unit": "1",
-          "upper": "3/20"
+          "upper": "11/100"
         },
         {
           "basis": "assumed",
-          "graph_sha256": "0ec192290159e16dbb9e5816a380c0070d8549cbd61cd7053c808a42108d1009",
-          "lower": "1/10",
-          "mechanism_ref_id": "fcg:0ec192290159e16dbb9e5816a380c0070d8549cbd61cd7053c808a42108d1009",
+          "graph_sha256": "2ebbda91ccd95cbe1923657d542600555666f6c906e5b8e4c80738537ea58c1c",
+          "lower": "4/5",
+          "mechanism_ref_id": "fcg:2ebbda91ccd95cbe1923657d542600555666f6c906e5b8e4c80738537ea58c1c",
           "parameter": "eta_esc",
-          "provenance": "Recombination and escape fraction",
+          "provenance": "Assumed recombination and escape fraction",
           "schema": "parameter_interval@1",
           "unit": "1",
-          "upper": "1"
+          "upper": "9/10"
         }
       ],
       "predictions": [
@@ -455,8 +455,8 @@
           "delta_semantics": "observable_residual",
           "delta_space": "linear",
           "discrepancy_width_increment": "0",
-          "model_lower": "3/80000000",
-          "model_upper": "9/8000000",
+          "model_lower": "1358289093855877044897/1280000000000000000000000",
+          "model_upper": "236668291713448016303699433/163840000000000000000000000000",
           "observable_quantity": "nier_zero_h2_rate",
           "observable_unit": "s^-1",
           "operating_condition": [
@@ -470,8 +470,8 @@
             [
               "exchange_time",
               {
-                "lower": "1",
-                "upper": "1"
+                "lower": "600",
+                "upper": "600"
               }
             ],
             [
@@ -485,7 +485,7 @@
               "p_H2",
               {
                 "lower": "0",
-                "upper": "0"
+                "upper": "10"
               }
             ],
             [
@@ -503,17 +503,17 @@
               }
             ]
           ],
-          "parameter_box_width": "87/80000000",
-          "total_lower": "3/80000000",
-          "total_upper": "9/8000000"
+          "parameter_box_width": "62807287699895754556883433/163840000000000000000000000000",
+          "total_lower": "1358289093855877044897/1280000000000000000000000",
+          "total_upper": "236668291713448016303699433/163840000000000000000000000000"
         },
         {
           "delta_bound": "0",
           "delta_semantics": "observable_residual",
           "delta_space": "linear",
           "discrepancy_width_increment": "0",
-          "model_lower": "3/80000000",
-          "model_upper": "9/8000000",
+          "model_lower": "1358289093855877044897/1280000000000000000000000",
+          "model_upper": "236668291713448016303699433/163840000000000000000000000000",
           "observable_quantity": "nier_zero_h2_rate",
           "observable_unit": "s^-1",
           "operating_condition": [
@@ -527,8 +527,65 @@
             [
               "exchange_time",
               {
-                "lower": "1",
-                "upper": "1"
+                "lower": "600",
+                "upper": "600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1/2",
+                "upper": "1/2"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "100",
+                "upper": "110"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "100000",
+                "upper": "100000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "0",
+                "upper": "0"
+              }
+            ]
+          ],
+          "parameter_box_width": "62807287699895754556883433/163840000000000000000000000000",
+          "total_lower": "1358289093855877044897/1280000000000000000000000",
+          "total_upper": "236668291713448016303699433/163840000000000000000000000000"
+        },
+        {
+          "delta_bound": "0",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "0",
+          "model_lower": "1358289093855877044897/1280000000000000000000000",
+          "model_upper": "236668291713448016303699433/163840000000000000000000000000",
+          "observable_quantity": "nier_zero_h2_rate",
+          "observable_unit": "s^-1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "13463/20",
+                "upper": "13463/20"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "600",
+                "upper": "600"
               }
             ],
             [
@@ -542,7 +599,7 @@
               "p_H2",
               {
                 "lower": "1000",
-                "upper": "1000"
+                "upper": "1010"
               }
             ],
             [
@@ -560,17 +617,17 @@
               }
             ]
           ],
-          "parameter_box_width": "87/80000000",
-          "total_lower": "3/80000000",
-          "total_upper": "9/8000000"
+          "parameter_box_width": "62807287699895754556883433/163840000000000000000000000000",
+          "total_lower": "1358289093855877044897/1280000000000000000000000",
+          "total_upper": "236668291713448016303699433/163840000000000000000000000000"
         },
         {
           "delta_bound": "0",
           "delta_semantics": "observable_residual",
           "delta_space": "linear",
           "discrepancy_width_increment": "0",
-          "model_lower": "3/80000000",
-          "model_upper": "9/8000000",
+          "model_lower": "1358289093855877044897/1280000000000000000000000",
+          "model_upper": "236668291713448016303699433/163840000000000000000000000000",
           "observable_quantity": "nier_zero_h2_rate",
           "observable_unit": "s^-1",
           "operating_condition": [
@@ -584,8 +641,8 @@
             [
               "exchange_time",
               {
-                "lower": "1",
-                "upper": "1"
+                "lower": "600",
+                "upper": "600"
               }
             ],
             [
@@ -599,7 +656,7 @@
               "p_H2",
               {
                 "lower": "10000",
-                "upper": "10000"
+                "upper": "10010"
               }
             ],
             [
@@ -617,12 +674,12 @@
               }
             ]
           ],
-          "parameter_box_width": "87/80000000",
-          "total_lower": "3/80000000",
-          "total_upper": "9/8000000"
+          "parameter_box_width": "62807287699895754556883433/163840000000000000000000000000",
+          "total_lower": "1358289093855877044897/1280000000000000000000000",
+          "total_upper": "236668291713448016303699433/163840000000000000000000000000"
         }
       ],
-      "structural_sha256": "a347c5508981193be88bb6c27b81b223b0aef66df6acf01f7e348863272868a5"
+      "structural_sha256": "6ba5ff7d6cf301dfb964c7f9239a9a68c605f5f67bfa0a3e5b2c67e98459d5b5"
     },
     {
       "discrepancy_spec": {
@@ -642,9 +699,9 @@
         "cert_status": "not_run",
         "equation_sha256": null,
         "family": "nh3_thermal",
-        "graph_sha256": "5e5577d48c6bbe9286bb83089c179375f78d6da2cc6cd746f1398b082e7d4ba7",
-        "mechanism_ref_id": "fcg:5e5577d48c6bbe9286bb83089c179375f78d6da2cc6cd746f1398b082e7d4ba7",
-        "module_prefix": "M5e5577d48c6b",
+        "graph_sha256": "f26062915d4c4e62a43a34ceea3d82ba7a5f8cdf5395a7452796f47a76fb154b",
+        "mechanism_ref_id": "fcg:f26062915d4c4e62a43a34ceea3d82ba7a5f8cdf5395a7452796f47a76fb154b",
+        "module_prefix": "Mf26062915d4c",
         "name": "NH3_MvK_PreReduced_Transient",
         "required_theorems": [
           "nh3_thermal_element_site_balanced",
@@ -657,9 +714,9 @@
         ],
         "schema": "mechanism_ref@1",
         "screen_status": "unknown",
-        "sibling_repo_ref": "FormalChemGen@0.4.0",
+        "sibling_repo_ref": "FormalChemGen@0.4.1",
         "source_type": "formalchemgen",
-        "spec_sha256": "28d0e7606469281e9fbe7478f089edf924cf9588b34f59c33917f9ef4acabe57"
+        "spec_sha256": "6b552fa577609ca62b385819b24ed7bedd87c428407eda3c563eb25fa54c3f8f"
       },
       "multiscale_assumptions": {
         "calibrated_params": [
@@ -1012,8 +1069,8 @@
             "source_kind": "modeling_assumption"
           },
           {
-            "constraint_id": "H5_mvk_first_order_vacancy_approx",
-            "description": "Refilling flux has vacancy order 1.",
+            "constraint_id": "H5_mvk_dual_vacancy_refill",
+            "description": "Refilling flux has vacancy order 2.",
             "node_id": "conditions",
             "reference": "NH3 reduced kinetic model",
             "source_kind": "modeling_assumption"
@@ -1055,25 +1112,25 @@
       "parameter_intervals": [
         {
           "basis": "assumed",
-          "graph_sha256": "5e5577d48c6bbe9286bb83089c179375f78d6da2cc6cd746f1398b082e7d4ba7",
-          "lower": "1/20",
-          "mechanism_ref_id": "fcg:5e5577d48c6bbe9286bb83089c179375f78d6da2cc6cd746f1398b082e7d4ba7",
+          "graph_sha256": "f26062915d4c4e62a43a34ceea3d82ba7a5f8cdf5395a7452796f47a76fb154b",
+          "lower": "1/10",
+          "mechanism_ref_id": "fcg:f26062915d4c4e62a43a34ceea3d82ba7a5f8cdf5395a7452796f47a76fb154b",
           "parameter": "phi_V0",
-          "provenance": "Pinned pre-reduced vacancy fraction",
+          "provenance": "Assumed controlled vacancy fraction",
           "schema": "parameter_interval@1",
           "unit": "1",
-          "upper": "3/20"
+          "upper": "11/100"
         },
         {
           "basis": "assumed",
-          "graph_sha256": "5e5577d48c6bbe9286bb83089c179375f78d6da2cc6cd746f1398b082e7d4ba7",
-          "lower": "1/10",
-          "mechanism_ref_id": "fcg:5e5577d48c6bbe9286bb83089c179375f78d6da2cc6cd746f1398b082e7d4ba7",
+          "graph_sha256": "f26062915d4c4e62a43a34ceea3d82ba7a5f8cdf5395a7452796f47a76fb154b",
+          "lower": "4/5",
+          "mechanism_ref_id": "fcg:f26062915d4c4e62a43a34ceea3d82ba7a5f8cdf5395a7452796f47a76fb154b",
           "parameter": "eta_esc",
-          "provenance": "Recombination and escape fraction",
+          "provenance": "Assumed recombination and escape fraction",
           "schema": "parameter_interval@1",
           "unit": "1",
-          "upper": "1"
+          "upper": "9/10"
         }
       ],
       "predictions": [
@@ -1083,7 +1140,7 @@
           "delta_space": "linear",
           "discrepancy_width_increment": "0",
           "model_lower": "0",
-          "model_upper": "0",
+          "model_upper": "236668291713448016303699433/16384000000000000000000000000000",
           "observable_quantity": "nier_zero_h2_rate",
           "observable_unit": "s^-1",
           "operating_condition": [
@@ -1097,8 +1154,8 @@
             [
               "exchange_time",
               {
-                "lower": "1",
-                "upper": "1"
+                "lower": "600",
+                "upper": "600"
               }
             ],
             [
@@ -1112,7 +1169,7 @@
               "p_H2",
               {
                 "lower": "0",
-                "upper": "0"
+                "upper": "10"
               }
             ],
             [
@@ -1130,17 +1187,17 @@
               }
             ]
           ],
-          "parameter_box_width": "0",
+          "parameter_box_width": "236668291713448016303699433/16384000000000000000000000000000",
           "total_lower": "0",
-          "total_upper": "0"
+          "total_upper": "236668291713448016303699433/16384000000000000000000000000000"
         },
         {
           "delta_bound": "0",
           "delta_semantics": "observable_residual",
           "delta_space": "linear",
           "discrepancy_width_increment": "0",
-          "model_lower": "3/800000000",
-          "model_upper": "9/80000000",
+          "model_lower": "429528725755079104905735509117533209835503/12800000000000000000000000000000000000000000000",
+          "model_upper": "4905874521174282140097632996662763428662684681/102400000000000000000000000000000000000000000000000",
           "observable_quantity": "nier_zero_h2_rate",
           "observable_unit": "s^-1",
           "operating_condition": [
@@ -1154,8 +1211,65 @@
             [
               "exchange_time",
               {
-                "lower": "1",
-                "upper": "1"
+                "lower": "600",
+                "upper": "600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1/2",
+                "upper": "1/2"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "100",
+                "upper": "110"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "100000",
+                "upper": "100000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "0",
+                "upper": "0"
+              }
+            ]
+          ],
+          "parameter_box_width": "1469644715133649300851748923722497749978660681/102400000000000000000000000000000000000000000000000",
+          "total_lower": "429528725755079104905735509117533209835503/12800000000000000000000000000000000000000000000",
+          "total_upper": "4905874521174282140097632996662763428662684681/102400000000000000000000000000000000000000000000000"
+        },
+        {
+          "delta_bound": "0",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "0",
+          "model_lower": "1358289093855877044897/12800000000000000000000000",
+          "model_upper": "118924344759165421531955199065855004152051539263/819200000000000000000000000000000000000000000000000",
+          "observable_quantity": "nier_zero_h2_rate",
+          "observable_unit": "s^-1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "13463/20",
+                "upper": "13463/20"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "600",
+                "upper": "600"
               }
             ],
             [
@@ -1169,7 +1283,7 @@
               "p_H2",
               {
                 "lower": "1000",
-                "upper": "1000"
+                "upper": "1010"
               }
             ],
             [
@@ -1187,17 +1301,17 @@
               }
             ]
           ],
-          "parameter_box_width": "87/800000000",
-          "total_lower": "3/800000000",
-          "total_upper": "9/80000000"
+          "parameter_box_width": "31993842752389290658547199065855004152051539263/819200000000000000000000000000000000000000000000000",
+          "total_lower": "1358289093855877044897/12800000000000000000000000",
+          "total_upper": "118924344759165421531955199065855004152051539263/819200000000000000000000000000000000000000000000000"
         },
         {
           "delta_bound": "0",
           "delta_semantics": "observable_residual",
           "delta_space": "linear",
           "discrepancy_width_increment": "0",
-          "model_lower": "4743416490252568997997/400000000000000000000000000000",
-          "model_upper": "28460498941515413987991/80000000000000000000000000000",
+          "model_lower": "2147643628775395524534110701963089557357103/6400000000000000000000000000000000000000000000",
+          "model_upper": "748784963676917651737443543506892130759374285663/1638400000000000000000000000000000000000000000000000",
           "observable_quantity": "nier_zero_h2_rate",
           "observable_unit": "s^-1",
           "operating_condition": [
@@ -1211,8 +1325,8 @@
             [
               "exchange_time",
               {
-                "lower": "1",
-                "upper": "1"
+                "lower": "600",
+                "upper": "600"
               }
             ],
             [
@@ -1226,7 +1340,7 @@
               "p_H2",
               {
                 "lower": "10000",
-                "upper": "10000"
+                "upper": "10010"
               }
             ],
             [
@@ -1244,12 +1358,12 @@
               }
             ]
           ],
-          "parameter_box_width": "68779539108662250470979/200000000000000000000000000000",
-          "total_lower": "4743416490252568997997/400000000000000000000000000000",
-          "total_upper": "28460498941515413987991/80000000000000000000000000000"
+          "parameter_box_width": "198988194710416397456711203804341204075955917663/1638400000000000000000000000000000000000000000000000",
+          "total_lower": "2147643628775395524534110701963089557357103/6400000000000000000000000000000000000000000000",
+          "total_upper": "748784963676917651737443543506892130759374285663/1638400000000000000000000000000000000000000000000000"
         }
       ],
-      "structural_sha256": "9085a5fc43377ae51b913356126141a7d92280e38a487a2f67d7bb8b372a8b87"
+      "structural_sha256": "0413d768d73e4dc0935c0db8725243e58953132f1a934b3f8000b92f772b5847"
     }
   ],
   "condition_grid": [
@@ -1260,9 +1374,9 @@
         "upper": "13463/20"
       },
       "exchange_time": {
-        "lower": "1",
+        "lower": "600",
         "unit": "s",
-        "upper": "1"
+        "upper": "600"
       },
       "n15_feed": {
         "lower": "1/2",
@@ -1272,7 +1386,7 @@
       "p_H2": {
         "lower": "0",
         "unit": "Pa",
-        "upper": "0"
+        "upper": "10"
       },
       "p_N2": {
         "lower": "100000",
@@ -1287,9 +1401,36 @@
         "upper": "13463/20"
       },
       "exchange_time": {
-        "lower": "1",
+        "lower": "600",
         "unit": "s",
-        "upper": "1"
+        "upper": "600"
+      },
+      "n15_feed": {
+        "lower": "1/2",
+        "unit": "1",
+        "upper": "1/2"
+      },
+      "p_H2": {
+        "lower": "100",
+        "unit": "Pa",
+        "upper": "110"
+      },
+      "p_N2": {
+        "lower": "100000",
+        "unit": "Pa",
+        "upper": "100000"
+      }
+    },
+    {
+      "T_temp": {
+        "lower": "13463/20",
+        "unit": "K",
+        "upper": "13463/20"
+      },
+      "exchange_time": {
+        "lower": "600",
+        "unit": "s",
+        "upper": "600"
       },
       "n15_feed": {
         "lower": "1/2",
@@ -1299,7 +1440,7 @@
       "p_H2": {
         "lower": "1000",
         "unit": "Pa",
-        "upper": "1000"
+        "upper": "1010"
       },
       "p_N2": {
         "lower": "100000",
@@ -1314,9 +1455,9 @@
         "upper": "13463/20"
       },
       "exchange_time": {
-        "lower": "1",
+        "lower": "600",
         "unit": "s",
-        "upper": "1"
+        "upper": "600"
       },
       "n15_feed": {
         "lower": "1/2",
@@ -1326,7 +1467,7 @@
       "p_H2": {
         "lower": "10000",
         "unit": "Pa",
-        "upper": "10000"
+        "upper": "10010"
       },
       "p_N2": {
         "lower": "100000",
@@ -1352,9 +1493,9 @@
       "upper": "13463/20"
     },
     "exchange_time": {
-      "lower": "1",
+      "lower": "600",
       "unit": "s",
-      "upper": "1"
+      "upper": "600"
     },
     "n15_feed": {
       "lower": "1/2",
@@ -1364,7 +1505,7 @@
     "p_H2": {
       "lower": "0",
       "unit": "Pa",
-      "upper": "0"
+      "upper": "10"
     },
     "p_N2": {
       "lower": "100000",
@@ -1375,46 +1516,60 @@
   "schema": "formalchemgen.competing_mechanism_ensemble@1",
   "separations": [
     {
-      "min_nonzero_separation": "3/80000000",
+      "min_nonzero_separation": "17149432109641778158377900567/16384000000000000000000000000000",
       "pairwise_separation": [
         [
           "0",
-          "3/80000000"
+          "17149432109641778158377900567/16384000000000000000000000000000"
         ],
         [
-          "3/80000000",
+          "17149432109641778158377900567/16384000000000000000000000000000",
           "0"
         ]
       ],
-      "total_separation": "3/80000000"
+      "total_separation": "17149432109641778158377900567/16384000000000000000000000000000"
     },
     {
-      "min_nonzero_separation": "0",
+      "min_nonzero_separation": "103757252987295881451662367003337236571337315319/102400000000000000000000000000000000000000000000000",
       "pairwise_separation": [
         [
           "0",
-          "0"
+          "103757252987295881451662367003337236571337315319/102400000000000000000000000000000000000000000000000"
         ],
         [
-          "0",
+          "103757252987295881451662367003337236571337315319/102400000000000000000000000000000000000000000000000",
           "0"
         ]
       ],
-      "total_separation": "0"
+      "total_separation": "103757252987295881451662367003337236571337315319/102400000000000000000000000000000000000000000000000"
     },
     {
-      "min_nonzero_separation": "0",
+      "min_nonzero_separation": "750380675308595887202124800934144995847948460737/819200000000000000000000000000000000000000000000000",
       "pairwise_separation": [
         [
           "0",
-          "0"
+          "750380675308595887202124800934144995847948460737/819200000000000000000000000000000000000000000000000"
         ],
         [
-          "0",
+          "750380675308595887202124800934144995847948460737/819200000000000000000000000000000000000000000000000",
           "0"
         ]
       ],
-      "total_separation": "0"
+      "total_separation": "750380675308595887202124800934144995847948460737/819200000000000000000000000000000000000000000000000"
+    },
+    {
+      "min_nonzero_separation": "989825076458604965730716456493107869240625714337/1638400000000000000000000000000000000000000000000000",
+      "pairwise_separation": [
+        [
+          "0",
+          "989825076458604965730716456493107869240625714337/1638400000000000000000000000000000000000000000000000"
+        ],
+        [
+          "989825076458604965730716456493107869240625714337/1638400000000000000000000000000000000000000000000000",
+          "0"
+        ]
+      ],
+      "total_separation": "989825076458604965730716456493107869240625714337/1638400000000000000000000000000000000000000000000000"
     }
   ]
 }

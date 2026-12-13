@@ -182,7 +182,7 @@ def _weak_nitrogen(kind):
     penalty = ("b", "a+b", "2*a+b")[power]
     # The precursor contributes one explicit H2 in the two associative laws.
     explicit = (m-power)//2
-    defs = f"""-- Weak-N reduction only: negligible N and precursor coverage, v = 1-h.
+    defs = f"""-- Forward order only (net order at Q = 0). Weak N, negligible precursor coverage, v = 1-h.
 def weakNBeta (h a b : ℝ) : ℝ :=
   {explicit} + ({power} - {sites}*h - b*h*(1-h)) / (2*(1+a*h*(1-h)))
 """
@@ -199,7 +199,9 @@ linarith [mul_pos hh (show 0 < {sites} + ({penalty})*(1-h) from
 
 def _mvk(spec, kind):
     m = int(kind == thermal.VACANCY)
-    defs = """def betaV (ν v : ℝ) := 3*ν/2*(1-v)
+    defs = """-- Forward orders. The same ideal-gas net correction cancels in beta + 3/2 gamma
+-- and in differences between branches at a common thermodynamic state.
+def betaV (ν v : ℝ) := 3*ν/2*(1-v)
 def gammaV (ν v : ℝ) := -ν*(1-v)
 def beta (m ν v b : ℝ) := m/2 + betaV ν v + b
 def gamma (ν v g : ℝ) := gammaV ν v + g
@@ -298,6 +300,36 @@ intro x y hx h
 exact one_div_lt_one_div_of_lt (by positivity) (by linarith [mul_lt_mul_of_pos_left h hl])""")
 
 
+def _electro_law(kind):
+    """Keep the original conditional bounds and bind the new flux reduction."""
+    if kind in (electro.ASSOCIATIVE, electro.DISSOCIATIVE):
+        base = _AQUEOUS
+        # x is proton activity times the cathodic nitrogen BV factor.
+        expr = "k*a*x" if kind == electro.ASSOCIATIVE else "k*a*x/(a+x)"
+        defs = f"def aqueousCycles (k a x : ℝ) := {expr}\n"
+        stmt = """∀ k a x : ℝ, 0 < k → 0 < a → 0 < x →
+  aqueousCycles k a 0 = 0 ∧ 0 < aqueousCycles k a x"""
+        proof = """intro k a x hk ha hx
+unfold aqueousCycles
+exact ⟨by simp, by positivity⟩"""
+    else:
+        base = {electro.ALLOY: _ALLOY, electro.BULK: _BULK, electro.LIH: _LIH}[kind]
+        defs = """-- n and h include the BV and adsorption coefficients, n includes N2 activity.
+def seiCommon (e c KH KN a : ℝ) := c*e/(1 + KH*c*e + KN*a)
+def ammoniaFlux (n e c KH KN a : ℝ) := 2*n*seiCommon e c KH KN a
+def hydrogenFlux (h e c KH KN a : ℝ) := h*c*e*seiCommon e c KH KN a
+"""
+        stmt = """∀ n h e c KH KN a : ℝ, 0 < n → 0 < h → 0 < e → 0 < c →
+  0 < KH → 0 < KN → 0 < a →
+  ammoniaFlux n e 0 KH KN a = 0 ∧ hydrogenFlux h e 0 KH KN a = 0 ∧
+  0 < ammoniaFlux n e c KH KN a ∧ 0 < hydrogenFlux h e c KH KN a"""
+        proof = """intro n h e c KH KN a hn hh he hc hKH hKN ha
+unfold ammoniaFlux hydrogenFlux seiCommon
+exact ⟨by simp, by simp, by positivity, by positivity⟩"""
+    return defs, (f"({base[0]}) ∧\n({stmt})",
+                  "constructor\n·\n"+indent(base[1], "  ")+"\n·\n"+indent(proof, "  "))
+
+
 def _structural_law(graph):
     spec = graph.kinetic_spec
     if spec.family == "nh3_thermal":
@@ -310,8 +342,7 @@ def _structural_law(graph):
         return _weak_nitrogen(kind)
     kind = electro._ALIASES.get(spec.mechanism_kind, spec.mechanism_kind)
     thermal._parameter_box(graph, None, electro._steps(kind), electro._bounds(spec))
-    return "", {electro.ASSOCIATIVE: _AQUEOUS, electro.DISSOCIATIVE: _AQUEOUS,
-                electro.ALLOY: _ALLOY, electro.BULK: _BULK, electro.LIH: _LIH}[kind]
+    return _electro_law(kind)
 
 
 def _claims(graph, matrices, wires):

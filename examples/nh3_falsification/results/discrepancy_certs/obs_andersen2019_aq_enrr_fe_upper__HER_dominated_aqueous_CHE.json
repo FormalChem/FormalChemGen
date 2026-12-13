@@ -11,25 +11,25 @@
       "upper": "298"
     },
     "charge_min": {
-      "lower": "637/500",
+      "lower": "51/40",
       "unit": "C",
-      "upper": "637/500"
+      "upper": "51/40"
     }
   },
   "empirical_verdict": "consistent",
-  "envelope_H": "3/20003",
-  "envelope_L": "3/20003",
+  "envelope_H": "3/40003",
+  "envelope_L": "3/40003",
   "initial_bound_d0": null,
   "input_bound_dU": null,
   "input_digests": {
-    "mechanism_ref_sha256": "575c208045d4d84d488a958fadf0d3ce7989ba30b350bedf529e96f80af58e19",
-    "observations_sha256": "39550ffadf669dc4fa735e1214120dabf6e43139a01a940b92e24614120eb4a2",
+    "mechanism_ref_sha256": "52961926f286e9f1afeefdf9110facfe9487b95e8473a54bf49829e53ea7919b",
+    "observations_sha256": "9a6ea2954dba2e6570478d951c688640dbac03a67f22119ede1289781488ee4c",
     "parameter_intervals_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "lean_certificate_path": null,
   "lipschitz_Lu": null,
   "lipschitz_Lx": null,
-  "mechanism_ref_id": "fcg:a7f9e43ab7b42e02680ca0b096a1cded8d977f4d8d7271e4a76c14ff98ebdb76",
+  "mechanism_ref_id": "fcg:09a208288de3f7016e6bb9930f96f1ac426c62202ce12730ff278ee7e02f11e7",
   "observation_ids": [
     "obs_andersen2019_aq_enrr_fe_upper"
   ],

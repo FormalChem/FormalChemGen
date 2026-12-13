@@ -1,7 +1,7 @@
 {
   "candidate_ref_ids": [
-    "fcg:d993ef2f031f723cb20dd84ff2a040b58140f706f99e2c3ee66f4dc5bfea4750",
-    "fcg:16e0ed85f7ed6cdd8ed7ddf02e108ad42dd159d28928975b5edc6f3a65e72327"
+    "fcg:fb033a3cb486f77a26d8fd922161da7fd752b9bcd4c402c79820f51580f01b67",
+    "fcg:0e006bef3510647b7b15766fe5c80ac40c633265c59e9d8dbac4d3cf3b2c84f1"
   ],
   "candidates": [
     {
@@ -22,9 +22,9 @@
         "cert_status": "not_run",
         "equation_sha256": null,
         "family": "nh3_thermal",
-        "graph_sha256": "d993ef2f031f723cb20dd84ff2a040b58140f706f99e2c3ee66f4dc5bfea4750",
-        "mechanism_ref_id": "fcg:d993ef2f031f723cb20dd84ff2a040b58140f706f99e2c3ee66f4dc5bfea4750",
-        "module_prefix": "Md993ef2f031f",
+        "graph_sha256": "fb033a3cb486f77a26d8fd922161da7fd752b9bcd4c402c79820f51580f01b67",
+        "mechanism_ref_id": "fcg:fb033a3cb486f77a26d8fd922161da7fd752b9bcd4c402c79820f51580f01b67",
+        "module_prefix": "Mfb033a3cb486",
         "name": "NH3_MvK_DirectSplit",
         "required_theorems": [
           "nh3_thermal_element_site_balanced",
@@ -37,9 +37,9 @@
         ],
         "schema": "mechanism_ref@1",
         "screen_status": "unknown",
-        "sibling_repo_ref": "FormalChemGen@0.4.0",
+        "sibling_repo_ref": "FormalChemGen@0.4.1",
         "source_type": "formalchemgen",
-        "spec_sha256": "209311a5540f5dd40b2a26b34daf859fb1f43c71e3742321d51834988beecbdc"
+        "spec_sha256": "564366841b3b4dd357428d9e4c0dfec1a0204bd7df613a2a9aba63a5e6b1d8aa"
       },
       "multiscale_assumptions": {
         "calibrated_params": [
@@ -352,6 +352,13 @@
           {
             "constraint_id": "H1_frumkin_mean_field",
             "description": "Hydrogen obeys a Frumkin isotherm.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H2_net_synthesis",
+            "description": "Forward coverages and exchange, common 1-Q/Kp factor on steady NH3 output only. Isotope comparison assumes the same equilibrium factor.",
             "node_id": "conditions",
             "reference": "NH3 reduced kinetic model",
             "source_kind": "modeling_assumption"
@@ -407,14 +414,14 @@
       "parameter_intervals": [
         {
           "basis": "assumed",
-          "graph_sha256": "d993ef2f031f723cb20dd84ff2a040b58140f706f99e2c3ee66f4dc5bfea4750",
-          "lower": "1/100",
-          "mechanism_ref_id": "fcg:d993ef2f031f723cb20dd84ff2a040b58140f706f99e2c3ee66f4dc5bfea4750",
+          "graph_sha256": "fb033a3cb486f77a26d8fd922161da7fd752b9bcd4c402c79820f51580f01b67",
+          "lower": "1/10000",
+          "mechanism_ref_id": "fcg:fb033a3cb486f77a26d8fd922161da7fd752b9bcd4c402c79820f51580f01b67",
           "parameter": "K_V",
           "provenance": "Uncalibrated vacancy equilibrium",
           "schema": "parameter_interval@1",
           "unit": "1",
-          "upper": "2"
+          "upper": "1/100"
         }
       ],
       "predictions": [
@@ -423,8 +430,8 @@
           "delta_semantics": "observable_residual",
           "delta_space": "linear",
           "discrepancy_width_increment": "3/10",
-          "model_lower": "21904761904761904761905/33333333333333333333334",
-          "model_upper": "1243333333333333333333289/449999999999999999999982",
+          "model_lower": "-6208011497657339368471811101103424340800154269/386643659886997271444175917700295803751333758010",
+          "model_upper": "35059815230901359865425822745011308371382535917913/14469255310842378940469988336768703605528127698102",
           "observable_quantity": "beta_H2",
           "observable_unit": "1",
           "operating_condition": [
@@ -452,145 +459,487 @@
             [
               "p_H2",
               {
-                "lower": "25000",
-                "upper": "25000"
+                "lower": "250000",
+                "upper": "250000"
               }
             ],
             [
               "p_N2",
-              {
-                "lower": "33750",
-                "upper": "33750"
-              }
-            ],
-            [
-              "p_NH3",
-              {
-                "lower": "10000",
-                "upper": "10000"
-              }
-            ]
-          ],
-          "parameter_box_width": "7896825396825396825396734960317460317460317454/3749999999999999999999924999999999999999999997",
-          "total_lower": "169047619047619047619049/333333333333333333333340",
-          "total_upper": "13108333333333333333332863/4499999999999999999999820"
-        },
-        {
-          "delta_bound": "3/20",
-          "delta_semantics": "observable_residual",
-          "delta_space": "linear",
-          "discrepancy_width_increment": "3/10",
-          "model_lower": "41/604",
-          "model_upper": "7013/2668",
-          "observable_quantity": "beta_H2",
-          "observable_unit": "1",
-          "operating_condition": [
-            [
-              "T_temp",
-              {
-                "lower": "13463/20",
-                "upper": "13463/20"
-              }
-            ],
-            [
-              "exchange_time",
-              {
-                "lower": "3600",
-                "upper": "3600"
-              }
-            ],
-            [
-              "n15_feed",
-              {
-                "lower": "1",
-                "upper": "1"
-              }
-            ],
-            [
-              "p_H2",
-              {
-                "lower": "56250",
-                "upper": "56250"
-              }
-            ],
-            [
-              "p_N2",
-              {
-                "lower": "33750",
-                "upper": "33750"
-              }
-            ],
-            [
-              "p_NH3",
-              {
-                "lower": "10000",
-                "upper": "10000"
-              }
-            ]
-          ],
-          "parameter_box_width": "257904/100717",
-          "total_lower": "-62/755",
-          "total_upper": "18533/6670"
-        },
-        {
-          "delta_bound": "3/20",
-          "delta_semantics": "observable_residual",
-          "delta_space": "linear",
-          "discrepancy_width_increment": "3/10",
-          "model_lower": "-23333333333333333333335/163333333333333333333338",
-          "model_upper": "1253333333333333333333317/513333333333333333333326",
-          "observable_quantity": "beta_H2",
-          "observable_unit": "1",
-          "operating_condition": [
-            [
-              "T_temp",
-              {
-                "lower": "13463/20",
-                "upper": "13463/20"
-              }
-            ],
-            [
-              "exchange_time",
-              {
-                "lower": "3600",
-                "upper": "3600"
-              }
-            ],
-            [
-              "n15_feed",
-              {
-                "lower": "1",
-                "upper": "1"
-              }
-            ],
-            [
-              "p_H2",
               {
                 "lower": "100000",
                 "upper": "100000"
               }
             ],
             [
+              "p_NH3",
+              {
+                "lower": "300",
+                "upper": "300"
+              }
+            ]
+          ],
+          "parameter_box_width": "3411370144792460275489002317251366054730046143841215989153095123625807041423628202902068156182642/1398611457305867436588550264423404849194480198059083276467630099656792493765041615020036601074255",
+          "total_lower": "-128409120961413860170196397512295589807000435941/773287319773994542888351835400591607502667516020",
+          "total_upper": "372302035275277167064963209955266139122117550726283/144692553108423789404699883367687036055281276981020"
+        },
+        {
+          "delta_bound": "3/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "3/10",
+          "model_lower": "80754202754077868565579209430552247031233382307/409924414440018357206916779491251326216467033274",
+          "model_upper": "70614325501847317830876826486896118980895635102287/26991028730301947454561794633373043431381527931138",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "13463/20",
+                "upper": "13463/20"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "250000",
+                "upper": "250000"
+              }
+            ],
+            [
               "p_N2",
               {
-                "lower": "33750",
-                "upper": "33750"
+                "lower": "100000",
+                "upper": "100000"
               }
             ],
             [
               "p_NH3",
               {
-                "lower": "10000",
-                "upper": "10000"
+                "lower": "600",
+                "upper": "600"
               }
             ]
           ],
-          "parameter_box_width": "54172222222222222222223188611111111111111111089/20961111111111111111111410555555555555555555547",
-          "total_lower": "-478333333333333333333357/1633333333333333333333380",
-          "total_upper": "13303333333333333333333159/5133333333333333333333260"
+          "parameter_box_width": "6691724256448418195203451767579394104061767040723358813772146082624568214068862811608272624730568/2766070411850684493650547766190080006496654342514280802521836055047222898973772882861652456671453",
+          "total_lower": "192655405880751149845416925068645480987633273159/4099244144400183572069167794912513262164670332740",
+          "total_upper": "746629798113926099490610956819020754956028642919577/269910287303019474545617946333730434313815279311380"
+        },
+        {
+          "delta_bound": "3/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "3/10",
+          "model_lower": "278001769378573556922781653637174932519367528611/445867578055151277277941837855073416077000134330",
+          "model_upper": "142238406126591783468384233814435361418948031839783/50275208328911959882927136699790402734795128863282",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "13463/20",
+                "upper": "13463/20"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "250000",
+                "upper": "250000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "100000",
+                "upper": "100000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "1200",
+                "upper": "1200"
+              }
+            ]
+          ],
+          "parameter_box_width": "1765817741956233804671008835337702074994040250201821646007466999452969756887365892347584356988896/800574477636790888678142871443255233316834249366855957249358906998909561419455749957656221595395",
+          "total_lower": "422243265340601730662180755917827840215635016923/891735156110302554555883675710146832154000268660",
+          "total_upper": "1497796873759285774508233043194039218291673011692753/502752083289119598829271366997904027347951288632820"
+        },
+        {
+          "delta_bound": "3/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "3/10",
+          "model_lower": "-13105370265571/152865973719436",
+          "model_upper": "2746523367179/1193863093204",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "13463/20",
+                "upper": "13463/20"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "306250",
+                "upper": "306250"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "100000",
+                "upper": "100000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "300",
+                "upper": "300"
+              }
+            ]
+          ],
+          "parameter_box_width": "27218499171865012897629408/11406315264395452238394559",
+          "total_lower": "-45044082904358/191082467149295",
+          "total_upper": "7314007077899/2984657733010"
+        },
+        {
+          "delta_bound": "3/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "3/10",
+          "model_lower": "11708141189693/160125709515532",
+          "model_upper": "5543072750219/2195208734164",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "13463/20",
+                "upper": "13463/20"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "306250",
+                "upper": "306250"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "100000",
+                "upper": "100000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "600",
+                "upper": "600"
+              }
+            ]
+          ],
+          "parameter_box_width": "53867915201536831362695616/21969334755793960713564703",
+          "total_lower": "-15388394047046/200157136894415",
+          "total_upper": "14680885150859/5488021835410"
+        },
+        {
+          "delta_bound": "3/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "3/10",
+          "model_lower": "66415097028221/172533316275724",
+          "model_upper": "98769160123/36475093268",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "13463/20",
+                "upper": "13463/20"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "306250",
+                "upper": "306250"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "100000",
+                "upper": "100000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "1200",
+                "upper": "1200"
+              }
+            ]
+          ],
+          "parameter_box_width": "913654617705097198164864/393323050187148456514127",
+          "total_lower": "50668874483578/215666645344655",
+          "total_upper": "260601060283/91187733170"
+        },
+        {
+          "delta_bound": "3/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "3/10",
+          "model_lower": "-113777043265306122448985273515/729886585714285714285728883446",
+          "model_upper": "123044937142857142857139939811/58478539285714285714284154858",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "13463/20",
+                "upper": "13463/20"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "400000",
+                "upper": "400000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "100000",
+                "upper": "100000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "300",
+                "upper": "300"
+              }
+            ]
+          ],
+          "parameter_box_width": "290549290225998542274051941040025655098396501302766326068/128562353544604591836733836795194056377551020339596676749",
+          "total_lower": "-2232600311224489795918446060319/7298865857142857142857288834460",
+          "total_upper": "1318167180357142857142825630397/584785392857142857142841548580"
+        },
+        {
+          "delta_bound": "3/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "3/10",
+          "model_lower": "-31651125714285714285717999575/660179614285714285714298917878",
+          "model_upper": "31187038571428571428570678117/13049989285714285714285366286",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "13463/20",
+                "upper": "13463/20"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "400000",
+                "upper": "400000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "100000",
+                "upper": "100000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "600",
+                "upper": "600"
+              }
+            ]
+          ],
+          "parameter_box_width": "477320316960264378478663142892782857608998144457859591004/195803111206262755102039510972455903826530612140469633207",
+          "total_lower": "-1306780678571428571428628372567/6601796142857142857142989178780",
+          "total_upper": "331445369642857142857134830599/130499892857142857142853662860"
+        },
+        {
+          "delta_bound": "3/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "3/10",
+          "model_lower": "28452237142857142857142610005/174896271428571428571432069354",
+          "model_upper": "357239383116883116883108217/138257142857142857142853456",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "13463/20",
+                "upper": "13463/20"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "400000",
+                "upper": "400000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "100000",
+                "upper": "100000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "1200",
+                "upper": "1200"
+              }
+            ]
+          ],
+          "parameter_box_width": "29273055549660250463821828889870680347866419279378427269/12090329392040816326530531642702012244897959177225293712",
+          "total_lower": "22177964285714285714277996019/1748962714285714285714320693540",
+          "total_upper": "1889889772727272727272681177/691285714285714285714267280"
         }
       ],
-      "structural_sha256": "af6c8341f15742e0474a3a31edbfe33f35b326a048bcb0fec5ba0f0133cfebe0"
+      "structural_sha256": "f55f026b09e369c63455fce1f6c2f0a91d827223d461a79b5ad43b6df682b34c"
     },
     {
       "discrepancy_spec": {
@@ -610,9 +959,9 @@
         "cert_status": "not_run",
         "equation_sha256": null,
         "family": "nh3_thermal",
-        "graph_sha256": "16e0ed85f7ed6cdd8ed7ddf02e108ad42dd159d28928975b5edc6f3a65e72327",
-        "mechanism_ref_id": "fcg:16e0ed85f7ed6cdd8ed7ddf02e108ad42dd159d28928975b5edc6f3a65e72327",
-        "module_prefix": "M16e0ed85f7ed",
+        "graph_sha256": "0e006bef3510647b7b15766fe5c80ac40c633265c59e9d8dbac4d3cf3b2c84f1",
+        "mechanism_ref_id": "fcg:0e006bef3510647b7b15766fe5c80ac40c633265c59e9d8dbac4d3cf3b2c84f1",
+        "module_prefix": "M0e006bef3510",
         "name": "NH3_MvK_DistalVacancy",
         "required_theorems": [
           "nh3_thermal_element_site_balanced",
@@ -625,9 +974,9 @@
         ],
         "schema": "mechanism_ref@1",
         "screen_status": "unknown",
-        "sibling_repo_ref": "FormalChemGen@0.4.0",
+        "sibling_repo_ref": "FormalChemGen@0.4.1",
         "source_type": "formalchemgen",
-        "spec_sha256": "d0654f778af1c7b8dd2bed484ef0b69c9373ecceb17d138a9343912de27eea20"
+        "spec_sha256": "b78e5460599791b491ebe92e5d9c46f1a3a8600d581bac5d05325852750ce910"
       },
       "multiscale_assumptions": {
         "calibrated_params": [
@@ -940,6 +1289,13 @@
           {
             "constraint_id": "H1_frumkin_mean_field",
             "description": "Hydrogen obeys a Frumkin isotherm.",
+            "node_id": "conditions",
+            "reference": "NH3 reduced kinetic model",
+            "source_kind": "modeling_assumption"
+          },
+          {
+            "constraint_id": "H2_net_synthesis",
+            "description": "Forward coverages and exchange, common 1-Q/Kp factor on steady NH3 output only. Isotope comparison assumes the same equilibrium factor.",
             "node_id": "conditions",
             "reference": "NH3 reduced kinetic model",
             "source_kind": "modeling_assumption"
@@ -1002,14 +1358,14 @@
       "parameter_intervals": [
         {
           "basis": "assumed",
-          "graph_sha256": "16e0ed85f7ed6cdd8ed7ddf02e108ad42dd159d28928975b5edc6f3a65e72327",
-          "lower": "1/100",
-          "mechanism_ref_id": "fcg:16e0ed85f7ed6cdd8ed7ddf02e108ad42dd159d28928975b5edc6f3a65e72327",
+          "graph_sha256": "0e006bef3510647b7b15766fe5c80ac40c633265c59e9d8dbac4d3cf3b2c84f1",
+          "lower": "1/10000",
+          "mechanism_ref_id": "fcg:0e006bef3510647b7b15766fe5c80ac40c633265c59e9d8dbac4d3cf3b2c84f1",
           "parameter": "K_V",
           "provenance": "Uncalibrated vacancy equilibrium",
           "schema": "parameter_interval@1",
           "unit": "1",
-          "upper": "2"
+          "upper": "1/100"
         }
       ],
       "predictions": [
@@ -1018,8 +1374,8 @@
           "delta_semantics": "observable_residual",
           "delta_space": "linear",
           "discrepancy_width_increment": "3/10",
-          "model_lower": "19285714285714285714286/16666666666666666666667",
-          "model_upper": "734166666666666666666640/224999999999999999999991",
+          "model_lower": "93556909222920648176808073874522238767433362368/193321829943498635722087958850147901875666879005",
+          "model_upper": "21147221443161274667830408456697830087073299883482/7234627655421189470234994168384351802764063849051",
           "observable_quantity": "beta_H2",
           "observable_unit": "1",
           "operating_condition": [
@@ -1047,145 +1403,487 @@
             [
               "p_H2",
               {
-                "lower": "25000",
-                "upper": "25000"
+                "lower": "250000",
+                "upper": "250000"
               }
             ],
             [
               "p_N2",
-              {
-                "lower": "33750",
-                "upper": "33750"
-              }
-            ],
-            [
-              "p_NH3",
-              {
-                "lower": "10000",
-                "upper": "10000"
-              }
-            ]
-          ],
-          "parameter_box_width": "7896825396825396825396734960317460317460317454/3749999999999999999999924999999999999999999997",
-          "total_lower": "335714285714285714285719/333333333333333333333340",
-          "total_upper": "15358333333333333333332773/4499999999999999999999820"
-        },
-        {
-          "delta_bound": "3/20",
-          "delta_semantics": "observable_residual",
-          "delta_space": "linear",
-          "discrepancy_width_increment": "3/10",
-          "model_lower": "343/604",
-          "model_upper": "8347/2668",
-          "observable_quantity": "beta_H2",
-          "observable_unit": "1",
-          "operating_condition": [
-            [
-              "T_temp",
-              {
-                "lower": "13463/20",
-                "upper": "13463/20"
-              }
-            ],
-            [
-              "exchange_time",
-              {
-                "lower": "3600",
-                "upper": "3600"
-              }
-            ],
-            [
-              "n15_feed",
-              {
-                "lower": "1",
-                "upper": "1"
-              }
-            ],
-            [
-              "p_H2",
-              {
-                "lower": "56250",
-                "upper": "56250"
-              }
-            ],
-            [
-              "p_N2",
-              {
-                "lower": "33750",
-                "upper": "33750"
-              }
-            ],
-            [
-              "p_NH3",
-              {
-                "lower": "10000",
-                "upper": "10000"
-              }
-            ]
-          ],
-          "parameter_box_width": "257904/100717",
-          "total_lower": "631/1510",
-          "total_upper": "10934/3335"
-        },
-        {
-          "delta_bound": "3/20",
-          "delta_semantics": "observable_residual",
-          "delta_space": "linear",
-          "discrepancy_width_increment": "3/10",
-          "model_lower": "29166666666666666666667/81666666666666666666669",
-          "model_upper": "754999999999999999999990/256666666666666666666663",
-          "observable_quantity": "beta_H2",
-          "observable_unit": "1",
-          "operating_condition": [
-            [
-              "T_temp",
-              {
-                "lower": "13463/20",
-                "upper": "13463/20"
-              }
-            ],
-            [
-              "exchange_time",
-              {
-                "lower": "3600",
-                "upper": "3600"
-              }
-            ],
-            [
-              "n15_feed",
-              {
-                "lower": "1",
-                "upper": "1"
-              }
-            ],
-            [
-              "p_H2",
               {
                 "lower": "100000",
                 "upper": "100000"
               }
             ],
             [
+              "p_NH3",
+              {
+                "lower": "300",
+                "upper": "300"
+              }
+            ]
+          ],
+          "parameter_box_width": "3411370144792460275489002317251366054730046143841215989153095123625807041423628202902068156182642/1398611457305867436588550264423404849194480198059083276467630099656792493765041615020036601074255",
+          "total_lower": "258234538925583411273979520188000213944333322069/773287319773994542888351835400591607502667516020",
+          "total_upper": "444648311829489061767313151639109657149758189216793/144692553108423789404699883367687036055281276981020"
+        },
+        {
+          "delta_bound": "3/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "3/10",
+          "model_lower": "142858204987043523584518799588088955069733449472/204962207220009178603458389745625663108233516637",
+          "model_upper": "42054919933499145779078861901791320348293199533928/13495514365150973727280897316686521715690763965569",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "13463/20",
+                "upper": "13463/20"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "250000",
+                "upper": "250000"
+              }
+            ],
+            [
               "p_N2",
               {
-                "lower": "33750",
-                "upper": "33750"
+                "lower": "100000",
+                "upper": "100000"
               }
             ],
             [
               "p_NH3",
               {
-                "lower": "10000",
-                "upper": "10000"
+                "lower": "600",
+                "upper": "600"
               }
             ]
           ],
-          "parameter_box_width": "54172222222222222222223188611111111111111111089/20961111111111111111111410555555555555555555547",
-          "total_lower": "338333333333333333333333/1633333333333333333333380",
-          "total_upper": "15869999999999999999999789/5133333333333333333333260"
+          "parameter_box_width": "6691724256448418195203451767579394104061767040723358813772146082624568214068862811608272624730568/2766070411850684493650547766190080006496654342514280802521836055047222898973772882861652456671453",
+          "total_lower": "2242277478080842935880000822524902112069968439529/4099244144400183572069167794912513262164670332740",
+          "total_upper": "881584941765435836763419929985885972112936282575267/269910287303019474545617946333730434313815279311380"
+        },
+        {
+          "delta_bound": "3/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "3/10",
+          "model_lower": "250467779203074597780876286282355820278933797888/222933789027575638638970918927536708038500067165",
+          "model_upper": "83688005145523881704923901082165281393172798135712/25137604164455979941463568349895201367397564431641",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "13463/20",
+                "upper": "13463/20"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "250000",
+                "upper": "250000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "100000",
+                "upper": "100000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "1200",
+                "upper": "1200"
+              }
+            ]
+          ],
+          "parameter_box_width": "1765817741956233804671008835337702074994040250201821646007466999452969756887365892347584356988896/800574477636790888678142871443255233316834249366855957249358906998909561419455749957656221595395",
+          "total_lower": "868110843395753007940122593772901256292635151253/891735156110302554555883675710146832154000268660",
+          "total_upper": "1749172915403845573922868726692991231965648656009163/502752083289119598829271366997904027347951288632820"
+        },
+        {
+          "delta_bound": "3/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "3/10",
+          "model_lower": "63327616594147/152865973719436",
+          "model_upper": "3343454913781/1193863093204",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "13463/20",
+                "upper": "13463/20"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "306250",
+                "upper": "306250"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "100000",
+                "upper": "100000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "300",
+                "upper": "300"
+              }
+            ]
+          ],
+          "parameter_box_width": "27218499171865012897629408/11406315264395452238394559",
+          "total_lower": "100994301340579/382164934298590",
+          "total_upper": "4403167972202/1492328866505"
+        },
+        {
+          "delta_bound": "3/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "3/10",
+          "model_lower": "91770995947459/160125709515532",
+          "model_upper": "6640677117301/2195208734164",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "13463/20",
+                "upper": "13463/20"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "306250",
+                "upper": "306250"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "100000",
+                "upper": "100000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "600",
+                "upper": "600"
+              }
+            ]
+          ],
+          "parameter_box_width": "53867915201536831362695616/21969334755793960713564703",
+          "total_lower": "169380348800323/400314273788830",
+          "total_upper": "8712448034282/2744010917705"
+        },
+        {
+          "delta_bound": "3/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "3/10",
+          "model_lower": "152681755166083/172533316275724",
+          "model_upper": "117006706757/36475093268",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "13463/20",
+                "upper": "13463/20"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "306250",
+                "upper": "306250"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "100000",
+                "upper": "100000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "1200",
+                "upper": "1200"
+              }
+            ]
+          ],
+          "parameter_box_width": "913654617705097198164864/393323050187148456514127",
+          "total_lower": "317004394311811/431333290689310",
+          "total_upper": "153097463434/45593866585"
+        },
+        {
+          "delta_bound": "3/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "3/10",
+          "model_lower": "125583124795918367346939584104/364943292857142857142864441723",
+          "model_upper": "76142103392857142857141008620/29239269642857142857142077429",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "13463/20",
+                "upper": "13463/20"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "400000",
+                "upper": "400000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "100000",
+                "upper": "100000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "300",
+                "upper": "300"
+              }
+            ]
+          ],
+          "parameter_box_width": "290549290225998542274051941040025655098396501302766326068/128562353544604591836733836795194056377551020339596676749",
+          "total_lower": "1416832617346938775510198356911/7298865857142857142857288834460",
+          "total_upper": "1610559876785714285714246404687/584785392857142857142841548580"
+        },
+        {
+          "delta_bound": "3/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "3/10",
+          "model_lower": "149219340714285714285715729682/330089807142857142857149458939",
+          "model_upper": "18856016607142857142856680630/6524994642857142857142683143",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "13463/20",
+                "upper": "13463/20"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "400000",
+                "upper": "400000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "100000",
+                "upper": "100000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "600",
+                "upper": "600"
+              }
+            ]
+          ],
+          "parameter_box_width": "477320316960264378478663142892782857608998144457859591004/195803111206262755102039510972455903826530612140469633207",
+          "total_lower": "1994117392857142857142866216823/6601796142857142857142989178780",
+          "total_upper": "396695316071428571428561662029/130499892857142857142853662860"
+        },
+        {
+          "delta_bound": "3/20",
+          "delta_semantics": "observable_residual",
+          "delta_space": "linear",
+          "discrepancy_width_increment": "3/10",
+          "model_lower": "57950186428571428571429322341/87448135714285714285716034677",
+          "model_upper": "426367954545454545454534945/138257142857142857142853456",
+          "observable_quantity": "beta_H2",
+          "observable_unit": "1",
+          "operating_condition": [
+            [
+              "T_temp",
+              {
+                "lower": "13463/20",
+                "upper": "13463/20"
+              }
+            ],
+            [
+              "exchange_time",
+              {
+                "lower": "3600",
+                "upper": "3600"
+              }
+            ],
+            [
+              "n15_feed",
+              {
+                "lower": "1",
+                "upper": "1"
+              }
+            ],
+            [
+              "p_H2",
+              {
+                "lower": "400000",
+                "upper": "400000"
+              }
+            ],
+            [
+              "p_N2",
+              {
+                "lower": "100000",
+                "upper": "100000"
+              }
+            ],
+            [
+              "p_NH3",
+              {
+                "lower": "1200",
+                "upper": "1200"
+              }
+            ]
+          ],
+          "parameter_box_width": "29273055549660250463821828889870680347866419279378427269/12090329392040816326530531642702012244897959177225293712",
+          "total_lower": "896659321428571428571438342789/1748962714285714285714320693540",
+          "total_upper": "2235532629870129870129814817/691285714285714285714267280"
         }
       ],
-      "structural_sha256": "f262e10781067b651de3e70732fe4a8aa115d96ce1c515ebf215a81b094d6ad9"
+      "structural_sha256": "9814a024f37f9b72d5b2c4e48537b3346c116086c0f4947636efd64aadede58a"
     }
   ],
   "condition_grid": [
@@ -1196,63 +1894,195 @@
         "upper": "13463/20"
       },
       "p_H2": {
-        "lower": "25000",
+        "lower": "250000",
         "unit": "Pa",
-        "upper": "25000"
+        "upper": "250000"
       },
       "p_N2": {
-        "lower": "33750",
-        "unit": "Pa",
-        "upper": "33750"
-      },
-      "p_NH3": {
-        "lower": "10000",
-        "unit": "Pa",
-        "upper": "10000"
-      }
-    },
-    {
-      "T_temp": {
-        "lower": "13463/20",
-        "unit": "K",
-        "upper": "13463/20"
-      },
-      "p_H2": {
-        "lower": "56250",
-        "unit": "Pa",
-        "upper": "56250"
-      },
-      "p_N2": {
-        "lower": "33750",
-        "unit": "Pa",
-        "upper": "33750"
-      },
-      "p_NH3": {
-        "lower": "10000",
-        "unit": "Pa",
-        "upper": "10000"
-      }
-    },
-    {
-      "T_temp": {
-        "lower": "13463/20",
-        "unit": "K",
-        "upper": "13463/20"
-      },
-      "p_H2": {
         "lower": "100000",
         "unit": "Pa",
         "upper": "100000"
       },
-      "p_N2": {
-        "lower": "33750",
+      "p_NH3": {
+        "lower": "300",
         "unit": "Pa",
-        "upper": "33750"
+        "upper": "300"
+      }
+    },
+    {
+      "T_temp": {
+        "lower": "13463/20",
+        "unit": "K",
+        "upper": "13463/20"
+      },
+      "p_H2": {
+        "lower": "250000",
+        "unit": "Pa",
+        "upper": "250000"
+      },
+      "p_N2": {
+        "lower": "100000",
+        "unit": "Pa",
+        "upper": "100000"
       },
       "p_NH3": {
-        "lower": "10000",
+        "lower": "600",
         "unit": "Pa",
-        "upper": "10000"
+        "upper": "600"
+      }
+    },
+    {
+      "T_temp": {
+        "lower": "13463/20",
+        "unit": "K",
+        "upper": "13463/20"
+      },
+      "p_H2": {
+        "lower": "250000",
+        "unit": "Pa",
+        "upper": "250000"
+      },
+      "p_N2": {
+        "lower": "100000",
+        "unit": "Pa",
+        "upper": "100000"
+      },
+      "p_NH3": {
+        "lower": "1200",
+        "unit": "Pa",
+        "upper": "1200"
+      }
+    },
+    {
+      "T_temp": {
+        "lower": "13463/20",
+        "unit": "K",
+        "upper": "13463/20"
+      },
+      "p_H2": {
+        "lower": "306250",
+        "unit": "Pa",
+        "upper": "306250"
+      },
+      "p_N2": {
+        "lower": "100000",
+        "unit": "Pa",
+        "upper": "100000"
+      },
+      "p_NH3": {
+        "lower": "300",
+        "unit": "Pa",
+        "upper": "300"
+      }
+    },
+    {
+      "T_temp": {
+        "lower": "13463/20",
+        "unit": "K",
+        "upper": "13463/20"
+      },
+      "p_H2": {
+        "lower": "306250",
+        "unit": "Pa",
+        "upper": "306250"
+      },
+      "p_N2": {
+        "lower": "100000",
+        "unit": "Pa",
+        "upper": "100000"
+      },
+      "p_NH3": {
+        "lower": "600",
+        "unit": "Pa",
+        "upper": "600"
+      }
+    },
+    {
+      "T_temp": {
+        "lower": "13463/20",
+        "unit": "K",
+        "upper": "13463/20"
+      },
+      "p_H2": {
+        "lower": "306250",
+        "unit": "Pa",
+        "upper": "306250"
+      },
+      "p_N2": {
+        "lower": "100000",
+        "unit": "Pa",
+        "upper": "100000"
+      },
+      "p_NH3": {
+        "lower": "1200",
+        "unit": "Pa",
+        "upper": "1200"
+      }
+    },
+    {
+      "T_temp": {
+        "lower": "13463/20",
+        "unit": "K",
+        "upper": "13463/20"
+      },
+      "p_H2": {
+        "lower": "400000",
+        "unit": "Pa",
+        "upper": "400000"
+      },
+      "p_N2": {
+        "lower": "100000",
+        "unit": "Pa",
+        "upper": "100000"
+      },
+      "p_NH3": {
+        "lower": "300",
+        "unit": "Pa",
+        "upper": "300"
+      }
+    },
+    {
+      "T_temp": {
+        "lower": "13463/20",
+        "unit": "K",
+        "upper": "13463/20"
+      },
+      "p_H2": {
+        "lower": "400000",
+        "unit": "Pa",
+        "upper": "400000"
+      },
+      "p_N2": {
+        "lower": "100000",
+        "unit": "Pa",
+        "upper": "100000"
+      },
+      "p_NH3": {
+        "lower": "600",
+        "unit": "Pa",
+        "upper": "600"
+      }
+    },
+    {
+      "T_temp": {
+        "lower": "13463/20",
+        "unit": "K",
+        "upper": "13463/20"
+      },
+      "p_H2": {
+        "lower": "400000",
+        "unit": "Pa",
+        "upper": "400000"
+      },
+      "p_N2": {
+        "lower": "100000",
+        "unit": "Pa",
+        "upper": "100000"
+      },
+      "p_NH3": {
+        "lower": "1200",
+        "unit": "Pa",
+        "upper": "1200"
       }
     }
   ],
@@ -1273,23 +2103,107 @@
       "upper": "13463/20"
     },
     "p_H2": {
-      "lower": "25000",
+      "lower": "250000",
       "unit": "Pa",
-      "upper": "25000"
+      "upper": "250000"
     },
     "p_N2": {
-      "lower": "33750",
+      "lower": "100000",
       "unit": "Pa",
-      "upper": "33750"
+      "upper": "100000"
     },
     "p_NH3": {
-      "lower": "10000",
+      "lower": "300",
       "unit": "Pa",
-      "upper": "10000"
+      "upper": "300"
     }
   },
   "schema": "formalchemgen.competing_mechanism_ensemble@1",
   "separations": [
+    {
+      "min_nonzero_separation": "0",
+      "pairwise_separation": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0"
+        ]
+      ],
+      "total_separation": "0"
+    },
+    {
+      "min_nonzero_separation": "0",
+      "pairwise_separation": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0"
+        ]
+      ],
+      "total_separation": "0"
+    },
+    {
+      "min_nonzero_separation": "0",
+      "pairwise_separation": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0"
+        ]
+      ],
+      "total_separation": "0"
+    },
+    {
+      "min_nonzero_separation": "0",
+      "pairwise_separation": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0"
+        ]
+      ],
+      "total_separation": "0"
+    },
+    {
+      "min_nonzero_separation": "0",
+      "pairwise_separation": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0"
+        ]
+      ],
+      "total_separation": "0"
+    },
+    {
+      "min_nonzero_separation": "0",
+      "pairwise_separation": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0"
+        ]
+      ],
+      "total_separation": "0"
+    },
     {
       "min_nonzero_separation": "0",
       "pairwise_separation": [

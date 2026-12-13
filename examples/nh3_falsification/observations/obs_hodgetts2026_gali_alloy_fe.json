@@ -1,7 +1,7 @@
 {
   "bound_interpretation": "expanded_uncertainty",
   "coverage_factor": "2",
-  "data_sha256": "7c61148b1009c095efab884c8c446d64c563531203cc98f2a31abc6c9269e6ad",
+  "data_sha256": "24b53fe4d686080d4ffa4e7c55d8fc017a2d19af1cc6493b0ae214fff7766921",
   "dataset_doi": "10.1016/j.cpblue.2026.100130",
   "dataset_license": "not specified in audit",
   "observation_id": "obs_hodgetts2026_gali_alloy_fe",

@@ -6,7 +6,8 @@ from functools import partial
 
 from .krawczyk_interval import (
     AXES, O, U, UNIQUE, Enclosure, I, SurfaceSystem, bounded, exp_interval_pos,
-    hull, iv, peng_robinson, pressure_orders, rounded, solve_frumkin, solve_surface, sqrt_interval,
+    hull, iv, log_positive, net_synthesis, peng_robinson, pressure_orders, rounded, solve_frumkin,
+    solve_surface, sqrt_interval,
 )
 from .schema import (
     DIMENSIONLESS, FIRST_ORDER_RATE, MOLAR_ENERGY, MOLAR_ENTROPY, PRESSURE, SURFACE_PROJECTION,
@@ -161,6 +162,10 @@ def _constraints(spec):
                    _assume("H3_zpe_harmonic_prior", "Isotope shifts affect hydrogen adsorption and activation.")]
     if spec.use_pr:
         assumptions.append(_assume("H2_peng_robinson_fugacity", "One physical PR phase at fixed partial pressures."))
+    if not spec.vacancy_pinned:
+        assumptions.append(_assume("H2_net_synthesis",
+            "Forward coverages and exchange, common 1-Q/Kp factor on steady NH3 output only. "
+            "Isotope comparison assumes the same equilibrium factor."))
     if spec.weak_nitrogen:
         assumptions.append(_assume("H4_weak_nitrogen", "Neglect post-cleavage nitrogen in the site balance. "
                                    "At zero hydrogen only the initial exchange flux is defined."))
@@ -246,6 +251,9 @@ def build_nh3_thermal(mechanism_kind=PURE, **parameters):
         raise ValueError(f"unknown thermal mechanism {kind}")
     parameters.setdefault("branch", "distal_m1" if kind == VACANCY else "direct_split")
     parameters.setdefault("vacancy_pinned", kind == TRANSIENT)
+    # The frozen spec's 0.1 bar product is above equilibrium at 673 K and
+    # 1 bar each of H2 and N2. Never adjust explicitly supplied pressures.
+    parameters.setdefault("p_NH3", 0 if kind == TRANSIENT else 100)
     spec = NH3ThermalKineticSpec(mechanism_kind=mechanism_kind, site_pool_layout=_LAYOUT[kind], **parameters)
     surface = tuple(Species(s, "surface", _SURFACE[s], 1, -int(s in ("e_cage", "H_cage")))
                     for pool in _pools(spec) for s in pool)
@@ -328,6 +336,68 @@ def _gas(b, use_pr):
     f = tuple(p[i]*gas.phi[i] for i in AXES)
     cross = tuple(tuple(cross[i][j]+gas.dlogphi_dlogP[i][j] for j in AXES) for i in AXES)
     return f, cross, gas.phi[0]
+
+
+# NIST Chemistry WebBook SRD 69, Chase (1998), gas Shomate A..G.
+# https://webbook.nist.gov/cgi/cbook.cgi?Mask=1&ID=C7727379 (N2)
+# https://webbook.nist.gov/cgi/cbook.cgi?Mask=1&ID=C1333740 (H2)
+# https://webbook.nist.gov/cgi/cbook.cgi?Mask=1&ID=C7664417 (NH3)
+# Adding the 298.15 K formation enthalpy cancels the -H in the heat increment.
+_SHOMATE = (
+    (-1, ((100, 500, "28.98641 1.853978 -9.647459 16.63537 0.000117 -8.671914 226.4168"),
+          (500, 2000, "19.50583 19.88705 -8.598535 1.369784 0.527601 -4.935202 212.3900"),
+          (2000, 6000, "35.51872 1.128728 -0.196103 0.014662 -4.553760 -18.97091 224.9810"))),
+    (-3, ((298, 1000, "33.066178 -11.363417 11.432816 -2.772874 -0.158558 -9.980797 172.707974"),
+          (1000, 2500, "18.563083 12.257357 -2.859786 0.268238 1.977990 -1.147438 156.288133"),
+          (2500, 6000, "43.413560 -4.293079 1.272428 -0.096876 -20.533862 -38.515158 162.081354"))),
+    (2, ((298, 1400, "19.99563 49.77119 -15.37599 1.921168 0.189174 -53.30667 203.8591"),
+         (1400, 6000, "52.02427 18.48801 -3.765128 0.248541 -12.45799 -85.53895 223.8022"))),
+)
+
+
+def _reaction_coefficients(temperature):
+    rows = []
+    for nu, table in _SHOMATE:
+        values = next(coeff for lo, hi, coeff in table if lo <= temperature <= hi)
+        rows.append([nu*Q(x) for x in values.split()])
+    return tuple(map(sum, zip(*rows)))
+
+
+def equilibrium_kp(T):
+    """Enclose f_NH3²/(f_N2 f_H2³) at equilibrium, in bar^-2 (1 bar standard).
+
+    Encloses evaluation of the tabulated fits, not experimental uncertainty.
+    Split at every change of coefficients, including both fits at a joint.
+    """
+    temperature = iv(T)
+    if temperature.lower < 298 or temperature.upper > 6000:
+        raise ArithmeticError("outside_NIST_Shomate_range")
+    values = []
+    edges = (298, 500, 1000, 1400, 2000, 2500, 6000)
+    for left, right in zip(edges, edges[1:]):
+        segment = temperature.intersect(I(left, right))
+        if segment is None:
+            continue
+        a, b, c, d, e, f, g = _reaction_coefficients((left+right)//2)
+        t = segment/1000
+        # van 't Hoff: d ln K / dT = ΔH/(R T²). Use endpoints only when
+        # the sign is certified over this entire piece of the temperature box.
+        enthalpy = t*(a+t*(b/2+t*(c/3+t*d/4)))-e/t+f
+        points = (iv(t.lower), iv(t.upper)) if t.width and not enthalpy.contains(0) else (t,)
+        for u in points:
+            minus_g_over_T = a*(log_positive(u)-1)+u*(b/2+u*(c/6+u*d/12))+e/(2*u**2)-f/u+g
+            values.append(exp_interval_pos(rounded(minus_g_over_T/Q("8.314462618"))))
+    kp = hull(values)
+    # Outward six-significant-digit reporting grid, including the rounded
+    # literature anchors. Keep at least six digits also for very small K.
+    grid = 10**5
+    while kp.lower*grid < 10**5:
+        grid *= 10
+    return rounded(kp, grid)
+
+
+class _NonSynthesis(Enclosure):
+    thermodynamic_regime = "decomposition_or_equilibrium"
 
 
 def _arrhenius(b, suffix=""):
@@ -481,6 +551,12 @@ def evaluate_thermal(graph, box=None, *, budget=None):
                                                        "fugacity_coeff_N2": phi})
         if not spec.vacancy_pinned and f[1].lower <= 0:
             return Enclosure("inconclusive", "zero_hydrogen_steady_state")
+        if not spec.vacancy_pinned:
+            kp = equilibrium_kp(b["T_temp"])
+            quotient = f[2]**2/(f[0]*f[1]**3)
+            approach = quotient/kp
+            if approach.upper >= 1:
+                return _NonSynthesis("inconclusive", _NonSynthesis.thermodynamic_regime)
         if kind in (DIRECT, VACANCY):
             result = _mvk(spec, b, f, cross, k)
         elif kind == ELECTRIDE:
@@ -500,6 +576,9 @@ def evaluate_thermal(graph, box=None, *, budget=None):
                 obs["kie_H2_D2"] = obs["tof_nh3"]/other.observables["tof_nh3"]
             else:
                 obs["kie_H2_D2"] = U
-        return replace(result, observables=obs)
+        if spec.vacancy_pinned:
+            return replace(result, observables=obs)
+        obs.update(K_p=kp, reaction_quotient=quotient, beta_eq=approach)
+        return net_synthesis(replace(result, observables=obs), approach, cross)
 
     return bounded(solve, budget)

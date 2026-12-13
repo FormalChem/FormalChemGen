@@ -1,7 +1,7 @@
 {
   "bound_interpretation": "expanded_uncertainty",
   "coverage_factor": "2",
-  "data_sha256": "41eb41e12ae0fd3f1bd8da05e6cc09d6edc01c54ae1dcf7b6032770a507f91b1",
+  "data_sha256": "d58e8ce39c4217bc2812e9d8c73bf13a14d82c34f795e01df55d91f268d2e308",
   "dataset_doi": "10.1038/s41586-022-05108-y",
   "dataset_license": "not specified in audit",
   "observation_id": "obs_du2022_linrr_highfe",

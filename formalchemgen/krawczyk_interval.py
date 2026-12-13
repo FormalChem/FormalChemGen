@@ -592,6 +592,35 @@ def pressure_orders(elasticities, cross):
     return tuple(rounded(sum((elasticities[i]*cross[i][q] for i in AXES), O)) for q in AXES)
 
 
+def net_synthesis(result, approach, cross):
+    """Propagate d log(1-Q/Kp) to each certified cell at fixed T.
+
+    State equations, NIER and its order refer to the forward turnover.
+    """
+    if approach.lower < 0 or approach.upper >= 1:
+        raise ArithmeticError("decomposition_or_equilibrium")
+    scale = approach/(1-approach)
+    shift = pressure_orders((scale, 3*scale, -2*scale), cross)
+
+    def corrected(orders):
+        return tuple(x+y for x, y in zip(orders, shift, strict=True))
+
+    obs = result.observables.copy()
+    names = ("alpha_N2", "beta_H2", "gamma_NH3")
+    orders = corrected(obs[name] for name in names)
+    obs.update(zip(names, orders))
+    obs["tof_nh3"] *= 1-approach
+    if isinstance(result, KrawczykEnclosure):
+        records = tuple(replace(r, orders=corrected(r.orders)) if r.orders else r for r in result.records)
+        return replace(result, observables=obs, orders=orders, records=records)
+    if isinstance(result, FrumkinEnclosure) and result.order_partition is not None:
+        # The isotherm reports a hydrogen fugacity slope. Map it to pressure
+        # (including the N2 cross term) before adding the equilibrium shift.
+        direct = pressure_orders((U, result.order_direct, O), cross)[1]
+        return replace(result, observables=obs, order_direct=direct+shift[1], order_partition=orders[1])
+    return replace(result, observables=obs)
+
+
 def _certify(model, X):
     h, n = X
     free = 1-h-n

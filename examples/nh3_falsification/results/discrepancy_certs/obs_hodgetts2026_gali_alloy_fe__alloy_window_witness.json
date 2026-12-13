@@ -17,19 +17,19 @@
     }
   },
   "empirical_verdict": "consistent",
-  "envelope_H": "214230109023810432718400/220772894830624748246473",
-  "envelope_L": "2142301090238104327137400/2207728948306247482417203",
+  "envelope_H": "75/79",
+  "envelope_L": "75/79",
   "initial_bound_d0": null,
   "input_bound_dU": null,
   "input_digests": {
-    "mechanism_ref_sha256": "236a9b4260a4335408f91b3990ee181bca26fcc5f7ad5dcfa7b338e6ceaf4baa",
-    "observations_sha256": "8a625b87d81a996b7c61f48d95a1be03737ee81e741f0513f98b9916aa94a65c",
+    "mechanism_ref_sha256": "5a7a107ce37ca6506f2ef592efc1995c9c011e6dcb0ac8d3cc6eaccb6e1c4fd1",
+    "observations_sha256": "615b06d7d05ee6a72987e1e0e1976082c4c2397086da3b817c7349a0fa9f0d3b",
     "parameter_intervals_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "lean_certificate_path": null,
   "lipschitz_Lu": null,
   "lipschitz_Lx": null,
-  "mechanism_ref_id": "fcg:0e8c40c938048c53a6fdf2099cb019d65df82b8cc5feed96d0e40cae81920b32",
+  "mechanism_ref_id": "fcg:3831dd727bcf337a046e3cd6c6f1d630a67e40314692d0cdd22859f3a841bd55",
   "observation_ids": [
     "obs_hodgetts2026_gali_alloy_fe"
   ],

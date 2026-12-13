@@ -1,6 +1,6 @@
 {
   "assumed_kinetics": {
-    "cb845b8226e4eabb087907a201daa5328715c491888c93d051572324abdbb8bb": {
+    "60e93e0e903b06e1abc143653569ddd71d1f772fdbf30849379a9bcaf14ee898": {
       "E_H": "0",
       "E_N": "0",
       "F_faraday": "96485",
@@ -29,7 +29,7 @@
       "site_pool_layout": "alloy_sei",
       "solution_mass": "1/100"
     },
-    "cf2ccc120a82cacea11219021f5eb5d761edf3017e36326019669e031f552cd1": {
+    "e4aaa1843d19b33d1df19f9f310464b543222b9d5f2e63640921bb971caaf696": {
       "E_H": "0",
       "E_N": "0",
       "F_faraday": "96485",
@@ -61,8 +61,8 @@
   },
   "discrimination_result": {
     "candidate_ref_ids": [
-      "fcg:cb845b8226e4eabb087907a201daa5328715c491888c93d051572324abdbb8bb",
-      "fcg:cf2ccc120a82cacea11219021f5eb5d761edf3017e36326019669e031f552cd1"
+      "fcg:60e93e0e903b06e1abc143653569ddd71d1f772fdbf30849379a9bcaf14ee898",
+      "fcg:e4aaa1843d19b33d1df19f9f310464b543222b9d5f2e63640921bb971caaf696"
     ],
     "condition_domain": {
       "HOR_anode": {
@@ -107,9 +107,9 @@
       "cert_status": "not_run",
       "equation_sha256": null,
       "family": "nh3_electro",
-      "graph_sha256": "cb845b8226e4eabb087907a201daa5328715c491888c93d051572324abdbb8bb",
-      "mechanism_ref_id": "fcg:cb845b8226e4eabb087907a201daa5328715c491888c93d051572324abdbb8bb",
-      "module_prefix": "Mcb845b8226e4",
+      "graph_sha256": "60e93e0e903b06e1abc143653569ddd71d1f772fdbf30849379a9bcaf14ee898",
+      "mechanism_ref_id": "fcg:60e93e0e903b06e1abc143653569ddd71d1f772fdbf30849379a9bcaf14ee898",
+      "module_prefix": "M60e93e0e903b",
       "name": "NH3_LiSEI_UnderpotentialAlloy",
       "required_theorems": [
         "nh3_electro_element_charge_balanced",
@@ -122,7 +122,7 @@
       ],
       "schema": "mechanism_ref@1",
       "screen_status": "pass",
-      "sibling_repo_ref": "FormalChemGen@0.4.0",
+      "sibling_repo_ref": "FormalChemGen@0.4.1",
       "source_type": "formalchemgen",
       "spec_sha256": "3b00aa777d197160f6222a19f7af2df5da10250cfbbc25fa8156fe6b8f9fd6fd"
     },
@@ -130,9 +130,9 @@
       "cert_status": "not_run",
       "equation_sha256": null,
       "family": "nh3_electro",
-      "graph_sha256": "cf2ccc120a82cacea11219021f5eb5d761edf3017e36326019669e031f552cd1",
-      "mechanism_ref_id": "fcg:cf2ccc120a82cacea11219021f5eb5d761edf3017e36326019669e031f552cd1",
-      "module_prefix": "Mcf2ccc120a82",
+      "graph_sha256": "e4aaa1843d19b33d1df19f9f310464b543222b9d5f2e63640921bb971caaf696",
+      "mechanism_ref_id": "fcg:e4aaa1843d19b33d1df19f9f310464b543222b9d5f2e63640921bb971caaf696",
+      "module_prefix": "Me4aaa1843d19",
       "name": "NH3_LiSEI_UnderpotentialAlloy",
       "required_theorems": [
         "nh3_electro_element_charge_balanced",
@@ -145,18 +145,18 @@
       ],
       "schema": "mechanism_ref@1",
       "screen_status": "pass",
-      "sibling_repo_ref": "FormalChemGen@0.4.0",
+      "sibling_repo_ref": "FormalChemGen@0.4.1",
       "source_type": "formalchemgen",
       "spec_sha256": "662a4a9001b577304cc6d8ef941a7df258121ea01d4679ccf2b0563235bb122f"
     }
   ],
   "parameter_intervals_by_ref": {
-    "fcg:cb845b8226e4eabb087907a201daa5328715c491888c93d051572324abdbb8bb": [
+    "fcg:60e93e0e903b06e1abc143653569ddd71d1f772fdbf30849379a9bcaf14ee898": [
       {
         "basis": "assumed",
-        "graph_sha256": "cb845b8226e4eabb087907a201daa5328715c491888c93d051572324abdbb8bb",
+        "graph_sha256": "60e93e0e903b06e1abc143653569ddd71d1f772fdbf30849379a9bcaf14ee898",
         "lower": "0",
-        "mechanism_ref_id": "fcg:cb845b8226e4eabb087907a201daa5328715c491888c93d051572324abdbb8bb",
+        "mechanism_ref_id": "fcg:60e93e0e903b06e1abc143653569ddd71d1f772fdbf30849379a9bcaf14ee898",
         "parameter": "k_alloy",
         "provenance": "sacrificial_anode_required implies no NRR supply in this protocol",
         "schema": "parameter_interval@1",
@@ -164,12 +164,12 @@
         "upper": "0"
       }
     ],
-    "fcg:cf2ccc120a82cacea11219021f5eb5d761edf3017e36326019669e031f552cd1": [
+    "fcg:e4aaa1843d19b33d1df19f9f310464b543222b9d5f2e63640921bb971caaf696": [
       {
         "basis": "assumed",
-        "graph_sha256": "cf2ccc120a82cacea11219021f5eb5d761edf3017e36326019669e031f552cd1",
+        "graph_sha256": "e4aaa1843d19b33d1df19f9f310464b543222b9d5f2e63640921bb971caaf696",
         "lower": "0",
-        "mechanism_ref_id": "fcg:cf2ccc120a82cacea11219021f5eb5d761edf3017e36326019669e031f552cd1",
+        "mechanism_ref_id": "fcg:e4aaa1843d19b33d1df19f9f310464b543222b9d5f2e63640921bb971caaf696",
         "parameter": "eta_loss",
         "provenance": "Uncalibrated loss ratio",
         "schema": "parameter_interval@1",

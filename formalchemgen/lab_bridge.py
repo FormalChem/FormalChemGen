@@ -227,7 +227,7 @@ _NH3_UNITS = {
 # Protocol predicates are independently checked by the experiment adapter.
 # They cannot be silently passed to the solver as continuous kinetic axes.
 _NH3_PROTOCOL = {
-    "nh3_thermal": {"nanoparticle": "1"},
+    "nh3_thermal": {"nanoparticle": "1", "P_total": "Pa"},
     "nh3_electro": dict(charge_min="C", above_bulk_equilibrium="1", preexisting_bulk_li="1",
                         HOR_anode="1", diglyme="1"),
 }
@@ -281,7 +281,7 @@ def validate_lab_bundle(mechanism: dict, parameters: Sequence[dict], observation
 def export_mechanism_ref(graph: MechanismGraph, *, screen_report=None, verification_result=None,
                          sibling_repo_ref=None) -> dict:
     if sibling_repo_ref is None:
-        sibling_repo_ref = ("FormalChemGen@0.4.0" if graph.kinetic_spec.family in NH3_OBSERVABLE_UNITS
+        sibling_repo_ref = ("FormalChemGen@0.4.1" if graph.kinetic_spec.family in NH3_OBSERVABLE_UNITS
                             else "FormalChemGen@0.3.0")
     digest = graph.canonical_sha256()
     screen_statuses = {None: "unknown", STATUS_SCREEN_FEASIBLE: "pass", STATUS_SCREEN_REJECTED: "fail"}
@@ -367,6 +367,10 @@ def export_model_discrepancy_cert(mechanism_ref, parameter_intervals, observatio
         if protocol.keys() != domain.keys() & _NH3_PROTOCOL[family].keys():
             raise ValueError("missing or unexpected NH3 protocol conditions")
         _nh3_domain(family, protocol, allow_protocol=True)
+        if family == "nh3_thermal" and "P_total" in protocol:
+            total = conditions["p_N2"]+conditions["p_H2"]+conditions["p_NH3"]
+            if total != _interval(protocol["P_total"]):
+                raise ValueError("partial pressures do not sum to the specified total pressure")
         covered = _encode_domain({k: (iv.lower, iv.upper, _NH3_UNITS[family][k])
                                   for k, iv in conditions.items()})
         _inside(domain, covered | protocol)

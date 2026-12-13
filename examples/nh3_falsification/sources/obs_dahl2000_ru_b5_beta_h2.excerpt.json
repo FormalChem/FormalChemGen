@@ -22,6 +22,7 @@
   "locator": "Kitano Table 3, Ru powder and Ru/MgO. Dahl J. Catal. 192, 381-390 and 391-399 (2000) supports the sign only.",
   "model_delta": "0",
   "pmcid": "PMC4389256",
+  "primary_data_doi": "10.1038/ncomms7731",
   "protocol": {},
   "proxy_source": "Kitano 2015 Table 3 (DOI 10.1038/ncomms7731) supplies the Ru powder and Ru/MgO control values. Dahl 2000 supports the negative sign only.",
   "quantity": "beta_H2",

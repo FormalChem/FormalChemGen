@@ -17,19 +17,19 @@
     }
   },
   "empirical_verdict": "consistent",
-  "envelope_H": "14230249470757706993999550/14524854460172861133879541",
-  "envelope_L": "889390591922356687105650/907803403760803820847763",
+  "envelope_H": "45/46",
+  "envelope_L": "45/46",
   "initial_bound_d0": null,
   "input_bound_dU": null,
   "input_digests": {
-    "mechanism_ref_sha256": "7f980f8ea63a5117c83945f473bddc109837f0edceefe432b9c58e6db544f990",
-    "observations_sha256": "72a37fa25e3df3440c86b71c90127856cdd9bda265d273cdfffe8cb3edb329ff",
-    "parameter_intervals_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    "mechanism_ref_sha256": "8e28cca9796deb3740301ea13c30bdc3afc15ea892464610cf884c1c03cb68c9",
+    "observations_sha256": "04ea798c6cd888c5912f36a3a71238cd8e6133cdf5272d93e2b932df42a3a28a",
+    "parameter_intervals_sha256": "d9e5a9b23e3545f4cf0807d7625f62bdb935b6f32edbc68cb42a6588ba97724d"
   },
   "lean_certificate_path": null,
   "lipschitz_Lu": null,
   "lipschitz_Lx": null,
-  "mechanism_ref_id": "fcg:945225d77f71b043fddeb877ae956a662c43af2ebea9887552d36be2936b2657",
+  "mechanism_ref_id": "fcg:3a1edd5814779be1974dc5b0120a2ebcef6a44d0588b237ab9afd16a7c4f166c",
   "observation_ids": [
     "obs_du2022_linrr_highfe"
   ],

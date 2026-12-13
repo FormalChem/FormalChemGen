@@ -1,6 +1,6 @@
 {
   "assumed_kinetics": {
-    "d4bd6574ada46e4ccc3fc28c5f9a87b4ca1429ba012b922537723aba9ccaa4f5": {
+    "80dd57e485bbaf0d184b88f4adc8f8554bfcb8093171da0b2a04d2f5b34dd655": {
       "A": "3/400000",
       "A_hyd": "1",
       "A_parallel": "1/1000000",
@@ -35,7 +35,7 @@
       "n15_feed": "1",
       "p_H2": "0",
       "p_N2": "100000",
-      "p_NH3": "10000",
+      "p_NH3": "0",
       "phi_V0": "1/10",
       "site_pool_layout": "metal_lattice_mvk",
       "use_pr": false,
@@ -44,7 +44,7 @@
       "weak_nitrogen": false,
       "zpe_shift": "0"
     },
-    "de926b83ad958fc531b5e629e11083d5a3a4126e8ccbf94940400a68f9d34d5e": {
+    "a2571f09bcc06f8858a9aa9284c22807f8f0d54e7eb933afd5a714ca8d5723f7": {
       "A": "1/100",
       "A_hyd": "1",
       "A_parallel": "1/1000000",
@@ -79,7 +79,7 @@
       "n15_feed": "1",
       "p_H2": "0",
       "p_N2": "100000",
-      "p_NH3": "10000",
+      "p_NH3": "0",
       "phi_V0": "1/10",
       "site_pool_layout": "metal_lattice_mvk",
       "use_pr": false,
@@ -91,8 +91,8 @@
   },
   "discrimination_result": {
     "candidate_ref_ids": [
-      "fcg:d4bd6574ada46e4ccc3fc28c5f9a87b4ca1429ba012b922537723aba9ccaa4f5",
-      "fcg:de926b83ad958fc531b5e629e11083d5a3a4126e8ccbf94940400a68f9d34d5e"
+      "fcg:80dd57e485bbaf0d184b88f4adc8f8554bfcb8093171da0b2a04d2f5b34dd655",
+      "fcg:a2571f09bcc06f8858a9aa9284c22807f8f0d54e7eb933afd5a714ca8d5723f7"
     ],
     "condition_domain": {
       "T_temp": {
@@ -147,9 +147,9 @@
       "cert_status": "not_run",
       "equation_sha256": null,
       "family": "nh3_thermal",
-      "graph_sha256": "d4bd6574ada46e4ccc3fc28c5f9a87b4ca1429ba012b922537723aba9ccaa4f5",
-      "mechanism_ref_id": "fcg:d4bd6574ada46e4ccc3fc28c5f9a87b4ca1429ba012b922537723aba9ccaa4f5",
-      "module_prefix": "Md4bd6574ada4",
+      "graph_sha256": "80dd57e485bbaf0d184b88f4adc8f8554bfcb8093171da0b2a04d2f5b34dd655",
+      "mechanism_ref_id": "fcg:80dd57e485bbaf0d184b88f4adc8f8554bfcb8093171da0b2a04d2f5b34dd655",
+      "module_prefix": "M80dd57e485bb",
       "name": "NH3_MvK_PreReduced_Transient",
       "required_theorems": [
         "nh3_thermal_element_site_balanced",
@@ -162,17 +162,17 @@
       ],
       "schema": "mechanism_ref@1",
       "screen_status": "pass",
-      "sibling_repo_ref": "FormalChemGen@0.4.0",
+      "sibling_repo_ref": "FormalChemGen@0.4.1",
       "source_type": "formalchemgen",
-      "spec_sha256": "36a4175cf3ba39a53c2a18338e583810eae58b5ab0fce716398eb264fa69f3fd"
+      "spec_sha256": "f3c1f25fa3db00e6de6600ef9e26f779c38a5b18165db10df664c1468d479e1a"
     },
     {
       "cert_status": "not_run",
       "equation_sha256": null,
       "family": "nh3_thermal",
-      "graph_sha256": "de926b83ad958fc531b5e629e11083d5a3a4126e8ccbf94940400a68f9d34d5e",
-      "mechanism_ref_id": "fcg:de926b83ad958fc531b5e629e11083d5a3a4126e8ccbf94940400a68f9d34d5e",
-      "module_prefix": "Mde926b83ad95",
+      "graph_sha256": "a2571f09bcc06f8858a9aa9284c22807f8f0d54e7eb933afd5a714ca8d5723f7",
+      "mechanism_ref_id": "fcg:a2571f09bcc06f8858a9aa9284c22807f8f0d54e7eb933afd5a714ca8d5723f7",
+      "module_prefix": "Ma2571f09bcc0",
       "name": "NH3_MvK_PreReduced_Transient",
       "required_theorems": [
         "nh3_thermal_element_site_balanced",
@@ -185,13 +185,13 @@
       ],
       "schema": "mechanism_ref@1",
       "screen_status": "pass",
-      "sibling_repo_ref": "FormalChemGen@0.4.0",
+      "sibling_repo_ref": "FormalChemGen@0.4.1",
       "source_type": "formalchemgen",
-      "spec_sha256": "640746170a2d4f43a461a44b8ead61722896d796110307d18f2585b5b0a20524"
+      "spec_sha256": "ce8a2be7c8e97452a4424085068f44644f9c70eec3a62cefea4a556a4f701f66"
     }
   ],
   "parameter_intervals_by_ref": {
-    "fcg:d4bd6574ada46e4ccc3fc28c5f9a87b4ca1429ba012b922537723aba9ccaa4f5": [],
-    "fcg:de926b83ad958fc531b5e629e11083d5a3a4126e8ccbf94940400a68f9d34d5e": []
+    "fcg:80dd57e485bbaf0d184b88f4adc8f8554bfcb8093171da0b2a04d2f5b34dd655": [],
+    "fcg:a2571f09bcc06f8858a9aa9284c22807f8f0d54e7eb933afd5a714ca8d5723f7": []
   }
 }

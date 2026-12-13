@@ -1,13 +1,13 @@
 {
   "assumed_kinetics": {
-    "37b824ad8225841575dcbf5fed6cc4fb99a948ffdf470a7eddb545fb21247c46": {
+    "144925e33a36496f397b654e15da11404560e61a668fe7aa3e183ed67fde74a4": {
       "A": "3/400000",
       "A_hyd": "1",
       "A_parallel": "1/1000000",
       "Ea": "0",
       "Ea_hyd": "0",
       "Ea_parallel": "0",
-      "K_H": "1/12",
+      "K_H": "1",
       "K_H_over_K_D": "1",
       "K_N": "1/100",
       "K_N2": "1/100",
@@ -16,10 +16,10 @@
       "K_NNH": "1/100",
       "K_NNH2": "1/100",
       "K_V": "1/20",
-      "K_cage": "4",
+      "K_cage": "1",
       "R_gas": "4157231309/500000000",
       "T_temp": "673",
-      "a_HH": "0",
+      "a_HH": "4",
       "a_TS": "4",
       "branch": "direct_split",
       "c_g": "1/8",
@@ -31,20 +31,20 @@
         "0",
         "0"
       ],
-      "mechanism_kind": "NH3_Electride_HStorage",
+      "mechanism_kind": "NH3_HAssisted_NNH",
       "n15_feed": "1",
       "p_H2": "100000",
       "p_N2": "100000",
       "p_NH3": "0",
       "phi_V0": "1/10",
-      "site_pool_layout": "metal_cage_electride",
+      "site_pool_layout": "single_metal",
       "use_pr": false,
       "vacancy_order": 1,
       "vacancy_pinned": false,
-      "weak_nitrogen": false,
+      "weak_nitrogen": true,
       "zpe_shift": "0"
     },
-    "85594de123084a31d381ec8aaa8eaa25484562c23da585abec4e9217c91ae5c5": {
+    "368dd905cad20e91e19d29bd3413a925d1751a94d2e7e951d7b3ed7c2cdd878b": {
       "A": "3/400000",
       "A_hyd": "1",
       "A_parallel": "1/1000000",
@@ -88,14 +88,14 @@
       "weak_nitrogen": true,
       "zpe_shift": "0"
     },
-    "ad81dc358011044c420815d050036e83a39c835ba4737efcd067c064f1a6a39f": {
+    "f310374e8cb776099d3efd9a9d704a050fd90dab040792426b260fbec2643068": {
       "A": "3/400000",
       "A_hyd": "1",
       "A_parallel": "1/1000000",
       "Ea": "0",
       "Ea_hyd": "0",
       "Ea_parallel": "0",
-      "K_H": "1",
+      "K_H": "1/12",
       "K_H_over_K_D": "1",
       "K_N": "1/100",
       "K_N2": "1/100",
@@ -104,10 +104,10 @@
       "K_NNH": "1/100",
       "K_NNH2": "1/100",
       "K_V": "1/20",
-      "K_cage": "1",
+      "K_cage": "4",
       "R_gas": "4157231309/500000000",
       "T_temp": "673",
-      "a_HH": "4",
+      "a_HH": "0",
       "a_TS": "4",
       "branch": "direct_split",
       "c_g": "1/8",
@@ -119,25 +119,25 @@
         "0",
         "0"
       ],
-      "mechanism_kind": "NH3_HAssisted_NNH",
+      "mechanism_kind": "NH3_Electride_HStorage",
       "n15_feed": "1",
       "p_H2": "100000",
       "p_N2": "100000",
       "p_NH3": "0",
       "phi_V0": "1/10",
-      "site_pool_layout": "single_metal",
+      "site_pool_layout": "metal_cage_electride",
       "use_pr": false,
       "vacancy_order": 1,
       "vacancy_pinned": false,
-      "weak_nitrogen": true,
+      "weak_nitrogen": false,
       "zpe_shift": "0"
     }
   },
   "discrimination_result": {
     "candidate_ref_ids": [
-      "fcg:85594de123084a31d381ec8aaa8eaa25484562c23da585abec4e9217c91ae5c5",
-      "fcg:ad81dc358011044c420815d050036e83a39c835ba4737efcd067c064f1a6a39f",
-      "fcg:37b824ad8225841575dcbf5fed6cc4fb99a948ffdf470a7eddb545fb21247c46"
+      "fcg:368dd905cad20e91e19d29bd3413a925d1751a94d2e7e951d7b3ed7c2cdd878b",
+      "fcg:144925e33a36496f397b654e15da11404560e61a668fe7aa3e183ed67fde74a4",
+      "fcg:f310374e8cb776099d3efd9a9d704a050fd90dab040792426b260fbec2643068"
     ],
     "condition_domain": {
       "T_temp": {
@@ -182,9 +182,9 @@
       "cert_status": "not_run",
       "equation_sha256": null,
       "family": "nh3_thermal",
-      "graph_sha256": "85594de123084a31d381ec8aaa8eaa25484562c23da585abec4e9217c91ae5c5",
-      "mechanism_ref_id": "fcg:85594de123084a31d381ec8aaa8eaa25484562c23da585abec4e9217c91ae5c5",
-      "module_prefix": "M85594de12308",
+      "graph_sha256": "368dd905cad20e91e19d29bd3413a925d1751a94d2e7e951d7b3ed7c2cdd878b",
+      "mechanism_ref_id": "fcg:368dd905cad20e91e19d29bd3413a925d1751a94d2e7e951d7b3ed7c2cdd878b",
+      "module_prefix": "M368dd905cad2",
       "name": "NH3_PureDissociative",
       "required_theorems": [
         "nh3_thermal_element_site_balanced",
@@ -197,7 +197,7 @@
       ],
       "schema": "mechanism_ref@1",
       "screen_status": "pass",
-      "sibling_repo_ref": "FormalChemGen@0.4.0",
+      "sibling_repo_ref": "FormalChemGen@0.4.1",
       "source_type": "formalchemgen",
       "spec_sha256": "c7ad089ddcc6326e57c0d837481ab4980c1e8a8996a292fe180167142cac812c"
     },
@@ -205,9 +205,9 @@
       "cert_status": "not_run",
       "equation_sha256": null,
       "family": "nh3_thermal",
-      "graph_sha256": "ad81dc358011044c420815d050036e83a39c835ba4737efcd067c064f1a6a39f",
-      "mechanism_ref_id": "fcg:ad81dc358011044c420815d050036e83a39c835ba4737efcd067c064f1a6a39f",
-      "module_prefix": "Mad81dc358011",
+      "graph_sha256": "144925e33a36496f397b654e15da11404560e61a668fe7aa3e183ed67fde74a4",
+      "mechanism_ref_id": "fcg:144925e33a36496f397b654e15da11404560e61a668fe7aa3e183ed67fde74a4",
+      "module_prefix": "M144925e33a36",
       "name": "NH3_HAssisted_NNH",
       "required_theorems": [
         "nh3_thermal_element_site_balanced",
@@ -220,7 +220,7 @@
       ],
       "schema": "mechanism_ref@1",
       "screen_status": "pass",
-      "sibling_repo_ref": "FormalChemGen@0.4.0",
+      "sibling_repo_ref": "FormalChemGen@0.4.1",
       "source_type": "formalchemgen",
       "spec_sha256": "0ae2a984a21b484eed009c24bda09a16cafca279954d1e329b16db74f698d19a"
     },
@@ -228,9 +228,9 @@
       "cert_status": "not_run",
       "equation_sha256": null,
       "family": "nh3_thermal",
-      "graph_sha256": "37b824ad8225841575dcbf5fed6cc4fb99a948ffdf470a7eddb545fb21247c46",
-      "mechanism_ref_id": "fcg:37b824ad8225841575dcbf5fed6cc4fb99a948ffdf470a7eddb545fb21247c46",
-      "module_prefix": "M37b824ad8225",
+      "graph_sha256": "f310374e8cb776099d3efd9a9d704a050fd90dab040792426b260fbec2643068",
+      "mechanism_ref_id": "fcg:f310374e8cb776099d3efd9a9d704a050fd90dab040792426b260fbec2643068",
+      "module_prefix": "Mf310374e8cb7",
       "name": "NH3_Electride_HStorage",
       "required_theorems": [
         "nh3_thermal_element_site_balanced",
@@ -243,14 +243,14 @@
       ],
       "schema": "mechanism_ref@1",
       "screen_status": "pass",
-      "sibling_repo_ref": "FormalChemGen@0.4.0",
+      "sibling_repo_ref": "FormalChemGen@0.4.1",
       "source_type": "formalchemgen",
       "spec_sha256": "3b59fb6b687bbfa41f46dafecc88822c39e5bab825ee7a05c9f3d0b8b43538e3"
     }
   ],
   "parameter_intervals_by_ref": {
-    "fcg:37b824ad8225841575dcbf5fed6cc4fb99a948ffdf470a7eddb545fb21247c46": [],
-    "fcg:85594de123084a31d381ec8aaa8eaa25484562c23da585abec4e9217c91ae5c5": [],
-    "fcg:ad81dc358011044c420815d050036e83a39c835ba4737efcd067c064f1a6a39f": []
+    "fcg:144925e33a36496f397b654e15da11404560e61a668fe7aa3e183ed67fde74a4": [],
+    "fcg:368dd905cad20e91e19d29bd3413a925d1751a94d2e7e951d7b3ed7c2cdd878b": [],
+    "fcg:f310374e8cb776099d3efd9a9d704a050fd90dab040792426b260fbec2643068": []
   }
 }

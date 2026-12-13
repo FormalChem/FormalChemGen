@@ -27,14 +27,14 @@
   "initial_bound_d0": null,
   "input_bound_dU": null,
   "input_digests": {
-    "mechanism_ref_sha256": "ccca44d7c3f667d38e4c09d5325d0175bb57411bda97058d4ebef797f2c6bcf5",
+    "mechanism_ref_sha256": "3a6ad04da491394b463cb4c059dbd5769027d3fbb6f666efd8c05d300d187968",
     "observations_sha256": "360967557912c60b04c6730d5e6952f495f2ca492b36ea9a43e4267b94c35696",
     "parameter_intervals_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "lean_certificate_path": null,
   "lipschitz_Lu": null,
   "lipschitz_Lx": null,
-  "mechanism_ref_id": "fcg:85594de123084a31d381ec8aaa8eaa25484562c23da585abec4e9217c91ae5c5",
+  "mechanism_ref_id": "fcg:368dd905cad20e91e19d29bd3413a925d1751a94d2e7e951d7b3ed7c2cdd878b",
   "observation_ids": [
     "obs_kitano2015_ru_c12a7_beta_h2_assumed"
   ],
