@@ -29,6 +29,7 @@
     "reactive_N_one_sided_95_upper_ML_max": 0.0095
   },
   "error_budget": {
+    "bias_premise": "Independently verify full-N slope bias across all four pressures.",
     "cases": {
       "attractive": {
         "a_TS": [
@@ -47,7 +48,8 @@
         ],
         "gap": 0.2083579402482003,
         "gap_after_allowances": 0.08835794024820032,
-        "relative_rate_se_max": 0.023212036164616735
+        "normal_approx_relative_rate_se_max": 0.023212036164616735,
+        "relative_rate_se_max": 0.017500483134
       },
       "repulsive": {
         "a_TS": [
@@ -66,13 +68,19 @@
         ],
         "gap": 0.24076261355395462,
         "gap_after_allowances": 0.12076261355395461,
-        "relative_rate_se_max": 0.03172489246890434
+        "normal_approx_relative_rate_se_max": 0.03172489246890434,
+        "relative_rate_se_max": 0.023918666231
       }
     },
-    "criterion": "disjoint_pointwise_intervals_after_allowances",
+    "criterion": "2*actual_t_CI_half_width < gap_after_allowances",
+    "equal_point_se_df": 4.820291026915022,
     "model_allowance_per_class": 0.05,
+    "normal_approximation": "large_sample_reference_only",
     "normal_z95": 1.96,
+    "planned_replicates_per_point": 3,
+    "planning": "Stay below the equal-SE t limit. Recompute df and CI for actual replicates.",
     "planning_noise": "iid_log_rate_point_means_small_relative_error",
+    "student_t_95": 2.599676279534,
     "systematic_bias_per_class": 0.01
   },
   "estimator": {
@@ -107,6 +115,7 @@
     "min_temperatures": 5,
     "quadratic_parameters": 3,
     "reference_curvature_fraction": 0.00401,
+    "reference_design": "three_temperature_v3_reference",
     "required": [
       "replicate_variance",
       "power_analysis",

@@ -51,6 +51,7 @@
   },
   "observable": "quadratic_coefficient_log_KIE",
   "provenance": "in_silico_simulation",
+  "reading_count": 32,
   "schema": "sequential_oed@1",
   "seed": 20261216,
   "selection_rule": "Three shuffled replicates per active point, then prioritize any point above its SE limit, otherwise maximize the predicted contrast variance reduction.",
@@ -79,6 +80,7 @@
   "trajectory": [
     {
       "contraction": 0.0,
+      "cumulative_readings": 15,
       "estimate": 0.0005767308096637919,
       "max_precision_ratio": 1.693063827561626,
       "next_variance_reduction": [
@@ -193,6 +195,7 @@
     },
     {
       "contraction": 0.1284213071886534,
+      "cumulative_readings": 16,
       "estimate": 0.0005165869922477001,
       "max_precision_ratio": 1.475638357672337,
       "next_variance_reduction": [
@@ -237,6 +240,7 @@
     },
     {
       "contraction": 0.18708952235667353,
+      "cumulative_readings": 17,
       "estimate": 0.0005603245291462139,
       "max_precision_ratio": 1.37630932474376,
       "next_variance_reduction": [
@@ -281,6 +285,7 @@
     },
     {
       "contraction": 0.2148883420892046,
+      "cumulative_readings": 18,
       "estimate": 0.0007306988289689093,
       "max_precision_ratio": 1.3292441486057052,
       "next_variance_reduction": [
@@ -325,6 +330,7 @@
     },
     {
       "contraction": 0.24324476582167986,
+      "cumulative_readings": 19,
       "estimate": 0.0008067943675475892,
       "max_precision_ratio": 1.2812349133052414,
       "next_variance_reduction": [
@@ -369,6 +375,7 @@
     },
     {
       "contraction": 0.262349466055965,
+      "cumulative_readings": 20,
       "estimate": 0.0007797993555113542,
       "max_precision_ratio": 1.2488894364021652,
       "next_variance_reduction": [
@@ -413,6 +420,7 @@
     },
     {
       "contraction": 0.23734979932000233,
+      "cumulative_readings": 21,
       "estimate": 0.0009623861293026476,
       "max_precision_ratio": 1.2912154678539192,
       "next_variance_reduction": [
@@ -457,6 +465,7 @@
     },
     {
       "contraction": 0.275522860966505,
+      "cumulative_readings": 22,
       "estimate": 0.0009663737600735106,
       "max_precision_ratio": 1.2265860379929454,
       "next_variance_reduction": [
@@ -501,6 +510,7 @@
     },
     {
       "contraction": 0.29415777441609503,
+      "cumulative_readings": 23,
       "estimate": 0.0009847003586196251,
       "max_precision_ratio": 1.195035940101703,
       "next_variance_reduction": [
@@ -545,6 +555,7 @@
     },
     {
       "contraction": 0.31299188588594684,
+      "cumulative_readings": 24,
       "estimate": 0.0008585078858251854,
       "max_precision_ratio": 1.1631485872478333,
       "next_variance_reduction": [
@@ -589,6 +600,7 @@
     },
     {
       "contraction": 0.3177473220229762,
+      "cumulative_readings": 25,
       "estimate": 0.0010148897695909515,
       "max_precision_ratio": 1.1550973303399497,
       "next_variance_reduction": [
@@ -633,6 +645,7 @@
     },
     {
       "contraction": 0.34071998753924526,
+      "cumulative_readings": 26,
       "estimate": 0.0010563185298487626,
       "max_precision_ratio": 1.116203141331682,
       "next_variance_reduction": [
@@ -677,6 +690,7 @@
     },
     {
       "contraction": 0.354119668624449,
+      "cumulative_readings": 27,
       "estimate": 0.0010102683935572093,
       "max_precision_ratio": 1.0935166259854618,
       "next_variance_reduction": [
@@ -721,6 +735,7 @@
     },
     {
       "contraction": 0.3675197252713941,
+      "cumulative_readings": 28,
       "estimate": 0.0011110436851632793,
       "max_precision_ratio": 1.0708294747892424,
       "next_variance_reduction": [
@@ -765,6 +780,7 @@
     },
     {
       "contraction": 0.3867454396316371,
+      "cumulative_readings": 29,
       "estimate": 0.0011158355355343902,
       "max_precision_ratio": 1.0382791132468827,
       "next_variance_reduction": [
@@ -809,6 +825,7 @@
     },
     {
       "contraction": 0.3856919454425618,
+      "cumulative_readings": 30,
       "estimate": 0.0009901233380238822,
       "max_precision_ratio": 1.0400627461509526,
       "next_variance_reduction": [
@@ -853,6 +870,7 @@
     },
     {
       "contraction": 0.4013272366414421,
+      "cumulative_readings": 31,
       "estimate": 0.0009442668750587052,
       "max_precision_ratio": 1.0135912001887357,
       "next_variance_reduction": [
@@ -897,6 +915,7 @@
     },
     {
       "contraction": 0.41094227116858395,
+      "cumulative_readings": 32,
       "estimate": 0.000859069973668844,
       "max_precision_ratio": 0.9973123330300758,
       "next_variance_reduction": [

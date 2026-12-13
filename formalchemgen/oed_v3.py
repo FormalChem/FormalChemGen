@@ -1,8 +1,8 @@
 """NH3 OED v3 design records and numerical reductions for calibrated measurements."""
 
 from fractions import Fraction as Q
-from math import expm1, isclose, isfinite, log, sqrt
-from statistics import NormalDist
+from math import expm1, fsum, isclose, isfinite, log, sqrt
+from statistics import NormalDist, fmean, variance
 
 import numpy as np
 from scipy.stats import t as student_t
@@ -22,7 +22,8 @@ _RU_Q_MAX = 0.02
 _N_MAX, _H_MAX = 0.0095, 0.191
 _MVK_H2 = (250000, 306250, 400000)
 _MVK_GAP, _MODEL_ALLOWANCE = 1 / 2, 0.05
-_MVK_SE_MAX = .042  # protocol target, distinct from a 95% separation guarantee
+_MVK_SIGMA_I = (_MVK_GAP / 2 - _MODEL_ALLOWANCE) / _Z
+_MVK_SE_MAX = _MVK_SIGMA_I * log(_MVK_H2[-1] / _MVK_H2[0]) / sqrt(2)
 _F0 = (0.00337, 0.00422)
 _ESCAPE = (0.8, 0.9)
 _R, _F = 8.314462618, 96485.33212
@@ -67,33 +68,46 @@ def _ci(value, se, z=_Z):
     return [float(value - z * se), float(value + z * se)]
 
 
-def estimate_ru(net_rates, bed_q_over_kp, theta_n_upper95, theta_h):
-    """Rows follow increasing H2. Use independent, empty-bed-subtracted replicates."""
-    rates = np.asarray(net_rates, dtype=float)
-    _require(rates.ndim == 2 and rates.shape[0] == 4 and rates.shape[1] >= 3
-             and np.isfinite(rates).all() and np.all(rates > 0), "need 4 x n positive rates, n >= 3")
-    ratio = np.asarray(bed_q_over_kp, dtype=float)
-    if ratio.shape == (4,):
-        ratio = ratio[:, None]
-    _require(ratio.shape in ((4, 1), rates.shape) and np.all((0 <= ratio) & (ratio <= _RU_Q_MAX)),
-             "measured bed Q/Kp outside Ru design")
+def _ru_df(terms, counts):
+    """Welch–Satterthwaite df for independent contributions to slope variance."""
+    total = fsum(terms)
+    return 1 / fsum((v/total)**2 / (n-1) for v, n in zip(terms, counts, strict=True)) if total else None
+
+
+def estimate_ru(net_rates, bed_q_over_kp, theta_n_upper95, theta_h, *, log_sigma_floor=0.):
+    """Four independent replicate series in increasing H2 order, lengths may differ.
+
+    Rates are empty-bed subtracted. Use measured per-point or per-replicate
+    Q/Kp. Optional calibrated log-rate noise floors are per reading.
+    """
+    _require(len(net_rates) == len(bed_q_over_kp) == 4 and 0 <= log_sigma_floor < np.inf,
+             "need four pressure points and a finite noise floor")
     n, h = _array(theta_n_upper95, (4,)), _array(theta_h, (4,))
     _require(np.all((0 <= n) & (n <= _N_MAX)) and np.all((0 <= h) & (h < _H_MAX)),
              "Ru coverage premise unmet")
-    y = np.log(rates / (1 - ratio))
-    x = np.log(np.array(_RU_H2) / 10000)
-    weights = x / (x @ x)
-    beta = weights @ y.mean(axis=1)
-    variance = y.var(axis=1, ddof=1) / y.shape[1]
-    terms = weights**2 * variance
-    # Satterthwaite df from the independent within-point variance estimates.
-    se = sqrt(terms.sum())
-    df = (y.shape[1] - 1) * terms.sum()**2 / (terms @ terms) if se else None
-    return dict(beta_H2=float(beta), sigma_beta=se, point_log_rate_se=np.sqrt(variance).tolist(),
-                df=float(df) if df else None, ci95=_ci(beta, se, student_t.ppf(.975, df)) if df else None)
+    means, variances, counts = [], [], []
+    for series, ratios in zip(net_rates, bed_q_over_kp):
+        rates = np.asarray(series, dtype=float)
+        ratio = np.asarray(ratios, dtype=float)
+        _require(rates.ndim == 1 and rates.size >= 3 and np.isfinite(rates).all() and np.all(rates > 0),
+                 "need at least three positive rates at each pressure")
+        _require(ratio.shape in ((), (1,), rates.shape) and np.all((0 <= ratio) & (ratio <= _RU_Q_MAX)),
+                 "measured bed Q/Kp outside Ru design")
+        y = [log(v) for v in rates / (1-ratio)]
+        counts.append(len(y))
+        means.append(fmean(y))
+        variances.append(max(variance(y), log_sigma_floor**2)/len(y))
+    x = [log(p / 10000) for p in _RU_H2]
+    sxx = fsum(v*v for v in x)
+    beta = fsum(a/sxx*b for a, b in zip(x, means))
+    terms = [(a/sxx)**2*v for a, v in zip(x, variances)]
+    se, df = sqrt(fsum(terms)), _ru_df(terms, counts)
+    return dict(beta_H2=beta, sigma_beta=se, point_log_rate_se=list(map(sqrt, variances)),
+                df=df, ci95=_ci(beta, se, student_t.ppf(.975, df)) if df else None)
 
 
-def _ru(kp):
+def _ru(kp, replicates):
+    _require(type(replicates) is int and replicates >= 3, "at least three Ru replicates per point")
     total, nitrogen = 280000, 250000
     kh, ahh = Q(1, 4), 4
     x = [log_positive(Q(p, 10000)) for p in _RU_H2]
@@ -118,15 +132,19 @@ def _ru(kp):
         return sum(u * v for u, v in zip(x, y)) / sxx
 
     bias = Q("0.010")
+    df = _ru_df([float(mid(u))**2 for u in x], [replicates]*4)
+    critical_t = float(student_t.ppf(.975, df))
     cases = {}
     for key, low in (("repulsive", 0), ("attractive", -1)):
         bands = [slope(m, 4).hull(slope(m, low)) for m in (0, 1)]
         gap = bands[1].lower - bands[0].upper
         available = gap - 2 * (Q(str(_MODEL_ALLOWANCE)) + bias)
         _require(available > 0, "Ru model intervals overlap")
+        limit = float(available * sqrt_interval(sxx).lower) / 2
         cases[key] = dict(a_TS=[low, 4], beta_by_m=[[float(b.lower), float(b.upper)] for b in bands],
                           gap=float(gap), gap_after_allowances=float(available),
-                          relative_rate_se_max=float(available * sqrt_interval(sxx).lower) / (2 * _Z))
+                          normal_approx_relative_rate_se_max=limit/_Z,
+                          relative_rate_se_max=round(limit/critical_t, 12))
     return dict(
         material="Ru", p_N2_Pa=nitrogen, p_total_Pa=total, points=points,
         model=dict(K_H_per_bar=float(kh), a_HH=ahh, m=["pure_dissociation", "H_assisted"],
@@ -140,9 +158,13 @@ def _ru(kp):
                        Q_over_Kp_max=_RU_Q_MAX, variance="within_point_Welch_Satterthwaite",
                        reference_pair_Pa=[9000, 11000],
                        geometric_gain=sqrt(2 * float(mid(sxx))) / log(11 / 9)),
-        error_budget=dict(normal_z95=_Z, model_allowance_per_class=_MODEL_ALLOWANCE,
+        error_budget=dict(normal_z95=_Z, normal_approximation="large_sample_reference_only",
+                          planned_replicates_per_point=replicates, equal_point_se_df=df,
+                          student_t_95=round(critical_t, 12), model_allowance_per_class=_MODEL_ALLOWANCE,
                           systematic_bias_per_class=float(bias), cases=cases,
-                          criterion="disjoint_pointwise_intervals_after_allowances",
+                          criterion="2*actual_t_CI_half_width < gap_after_allowances",
+                          planning="Stay below the equal-SE t limit. Recompute df and CI for actual replicates.",
+                          bias_premise="Independently verify full-N slope bias across all four pressures.",
                           planning_noise="iid_log_rate_point_means_small_relative_error"),
         coverage=dict(reactive_N_one_sided_95_upper_ML_max=_N_MAX, H_ML_strict_max=_H_MAX,
                       N_method="15N2_SSITKA_in_situ_at_each_setpoint", H_method="H2_D2_transient_inventory"),
@@ -151,7 +173,7 @@ def _ru(kp):
                       required=["empty_bed_subtraction", "inert_SSITKA_tracer", "CRDS_or_GC-MS_linearity"]),
         kie_companion=dict(role="separate_experiment", T_K_example=list(range(473, 674, 50)),
                            min_temperatures=5, quadratic_parameters=3, three_T_residual_df=3 - 3,
-                           reference_curvature_fraction=0.00401,
+                           reference_curvature_fraction=0.00401, reference_design="three_temperature_v3_reference",
                            required=["replicate_variance", "power_analysis", "verify_Wigner_convex_domain"]))
 
 
@@ -174,10 +196,11 @@ def estimate_mvk(point_indices, times, rates, cov_log_rates):
     w = np.array([-1., 0., 1., 0.]) / log(_MVK_H2[-1] / _MVK_H2[0])
     slope, se = w @ coef, sqrt(w @ parameter_cov @ w)
     point_se = np.sqrt(np.diag(parameter_cov)[:3])
+    disjoint = 2 * (_Z * se + _MODEL_ALLOWANCE) < _MVK_GAP
     return dict(I_MvK=float(slope), sigma_I=se, ci95=_ci(slope, se),
-                point_log_rate_se=point_se.tolist(), protocol_precision=bool(np.all(point_se <= _MVK_SE_MAX)),
+                point_log_rate_se=point_se.tolist(), protocol_precision=bool(disjoint and np.all(point_se < _MVK_SE_MAX)),
                 log_rate_drift_per_time=float(coef[-1] / np.ptp(t)),
-                disjoint_precision=2 * (_Z * se + _MODEL_ALLOWANCE) < _MVK_GAP)
+                disjoint_precision=disjoint)
 
 
 def isotope_balance(times, net_inflow, jacobian, *, plateau_start, steady_tolerance, max_condition):
@@ -185,13 +208,19 @@ def isotope_balance(times, net_inflow, jacobian, *, plateau_start, steady_tolera
     t = _time(times)
     flows = _array(net_inflow, (len(t), 5))
     j = np.asarray(jacobian, dtype=float)
-    _require(j.ndim == 2 and j.shape[0] in (5, 5 * len(t)) and j.shape[1] > 0
+    _require(j.ndim == 2 and j.shape[0] in (5, 5 * len(t)) and j.shape[1] == 5
              and np.isfinite(j).all(), "need calibrated five-channel sensitivity matrix")
     plateau = t >= plateau_start
     _require(t[0] < plateau_start and plateau.sum() >= 2 and 0 <= steady_tolerance < np.inf
              and 1 <= max_condition < np.inf, "invalid steady window or calibration limits")
-    rank = int(np.linalg.matrix_rank(j))
-    condition = float(np.linalg.cond(j)) if rank == j.shape[1] else None
+    # Remove column units before either SVD test. Scale by peak first to
+    # avoid overflow/underflow in the norm, preserving any zero columns.
+    peak = np.max(np.abs(j), axis=0)
+    scaled = j / np.where(peak > 0, peak, 1.)
+    norms = np.linalg.norm(scaled, axis=0)
+    scaled /= np.where(norms > 0, norms, 1.)
+    rank = int(np.linalg.matrix_rank(scaled))
+    condition = float(np.linalg.cond(scaled)) if rank == 5 else None
     uptake = flows @ [0, 1, 2, 0, 1]
     steady = bool(np.max(np.abs(uptake[plateau])) <= steady_tolerance)
     identifiable = condition is not None and condition <= max_condition
@@ -218,7 +247,6 @@ def _mvk(kp):
                  "unmatched MvK trajectory")
     grid = [point(h, a) for h in _MVK_H2 for a in (300, anchor, 1150 if h == _MVK_H2[0] else 1200)]
     span = _MVK_H2[-1] / _MVK_H2[0]
-    sigma = (_MVK_GAP / 2 - _MODEL_ALLOWANCE) / _Z
     return dict(
         material="Ni/LaN", p_N2_Pa=nitrogen, matched_trajectory=matched,
         p_NH3_Pa="600*(p_H2_Pa/306250)^(3/2)", grid=grid,
@@ -234,14 +262,16 @@ def _mvk(kp):
                        H2_span=span, log_H2_span=log(span), order="randomized",
                        drift="repeated_center_linear_GLS_full_log_rate_covariance"),
         error_budget=dict(protocol_relative_rate_se_max=_MVK_SE_MAX, model_allowance_per_class=_MODEL_ALLOWANCE,
-                          normal_z95=_Z, sigma_I_strict_max=sigma,
-                          independent_endpoint_se_strict_max=sigma * log(span) / sqrt(2),
+                          original_design_reference_se=.042, reference_qualifies_for_95pct_separation=False,
+                          normal_z95=_Z, sigma_I_strict_max=_MVK_SIGMA_I,
+                          independent_endpoint_se_strict_max=_MVK_SE_MAX,
                           criterion="2*(z*sigma_I+allowance)<branch_gap_after_shared_suppression_control"),
         reagents=dict(supplier="Sigma-Aldrich", depleted_14NH3=dict(catalog="608777", atom_percent_14N=99.99),
                       enriched_15N2=dict(catalog="917540", atom_percent_15N_min=99.8),
                       per_cylinder=["acid_trap_15N2", "quantify_15NH3_blank", "quantify_NOx_blank"],
                       batch_residual_15N_atom_percent_max=.0087, alternative="subtract_and_propagate_error"),
         ssitka=dict(function="isotope_balance", channels=[28, 29, 30, "14NH3", "15NH3"],
+                    jacobian="Five columns, five rows per calibration or time point, unit L2 column norms.",
                     steps=["15N2_switch", "integrate_full_transient", "verify_steady_dot_L15_zero",
                            "full_column_rank_scaled_Jacobian", "calibrate_condition_number_limit",
                            "independent_total_rate_at_low_NH3_anchor"],
@@ -455,11 +485,11 @@ def _li():
                               cumulative_flux_requires="independent_minimum_lifetime_or_rate_upper_bound"))
 
 
-def build_protocols() -> dict:
+def build_protocols(*, ru_replicates=3) -> dict:
     """Return fresh design records. No measurements or laboratory outcomes are imputed."""
     kp = shomate_kp(_T)
     _require(kp.lower > 0, "invalid Shomate Kp")
-    protocols = dict(oed1=_ru(kp), oed2=_mvk(kp), oed3=_exchange(), li_sei_alloy=_li())
+    protocols = dict(oed1=_ru(kp, ru_replicates), oed2=_mvk(kp), oed3=_exchange(), li_sei_alloy=_li())
     for key, row in protocols.items():
         row.update(schema="formalchemgen.oed_protocol@3", protocol_id=key, stage="design",
                    inference="conditional_model_class_exclusion_only",

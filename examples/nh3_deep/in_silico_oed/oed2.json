@@ -4,7 +4,7 @@
     2
   ],
   "assumed_log_response_sigma": 0.06123724356957945,
-  "contraction": 0.5165814987714676,
+  "contraction": 0.3722347353781563,
   "contrast_weights": [
     -1.8037980806771194,
     0.0,
@@ -28,10 +28,10 @@
       "p_NH3_Pa": 895.6268221574343
     }
   ],
-  "estimate": 0.4195218106714377,
-  "estimator": "OLS through origin of center-bracketed log ratios vs ln(P/P_center)",
-  "final_uncertainty": 0.06395936197943732,
-  "initial_uncertainty": 0.13230640080364037,
+  "estimate": 0.477490136398,
+  "estimator": "estimate_mvk GLS on all readings with repeated center and linear drift",
+  "final_uncertainty": 0.062996152152,
+  "initial_uncertainty": 0.100349853205,
   "no_contraction_fallback": "If max_precision_ratio fails to reach a new minimum for two batches, resample the full design once. Stop inconclusive if still stalled.",
   "noise_model": {
     "distribution": "Gaussian",
@@ -41,13 +41,14 @@
   },
   "observable": "I_MvK",
   "provenance": "in_silico_simulation",
+  "reading_count": 36,
   "schema": "sequential_oed@1",
   "seed": 20261214,
   "selection_rule": "Three shuffled replicates per active point, then prioritize any point above its SE limit, otherwise maximize the predicted contrast variance reduction.",
   "stop_reason": "precision_reached",
   "stopping_rule": {
     "criterion": "Meet all applicable precision limits.",
-    "max_point_se": 0.042,
+    "max_point_se": 0.033,
     "max_steps": 48,
     "target_uncertainty": 0.065
   },
@@ -63,13 +64,18 @@
     "m": 1,
     "model": "Ideal matched trajectory with constant vacancy odds and power-law suppression. Assume SSITKA rates resolved and suppression known independently.",
     "model_allowance": 0.05,
-    "p_N2_Pa": 100000
+    "p_N2_Pa": 100000,
+    "precision_basis": "Synthetic SE targets 0.065 for I and 0.033 per point, below both 95% design limits.",
+    "selection_basis": "Center-bracketed contrasts guide allocation only. Fit all three readings by GLS."
   },
   "trajectory": [
     {
       "contraction": 0.0,
-      "estimate": 0.5009283437219828,
-      "max_precision_ratio": 2.035483089286775,
+      "cumulative_readings": 18,
+      "disjoint_precision": true,
+      "estimate": 0.46169369168,
+      "log_rate_drift_per_time": -0.000681265653,
+      "max_precision_ratio": 1.5438438954615386,
       "next_variance_reduction": [
         0.0010167773487045186,
         0.003359468574698864
@@ -119,8 +125,9 @@
         }
       ],
       "point_se": [
-        0.035355339059327376,
-        0.048835254441875926
+        0.031189680076,
+        0.01443375673,
+        0.031189680076
       ],
       "replicate_counts": [
         3,
@@ -132,12 +139,15 @@
       ],
       "selection": "pilot",
       "step": 1,
-      "uncertainty": 0.13230640080364037
+      "uncertainty": 0.100349853205
     },
     {
-      "contraction": 0.14540433215969517,
-      "estimate": 0.45622449672245746,
-      "max_precision_ratio": 1.7395150300666782,
+      "contraction": 0.16427814272257069,
+      "cumulative_readings": 21,
+      "disjoint_precision": true,
+      "estimate": 0.484589550122,
+      "log_rate_drift_per_time": 0.001237024808,
+      "max_precision_ratio": 1.2902240876615383,
       "next_variance_reduction": [
         0.0010167773487045186,
         0.0017434742171909402
@@ -152,8 +162,9 @@
         }
       ],
       "point_se": [
-        0.035355339059327376,
-        0.039333349811102675
+        0.029401775964,
+        0.013363062096,
+        0.025347805463
       ],
       "replicate_counts": [
         3,
@@ -165,12 +176,15 @@
       ],
       "selection": "adaptive",
       "step": 2,
-      "uncertainty": 0.11306847695433409
+      "uncertainty": 0.083864565698
     },
     {
-      "contraction": 0.26422122936438186,
-      "estimate": 0.44283987996003893,
-      "max_precision_ratio": 1.4976652450850132,
+      "contraction": 0.22214195573820028,
+      "cumulative_readings": 24,
+      "disjoint_precision": true,
+      "estimate": 0.500923151597,
+      "log_rate_drift_per_time": 0.002606328266,
+      "max_precision_ratio": 1.2008913931692307,
       "next_variance_reduction": [
         0.0010167773487045186,
         0.0009015951029082724
@@ -185,8 +199,9 @@
         }
       ],
       "point_se": [
-        0.035355339059327376,
-        0.030984861908240634
+        0.028952910197,
+        0.0125,
+        0.022400392032
       ],
       "replicate_counts": [
         3,
@@ -198,12 +213,15 @@
       ],
       "selection": "adaptive",
       "step": 3,
-      "uncertainty": 0.09734824093052587
+      "uncertainty": 0.078057940556
     },
     {
-      "contraction": 0.2661161623166285,
-      "estimate": 0.3971301167169446,
-      "max_precision_ratio": 1.493808141105383,
+      "contraction": 0.27435653560705187,
+      "cumulative_readings": 27,
+      "disjoint_precision": true,
+      "estimate": 0.452663453199,
+      "log_rate_drift_per_time": 0.002690099867,
+      "max_precision_ratio": 1.1202802327846153,
       "next_variance_reduction": [
         0.0008036719107657215,
         0.0009015951029082724
@@ -218,8 +236,9 @@
         }
       ],
       "point_se": [
-        0.03514280934823295,
-        0.030984861908240634
+        0.025284423258,
+        0.01178511302,
+        0.022564425942
       ],
       "replicate_counts": [
         4,
@@ -231,12 +250,15 @@
       ],
       "selection": "adaptive",
       "step": 4,
-      "uncertainty": 0.0970975291718499
+      "uncertainty": 0.072818215131
     },
     {
-      "contraction": 0.3396555851926918,
-      "estimate": 0.3942333502924578,
-      "max_precision_ratio": 1.344119889445247,
+      "contraction": 0.31340514151776533,
+      "cumulative_readings": 30,
+      "disjoint_precision": true,
+      "estimate": 0.455745315535,
+      "log_rate_drift_per_time": 0.003068509162,
+      "max_precision_ratio": 1.059995280923077,
       "next_variance_reduction": [
         0.0008036719107657215,
         0.000516395952478732
@@ -251,8 +273,9 @@
         }
       ],
       "point_se": [
-        0.03514280934823295,
-        0.02532844935727692
+        0.025050341252,
+        0.011180339887,
+        0.020439826014
       ],
       "replicate_counts": [
         4,
@@ -264,12 +287,15 @@
       ],
       "selection": "adaptive",
       "step": 5,
-      "uncertainty": 0.08736779281394107
+      "uncertainty": 0.06889969326
     },
     {
-      "contraction": 0.38016059072672614,
-      "estimate": 0.4206841153557622,
-      "max_precision_ratio": 1.2616726356492531,
+      "contraction": 0.34903238945898973,
+      "cumulative_readings": 33,
+      "disjoint_precision": true,
+      "estimate": 0.468073661477,
+      "log_rate_drift_per_time": 0.003218878968,
+      "max_precision_ratio": 1.0049923716769231,
       "next_variance_reduction": [
         0.0005184431174552147,
         0.000516395952478732
@@ -284,8 +310,9 @@
         }
       ],
       "point_se": [
-        0.030919912868534658,
-        0.02532844935727692
+        0.022532937836,
+        0.010660035818,
+        0.020543539257
       ],
       "replicate_counts": [
         5,
@@ -297,12 +324,15 @@
       ],
       "selection": "adaptive",
       "step": 6,
-      "uncertainty": 0.08200872131720145
+      "uncertainty": 0.065324504159
     },
     {
-      "contraction": 0.42714530894869196,
-      "estimate": 0.4281630873914019,
-      "max_precision_ratio": 1.1660360362535376,
+      "contraction": 0.3722347353781563,
+      "cumulative_readings": 36,
+      "disjoint_precision": true,
+      "estimate": 0.477490136398,
+      "log_rate_drift_per_time": 0.002591629286,
+      "max_precision_ratio": 0.9691715715692306,
       "next_variance_reduction": [
         0.0003042439275043913,
         0.000516395952478732
@@ -317,8 +347,9 @@
         }
       ],
       "point_se": [
-        0.025584212811541523,
-        0.02532844935727692
+        0.020676024016,
+        0.010206207262,
+        0.020676024016
       ],
       "replicate_counts": [
         6,
@@ -330,140 +361,8 @@
       ],
       "selection": "adaptive",
       "step": 7,
-      "uncertainty": 0.07579234235647994
-    },
-    {
-      "contraction": 0.4576884669188188,
-      "estimate": 0.4338984416653859,
-      "max_precision_ratio": 1.1038659547119296,
-      "next_variance_reduction": [
-        0.0003042439275043913,
-        0.00037731746271266214
-      ],
-      "observations": [
-        {
-          "center_after": 1.0573782114734964,
-          "center_before": 1.0859208429678702,
-          "log_response": 0.1537289449801427,
-          "point_index": 2,
-          "raw_rate": 1.2496197931011273
-        }
-      ],
-      "point_se": [
-        0.025584212811541523,
-        0.023145502494313786
-      ],
-      "replicate_counts": [
-        6,
-        7
-      ],
-      "sample_variance": [
-        0.0039273116711174725,
-        0.003248517051433822
-      ],
-      "selection": "adaptive",
-      "step": 8,
-      "uncertainty": 0.07175128705627543
-    },
-    {
-      "contraction": 0.47793971661296475,
-      "estimate": 0.440926636144418,
-      "max_precision_ratio": 1.0626448784225715,
-      "next_variance_reduction": [
-        0.0003042439275043913,
-        0.00029346913766540385
-      ],
-      "observations": [
-        {
-          "center_after": 1.0526216527263457,
-          "center_before": 1.0247779782583555,
-          "log_response": 0.16291845026734153,
-          "point_index": 2,
-          "raw_rate": 1.2223782834367523
-        }
-      ],
-      "point_se": [
-        0.025584212811541523,
-        0.021650635094610966
-      ],
-      "replicate_counts": [
-        6,
-        8
-      ],
-      "sample_variance": [
-        0.0039273116711174725,
-        0.00285457480570571
-      ],
-      "selection": "adaptive",
-      "step": 9,
-      "uncertainty": 0.06907191709746716
-    },
-    {
-      "contraction": 0.49954187188921795,
-      "estimate": 0.437486691913062,
-      "max_precision_ratio": 1.0186740566656112,
-      "next_variance_reduction": [
-        0.00021788086043668256,
-        0.00029346913766540385
-      ],
-      "observations": [
-        {
-          "center_after": 1.0400173730005606,
-          "center_before": 1.079940280185469,
-          "log_response": -0.04397361230191241,
-          "point_index": 0,
-          "raw_rate": 1.0141978133583927
-        }
-      ],
-      "point_se": [
-        0.023145502494313786,
-        0.021650635094610966
-      ],
-      "replicate_counts": [
-        7,
-        8
-      ],
-      "sample_variance": [
-        0.003298217768167997,
-        0.00285457480570571
-      ],
-      "selection": "adaptive",
-      "step": 10,
-      "uncertainty": 0.06621381368326473
-    },
-    {
-      "contraction": 0.5165814987714676,
-      "estimate": 0.4195218106714377,
-      "max_precision_ratio": 0.9839901842990356,
-      "next_variance_reduction": [
-        0.00021788086043668256,
-        0.0002347753101323231
-      ],
-      "observations": [
-        {
-          "center_after": 1.0383239480248723,
-          "center_before": 1.148059428633852,
-          "log_response": 0.07407892636290203,
-          "point_index": 2,
-          "raw_rate": 1.1757654361762526
-        }
-      ],
-      "point_se": [
-        0.023145502494313786,
-        0.02041241452319315
-      ],
-      "replicate_counts": [
-        7,
-        9
-      ],
-      "sample_variance": [
-        0.003298217768167997,
-        0.003013251621319092
-      ],
-      "selection": "adaptive",
-      "step": 11,
-      "uncertainty": 0.06395936197943732
+      "uncertainty": 0.062996152152
     }
   ],
-  "uncertainty_metric": "Independent point-mean SEs propagated through the contrast, using the larger of replicate and assumed variances. No sequential coverage claim."
+  "uncertainty_metric": "GLS endpoint contrast SE with known log-rate noise and fitted drift."
 }

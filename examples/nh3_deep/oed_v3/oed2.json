@@ -22,7 +22,9 @@
     "independent_endpoint_se_strict_max": 0.033912525859382404,
     "model_allowance_per_class": 0.05,
     "normal_z95": 1.96,
-    "protocol_relative_rate_se_max": 0.042,
+    "original_design_reference_se": 0.042,
+    "protocol_relative_rate_se_max": 0.033912525859382404,
+    "reference_qualifies_for_95pct_separation": false,
     "sigma_I_strict_max": 0.10204081632653061
   },
   "estimator": {
@@ -175,6 +177,7 @@
       "15NH3"
     ],
     "function": "isotope_balance",
+    "jacobian": "Five columns, five rows per calibration or time point, unit L2 column norms.",
     "low_NH3_anchor_Pa": 300,
     "steps": [
       "15N2_switch",

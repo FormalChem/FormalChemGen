@@ -22,7 +22,7 @@ from examples.nh3_deep import run_nh3_deep as demo
 from formalchemgen import cert_nh3_kernel as kernel, joint_falsification as joint
 from formalchemgen import nh3_deep_models as deep, oed_v3 as oed, validate_lab_contract
 from formalchemgen.krawczyk_interval import Budget, I, iv
-from formalchemgen.sequential_oed import simulate_all
+from formalchemgen.sequential_oed import _run, simulate_all
 
 
 def rejects(fn, *args, **kwargs):
@@ -195,13 +195,20 @@ def designs(p):
     assert math.isclose(ru["estimator"]["Sxx"], 1.0604921, abs_tol=2e-8)
     cases = ru["error_budget"]["cases"]
     assert [c["a_TS"] for c in cases.values()] == [[0, 4], [-1, 4]]
-    assert [round(c["relative_rate_se_max"], 4) for c in cases.values()] == [.0317, .0232]
+    assert [round(c["normal_approx_relative_rate_se_max"], 4) for c in cases.values()] == [.0317, .0232]
+    assert [round(c["relative_rate_se_max"], 4) for c in cases.values()] == [.0239, .0175]
     ratio = np.array([.02, .01, .005, .002])
     forward = np.sqrt([r["p_H2_Pa"] for r in points])
     rates = np.repeat((forward*(1-ratio))[:, None], 3, axis=1)
     assert math.isclose(oed.estimate_ru(rates, ratio, [0.0095]*4, [.19]*4)["beta_H2"], .5)
     rejects(oed.estimate_ru, rates, ratio, [0]*4, [.191]*4)
     rejects(oed.estimate_ru, rates, ratio, [.01]*4, [0]*4)
+    for point_se, separated in ((.0232, False), (.0175, True)):
+        sample = rates*np.exp(np.array([-1., 0., 1.])*point_se*math.sqrt(3))
+        fit = oed.estimate_ru(sample, ratio, [0]*4, [.19]*4)
+        assert math.isclose(fit["df"], ru["error_budget"]["equal_point_se_df"])
+        width = fit["ci95"][1]-fit["ci95"][0]
+        assert (width < cases["attractive"]["gap_after_allowances"]) == separated
     curve = mvk["matched_trajectory"]
     assert [round(r["p_NH3_Pa"], 2) for r in curve] == [442.53, 600., 895.63]
     for r in curve:
@@ -215,6 +222,21 @@ def designs(p):
     rates = np.sqrt([curve[i]["p_H2_Pa"] for i in idx])*np.exp(.01*times)
     fit = oed.estimate_mvk(idx, times, rates, np.eye(len(idx))*1e-5)
     assert math.isclose(fit["I_MvK"], .5) and math.isclose(fit["log_rate_drift_per_time"], .01)
+    assert round(mvk["error_budget"]["protocol_relative_rate_se_max"], 5) == .03391
+    noisy = oed.estimate_mvk(idx, times, rates, np.eye(len(idx))*2*.042**2)
+    assert not noisy["disjoint_precision"] and not noisy["protocol_precision"]
+    flows = np.zeros((3, 5))
+    flows[:, 3] = -.1
+    controls = dict(plateau_start=1, steady_tolerance=0, max_condition=10)
+    for j in (np.ones((5, 1)), np.eye(5)[:, :2]):
+        rejects(oed.isotope_balance, [0, 1, 2], flows, j, **controls)
+    for j in (np.eye(5), np.diag([1, 1, 1, 1, 1e-9]), np.tile(np.eye(5), (3, 1))):
+        balance = oed.isotope_balance([0, 1, 2], flows, j, **controls)
+        assert balance["identifiable"] and math.isclose(balance["condition_number"], 1)
+        assert math.isclose(balance["net_NH3_rate"], .1)
+    for j in (np.zeros((5, 5)), np.ones((5, 5)), np.ones((5, 5))+.001*np.eye(5)):
+        balance = oed.isotope_balance([0, 1, 2], flows, j, **controls)
+        assert not balance["identifiable"] and balance["net_NH3_rate"] is None
     assert exchange["model"]["f0_range"] == [.00337, .00422]
     L, G, J, f0, fg0 = 40, 75, .24, .00366, .998
     fs, fg = oed.finite_inventory(100, L, G, J, f0, fg0)
@@ -230,8 +252,22 @@ def designs(p):
     assert round(high["sigma_eta_pp_max"], 3) == .137 and high["power"] == .8
     assert alloy["example_FE_lower"] == .84 and round(alloy["example_eta_crit"], 4) == .1905
     assert li["operando_7Li_NMR"]["cumulative_flux_bound_from_null"] is None
+    assert math.isclose(oed.eta_critical(.94, .01), 5/94)
+    ledger = li["ledger"]
+    charge = 3*ledger["F_C_mol"]*1e-6
+    assays = dict.fromkeys(ledger["input_and_covariance_order"], 0.)
+    assays.update(free_NH3_mol=.8e-6, bound_Li3N_mol=.2e-6, SEI_C=.06*charge, Q_total_C=1.06*charge)
+    report = oed.electron_ledger(assays, np.zeros((len(assays), len(assays))))
+    assert math.isclose(report["eta"]["value"], .06) and abs(report["balance_residual_C"]["value"]) < 1e-12
+    pilot = dict(sigma_eta_target=high["sigma_eta_max"], a_li=.1, local_mV=25, Ru_ohm=1.)
+    assert oed.planar_duration([0, 1], -.01, 1e-8, 0, 1e-9, .001, **pilot) is None
+    assert oed.planar_duration([0, 3], -.01, 1e-8, 0, 1e-9, .001, **pilot)["duration_s"] == 3
     print(f"OED v3 Sxx={ru['estimator']['Sxx']:.10f}  Q/Kp={curve[1]['Q_over_Kp']:.9f}  "
-          f"grid_max={mvk['max_Q_over_Kp']:.9f}  delta_I=0.5  sigma_eta={high['sigma_eta_pp_max']:.6f} pp")
+          f"grid_max={mvk['max_Q_over_Kp']:.9f}  delta_I={mvk['estimator']['branch_gap']}  "
+          f"sigma_eta={high['sigma_eta_pp_max']:.6f} pp")
+    print(f"Triplicate Ru SE limits {cases['repulsive']['relative_rate_se_max']:.4%}, "
+          f"{cases['attractive']['relative_rate_se_max']:.4%}  "
+          f"MvK independent endpoint limit {mvk['error_budget']['independent_endpoint_se_strict_max']:.4%}")
 
 
 def trajectories(records):
@@ -244,8 +280,29 @@ def trajectories(records):
         assert 0 < record["final_uncertainty"] < record["initial_uncertainty"]
         assert any(step["selection"] == "adaptive" for step in record["trajectory"])
     assert len(records["multiT_kie"]["design_points"]) == 5
+    # Replay the actual adaptive, uneven replicate counts with the delivered estimators.
+    ru = records["oed1"]
+    rates = [[] for _ in ru["design_points"]]
+    for step in ru["trajectory"]:
+        for obs in step["observations"]:
+            rates[obs["point_index"]].append(obs["raw_rate"])
+    fit = oed.estimate_ru(rates, [p["Q_over_Kp"] for p in ru["design_points"]],
+                          [0]*4, [p["theta_H"] for p in ru["design_points"]],
+                          log_sigma_floor=ru["noise_model"]["sigma"])
+    assert ru["reading_count"] == sum(map(len, rates))
+    assert math.isclose(fit["beta_H2"], ru["estimate"]) and math.isclose(fit["sigma_beta"], ru["final_uncertainty"])
+    mvk = records["oed2"]
+    idx, raw = [], []
+    for step in mvk["trajectory"]:
+        for obs in step["observations"]:
+            idx.extend((1, obs["point_index"], 1))
+            raw.extend((obs["center_before"], obs["raw_rate"], obs["center_after"]))
+    gls = oed.estimate_mvk(idx, range(len(raw)), raw, np.eye(len(raw))*mvk["noise_model"]["sigma"]**2)
+    assert len(raw) == mvk["reading_count"] and gls["protocol_precision"]
+    assert math.isclose(gls["I_MvK"], mvk["estimate"]) and math.isclose(gls["sigma_I"], mvk["final_uncertainty"])
     assert all(r["stop_reason"] == "budget_exhausted" for r in simulate_all(max_steps=1).values())
-    fallback = simulate_all(seed=1)["oed2"]
+    # Force a plateau without depending on one particular Gaussian noise realization.
+    fallback = _run(1, 5, .1, lambda mode, rng: dict(observations=[], uncertainty=1., estimate=0.))
     assert fallback["stop_reason"] == "no_contraction" and not fallback["converged"]
     assert fallback["trajectory"][-1]["selection"] == "balanced_fallback"
 

@@ -29,6 +29,7 @@
   },
   "observable": "J_umol_N_per_s",
   "provenance": "in_silico_simulation",
+  "reading_count": 20,
   "schema": "sequential_oed@1",
   "seed": 20261215,
   "selection_rule": "Maximize local Fisher information at the less precise arm's posterior mean.",
@@ -54,11 +55,13 @@
       "points": 2401,
       "upper": 0.6
     },
-    "model": "Fresh paired aliquots, matched vacancies, known constant inventories, no bleed. Assume positive calibration and residual H+D control. Estimate exchange only, conditional on that residual inventory."
+    "model": "Fresh paired aliquots, matched vacancies, known constant inventories, no bleed. Assume positive calibration and residual H+D control. Estimate exchange only, conditional on that residual inventory.",
+    "precision_basis": "Synthetic posterior SD target 0.0017 umol N/s conditional on exact L and G."
   },
   "trajectory": [
     {
       "contraction": 0.0,
+      "cumulative_readings": 4,
       "estimate": {
         "D2": 0.12873188547999506,
         "H2": 0.23174568648618815
@@ -91,6 +94,7 @@
     },
     {
       "contraction": 0.6721733806714572,
+      "cumulative_readings": 8,
       "estimate": {
         "D2": 0.14051614072840937,
         "H2": 0.2334504510673087
@@ -123,6 +127,7 @@
     },
     {
       "contraction": 0.7592917268698725,
+      "cumulative_readings": 12,
       "estimate": {
         "D2": 0.1399244522096869,
         "H2": 0.2359601732883388
@@ -155,6 +160,7 @@
     },
     {
       "contraction": 0.800817461299125,
+      "cumulative_readings": 16,
       "estimate": {
         "D2": 0.13883717356843217,
         "H2": 0.2368386923259303
@@ -187,6 +193,7 @@
     },
     {
       "contraction": 0.8266974676781076,
+      "cumulative_readings": 20,
       "estimate": {
         "D2": 0.1396650591126778,
         "H2": 0.2367571263124819

@@ -12,26 +12,28 @@ from statistics import NormalDist, fmean, variance
 import numpy as np
 
 from . import nh3_thermal_models as thermal
-from .oed_v3 import finite_inventory
+from .oed_v3 import estimate_mvk, finite_inventory
 
 
-def _run(seed, max_steps, target, acquire, *, point_limit=None, **record):
+def _run(seed, max_steps, target, acquire, *, point_limit=None, readings_per_observation=1, **record):
     """Count acquisition batches, including the pilot, against a finite budget."""
     rng = Random(seed)
     trajectory = []
     best = math.inf
     stalled = 0
+    readings = 0
     reason = "budget_exhausted"
     for step in range(max_steps):
         mode = "pilot" if step == 0 else "balanced_fallback" if stalled >= 2 else "adaptive"
         row = acquire(mode, rng)
+        readings += readings_per_observation * len(row["observations"])
         se = row["uncertainty"]
         initial = trajectory[0]["uncertainty"] if trajectory else se
         # A precise slope alone cannot compensate for a poorly measured point.
         ratio = se / target
         if point_limit is not None:
             ratio = max(ratio, max(row["point_se"]) / point_limit)
-        row.update(step=step + 1, selection=mode, contraction=1 - se / initial,
+        row.update(step=step + 1, cumulative_readings=readings, selection=mode, contraction=1 - se / initial,
                    max_precision_ratio=ratio)
         trajectory.append(row)
         if ratio <= 1:
@@ -50,15 +52,15 @@ def _run(seed, max_steps, target, acquire, *, point_limit=None, **record):
                            max_steps=max_steps, criterion="Meet all applicable precision limits."),
         no_contraction_fallback="If max_precision_ratio fails to reach a new minimum for two batches, "
                                 "resample the full design once. Stop inconclusive if still stalled.",
-        trajectory=trajectory, converged=reason == "precision_reached", stop_reason=reason,
+        trajectory=trajectory, reading_count=readings, converged=reason == "precision_reached", stop_reason=reason,
         estimate=row["estimate"], initial_uncertainty=initial, final_uncertainty=se,
         contraction=row["contraction"], **record,
     )
 
 
 def _contrast(seed, max_steps, points, weights, observe, sigma, target, *, point_limit=None,
-              power_effect=None, **metadata):
-    """Fit OLS to point means so extra replicates change precision but not the estimand."""
+              power_effect=None, refit=None, **metadata):
+    """Select by point-mean variance reduction, optionally refit the full raw design."""
     # A reference used only for bracketing has zero contrast weight.
     active = [i for i, w in enumerate(weights) if w != 0]
     samples = {i: [] for i in active}
@@ -88,14 +90,18 @@ def _contrast(seed, max_steps, points, weights, observe, sigma, target, *, point
             v = max(sigma**2, s2)
             point_se[i] = math.sqrt(v / n)
             gains[i] = weights[i]**2 * v / (n * (n + 1))
-        estimate = math.fsum(weights[i] * fmean(samples[i]) for i in active)
-        se = math.sqrt(math.fsum((weights[i] * point_se[i])**2 for i in active))
-        row = dict(observations=observations, estimate=estimate, uncertainty=se,
-                   replicate_counts=list(map(len, samples.values())), sample_variance=empirical,
-                   point_se=list(point_se.values()), next_variance_reduction=list(gains.values()))
+        row = dict(observations=observations, replicate_counts=list(map(len, samples.values())),
+                   sample_variance=empirical, next_variance_reduction=list(gains.values()))
+        if refit is None:
+            se = math.sqrt(math.fsum((weights[i] * point_se[i])**2 for i in active))
+            row.update(estimate=math.fsum(weights[i] * fmean(samples[i]) for i in active),
+                       uncertainty=se, point_se=list(point_se.values()))
+        else:
+            row.update(refit(observations))
+            point_se.update({i: row["point_se"][i] for i in active})
         if power_effect is not None:
             z = NormalDist().inv_cdf(0.975)
-            delta = power_effect / se
+            delta = power_effect / row["uncertainty"]
             row["nominal_fixed_design_power"] = NormalDist().cdf(delta - z) + NormalDist().cdf(-delta - z)
         return row
 
@@ -104,8 +110,9 @@ def _contrast(seed, max_steps, points, weights, observe, sigma, target, *, point
         active_point_indices=active, contrast_weights=weights, assumed_log_response_sigma=sigma,
         selection_rule="Three shuffled replicates per active point, then prioritize any point "
                        "above its SE limit, otherwise maximize the predicted contrast variance reduction.",
-        uncertainty_metric="Independent point-mean SEs propagated through the contrast, using "
-                           "the larger of replicate and assumed variances. No sequential coverage claim.",
+        uncertainty_metric=("Independent point-mean SEs propagated through the contrast, using "
+                            "the larger of replicate and assumed variances. No sequential coverage claim."
+                            if refit is None else "GLS endpoint contrast SE with known log-rate noise and fitted drift."),
         **metadata,
     )
 
@@ -135,11 +142,12 @@ def _oed1(seed, max_steps):
 
     truth = math.fsum(v * math.log(p["net_tof_s_inv"] / (1 - p["Q_over_Kp"])) for v, p in zip(x, points)) / sxx
     return _contrast(
-        seed, max_steps, points, [v / sxx for v in x], observe, sigma, 0.014, point_limit=0.0232,
+        seed, max_steps, points, [v / sxx for v in x], observe, sigma, 0.014, point_limit=0.017,
         observable="beta_H2", estimator="Four-point OLS of mean corrected log TOF vs log H2 pressure",
         Sxx=sxx, noise_model=dict(distribution="Gaussian", independent=True, scale="ln(net TOF)", sigma=sigma),
         synthetic_assumptions=dict(
             T_K=673.15, p_N2_Pa=250000, p_total_Pa=280000, K_H=0.25, a_HH=4, a_TS=2,
+            precision_basis="Synthetic slope SE target 0.014. Point SE 0.017 is below the attractive triplicate t limit.",
             model="Weak-N H-assisted Ru, theta_N=0. Ideal gas, 3 Pa effective bed NH3. "
                   "Treat the simulated bed Q/Kp as measured exactly at each pressure.",
             rate_unit="s^-1", systematic_slope_allowance=0.010, beta_H2=truth,
@@ -174,14 +182,29 @@ def _oed2(seed, max_steps):
         y = math.log(raw) - (math.log(before) + math.log(after)) / 2
         return dict(center_before=before, raw_rate=raw, center_after=after, log_response=y)
 
+    indices, rates = [], []
+
+    def refit(batch):
+        for reading in batch:
+            indices.extend((1, reading["point_index"], 1))
+            rates.extend((reading["center_before"], reading["raw_rate"], reading["center_after"]))
+        fit = estimate_mvk(indices, range(1, len(rates)+1), rates, np.eye(len(rates))*sigma**2)
+        # Keep the exported trajectory independent of BLAS rounding differences.
+        return dict(estimate=round(fit["I_MvK"], 12), uncertainty=round(fit["sigma_I"], 12),
+                    point_se=[round(s, 12) for s in fit["point_log_rate_se"]],
+                    log_rate_drift_per_time=round(fit["log_rate_drift_per_time"], 12),
+                    disjoint_precision=fit["disjoint_precision"])
+
     sxx = math.fsum(v**2 for v in x)
     return _contrast(
         seed, max_steps, points, [v / sxx for v in x], observe,
-        sigma * math.sqrt(1.5), 0.065, point_limit=0.042,
-        observable="I_MvK", estimator="OLS through origin of center-bracketed log ratios vs ln(P/P_center)",
+        sigma * math.sqrt(1.5), 0.065, point_limit=0.033, readings_per_observation=3, refit=refit,
+        observable="I_MvK", estimator="estimate_mvk GLS on all readings with repeated center and linear drift",
         noise_model=dict(distribution="Gaussian", independent=True, scale="ln(net rate)", sigma=sigma),
         synthetic_assumptions=dict(
             T_K=673.15, p_N2_Pa=100000, Kp_bar_inv2=kp, center_index=1, center_forward_rate=1,
+            precision_basis="Synthetic SE targets 0.065 for I and 0.033 per point, below both 95% design limits.",
+            selection_basis="Center-bracketed contrasts guide allocation only. Fit all three readings by GLS.",
             model="Ideal matched trajectory with constant vacancy odds and power-law suppression. "
                   "Assume SSITKA rates resolved and suppression known independently.",
             m=m, b_psi=b_psi, g_psi=g_psi, I_MvK=invariant, model_allowance=0.05,
@@ -228,7 +251,7 @@ def _oed3(seed, max_steps):
                     uncertainty=max(deviations.values()))
 
     return _run(
-        seed, max_steps, 0.0017, acquire, observable="J_umol_N_per_s",
+        seed, max_steps, 0.0017, acquire, readings_per_observation=4, observable="J_umol_N_per_s",
         estimator="Independent grid posterior means from the paired solid and gas Gaussian likelihoods",
         uncertainty_metric="Larger posterior SD of the two conditional exchange fluxes (umol N/s)",
         selection_rule="Maximize local Fisher information at the less precise arm's posterior mean.",
@@ -237,6 +260,7 @@ def _oed3(seed, max_steps):
         noise_model=dict(distribution="Gaussian", independent=True, scale="fs and fg fractions", sigma=sigma),
         synthetic_assumptions=dict(
             T_K=673.15, L_umol_N=L, G_umol_N2=G, f0=f0, fg0=fg0, J_umol_N_per_s=truth,
+            precision_basis="Synthetic posterior SD target 0.0017 umol N/s conditional on exact L and G.",
             independent_uniform_J_grid=dict(lower=float(grid[0]), upper=float(grid[-1]), points=len(grid)),
             model="Fresh paired aliquots, matched vacancies, known constant inventories, no bleed. "
                   "Assume positive calibration and residual H+D control. Estimate exchange only, "
