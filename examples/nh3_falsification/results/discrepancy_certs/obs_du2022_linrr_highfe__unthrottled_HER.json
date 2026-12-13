@@ -1,0 +1,39 @@
+{
+  "cert_id": "obs_du2022_linrr_highfe__unthrottled_HER",
+  "checker_backend": "python_interval",
+  "delta_bound": "0",
+  "delta_semantics": "observable_residual",
+  "delta_space": "linear",
+  "domain": {
+    "a_N2": {
+      "lower": "15",
+      "unit": "1",
+      "upper": "15"
+    },
+    "duration": {
+      "lower": "86400",
+      "unit": "s",
+      "upper": "86400"
+    }
+  },
+  "empirical_verdict": "inconsistent_at_coverage",
+  "envelope_H": "9/11",
+  "envelope_L": "9/11",
+  "initial_bound_d0": null,
+  "input_bound_dU": null,
+  "input_digests": {
+    "mechanism_ref_sha256": "b0415ccb1739c4ca672bbc81fffe8486294f7e0ee0e7cadf74d6bbe3e93b2b66",
+    "observations_sha256": "04ea798c6cd888c5912f36a3a71238cd8e6133cdf5272d93e2b932df42a3a28a",
+    "parameter_intervals_sha256": "64f17aaa18b6fda3d3b477378310e8fe1a06013beaf9d4e732c5dc2edec80b61"
+  },
+  "lean_certificate_path": null,
+  "lipschitz_Lu": null,
+  "lipschitz_Lx": null,
+  "mechanism_ref_id": "fcg:50301830350f69007161d85e1de95e302ce75577a4416be32fb049f5a70b1ffd",
+  "observation_ids": [
+    "obs_du2022_linrr_highfe"
+  ],
+  "proof_status": "not_run",
+  "schema": "model_discrepancy_cert@1",
+  "trajectory_bound_dX": null
+}

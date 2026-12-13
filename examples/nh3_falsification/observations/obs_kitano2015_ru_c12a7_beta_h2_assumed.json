@@ -1,0 +1,32 @@
+{
+  "bound_interpretation": "standard_uncertainty",
+  "coverage_factor": "1",
+  "data_sha256": "5ba2ae8871b2997280acea38ec4f668f6d3d9dc1cc099bb43066b50bbf452b2b",
+  "dataset_doi": "10.1038/ncomms7731",
+  "dataset_license": "not specified in audit",
+  "observation_id": "obs_kitano2015_ru_c12a7_beta_h2_assumed",
+  "operating_conditions": {
+    "T_temp": {
+      "lower": "633",
+      "unit": "K",
+      "upper": "633"
+    },
+    "p_H2": {
+      "lower": "75000",
+      "unit": "Pa",
+      "upper": "75000"
+    },
+    "p_N2": {
+      "lower": "25000",
+      "unit": "Pa",
+      "upper": "25000"
+    }
+  },
+  "quantity": "beta_H2",
+  "schema": "observable_observation@1",
+  "source": "sources/obs_kitano2015_ru_c12a7_beta_h2_assumed.excerpt.json",
+  "uncertainty_type": "assumed",
+  "unit": "1",
+  "value_lower": "87/100",
+  "value_upper": "107/100"
+}

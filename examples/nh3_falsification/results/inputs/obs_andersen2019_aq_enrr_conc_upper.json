@@ -1,0 +1,139 @@
+{
+  "assumed_kinetics": {
+    "09a208288de3f7016e6bb9930f96f1ac426c62202ce12730ff278ee7e02f11e7": {
+      "E_H": "0",
+      "E_N": "0",
+      "F_faraday": "96485",
+      "R_gas": "4157231309/500000000",
+      "T_temp": "298",
+      "U": "0",
+      "U_eq_bulk": "0",
+      "a_Li": "1/10",
+      "a_N2": "1",
+      "alpha_H": "1/2",
+      "alpha_N": "1/2",
+      "area": "1/10000",
+      "c_H": "1",
+      "c_SEI": "1/100",
+      "duration": "3600",
+      "eta_loss": "0",
+      "family": "nh3_electro",
+      "h_coeff": "1",
+      "k_H": "1/50000",
+      "k_N": "1/1000000000",
+      "k_alloy": "1/1000000",
+      "lambda_LiH": "1",
+      "mechanism_kind": "NH3_Aqueous_CHE_Dissociative",
+      "n_coeff": "1",
+      "r_LiH": "0",
+      "site_pool_layout": "aqueous_dissociative",
+      "solution_mass": "3/400"
+    },
+    "9f2de5bd2f618d6fd89235c4b503fd80f061d7051c1f7e7bb29b1cec04c1dbdf": {
+      "E_H": "0",
+      "E_N": "0",
+      "F_faraday": "96485",
+      "R_gas": "4157231309/500000000",
+      "T_temp": "298",
+      "U": "0",
+      "U_eq_bulk": "0",
+      "a_Li": "1/10",
+      "a_N2": "1",
+      "alpha_H": "1/2",
+      "alpha_N": "1/2",
+      "area": "1/10000",
+      "c_H": "1",
+      "c_SEI": "1/100",
+      "duration": "3600",
+      "eta_loss": "0",
+      "family": "nh3_electro",
+      "h_coeff": "1",
+      "k_H": "1/1000000",
+      "k_N": "1/100000",
+      "k_alloy": "1/1000000",
+      "lambda_LiH": "1",
+      "mechanism_kind": "NH3_Aqueous_CHE_Associative",
+      "n_coeff": "1",
+      "r_LiH": "0",
+      "site_pool_layout": "aqueous_che",
+      "solution_mass": "3/400"
+    }
+  },
+  "discrimination_result": {
+    "candidate_ref_ids": [
+      "fcg:9f2de5bd2f618d6fd89235c4b503fd80f061d7051c1f7e7bb29b1cec04c1dbdf",
+      "fcg:09a208288de3f7016e6bb9930f96f1ac426c62202ce12730ff278ee7e02f11e7"
+    ],
+    "condition_domain": {
+      "T_temp": {
+        "lower": "298",
+        "unit": "K",
+        "upper": "298"
+      }
+    },
+    "criterion": "set_disjointness",
+    "falsified_ref_ids": [
+      "fcg:9f2de5bd2f618d6fd89235c4b503fd80f061d7051c1f7e7bb29b1cec04c1dbdf"
+    ],
+    "schema": "discrimination_result@1",
+    "witness_conditions": {
+      "T_temp": {
+        "lower": "298",
+        "unit": "K",
+        "upper": "298"
+      }
+    }
+  },
+  "mechanism_refs": [
+    {
+      "cert_status": "not_run",
+      "equation_sha256": null,
+      "family": "nh3_electro",
+      "graph_sha256": "9f2de5bd2f618d6fd89235c4b503fd80f061d7051c1f7e7bb29b1cec04c1dbdf",
+      "mechanism_ref_id": "fcg:9f2de5bd2f618d6fd89235c4b503fd80f061d7051c1f7e7bb29b1cec04c1dbdf",
+      "module_prefix": "M9f2de5bd2f61",
+      "name": "NH3_Aqueous_CHE_Associative",
+      "required_theorems": [
+        "nh3_electro_element_charge_balanced",
+        "nh3_electro_port_dimensions_consistent",
+        "nh3_electro_nernst_bv_pos",
+        "nh3_electro_simplex_and_fe_range",
+        "nh3_electro_surface_site_conservation",
+        "nh3_electro_ammonia_main_cycle_realizable",
+        "nh3_electro_mechanism_structural_law"
+      ],
+      "schema": "mechanism_ref@1",
+      "screen_status": "pass",
+      "sibling_repo_ref": "FormalChemGen@0.4.1",
+      "source_type": "formalchemgen",
+      "spec_sha256": "86fe503cf01c7710abaa432d52bb16f07db5812812caa59607abf4a6c5d1e6a0"
+    },
+    {
+      "cert_status": "not_run",
+      "equation_sha256": null,
+      "family": "nh3_electro",
+      "graph_sha256": "09a208288de3f7016e6bb9930f96f1ac426c62202ce12730ff278ee7e02f11e7",
+      "mechanism_ref_id": "fcg:09a208288de3f7016e6bb9930f96f1ac426c62202ce12730ff278ee7e02f11e7",
+      "module_prefix": "M09a208288de3",
+      "name": "NH3_Aqueous_CHE_Dissociative",
+      "required_theorems": [
+        "nh3_electro_element_charge_balanced",
+        "nh3_electro_port_dimensions_consistent",
+        "nh3_electro_nernst_bv_pos",
+        "nh3_electro_simplex_and_fe_range",
+        "nh3_electro_surface_site_conservation",
+        "nh3_electro_ammonia_main_cycle_realizable",
+        "nh3_electro_mechanism_structural_law"
+      ],
+      "schema": "mechanism_ref@1",
+      "screen_status": "pass",
+      "sibling_repo_ref": "FormalChemGen@0.4.1",
+      "source_type": "formalchemgen",
+      "spec_sha256": "132a4a3259b8e8ac03b32887a26e47e585a4c9b8fea2fa896225101da8983abb"
+    }
+  ],
+  "parameter_intervals_by_ref": {
+    "fcg:09a208288de3f7016e6bb9930f96f1ac426c62202ce12730ff278ee7e02f11e7": [],
+    "fcg:9f2de5bd2f618d6fd89235c4b503fd80f061d7051c1f7e7bb29b1cec04c1dbdf": []
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "bound_interpretation": "standard_uncertainty",
+  "coverage_factor": "1",
+  "data_sha256": "2ee65032572cd6264f48a5af7a47744cdca11614dab6a9bdd55bd562b12b544d",
+  "dataset_doi": "10.1038/s41586-020-2464-9",
+  "dataset_license": "not specified in audit",
+  "observation_id": "obs_ye2020_nilan_np_gamma_nh3",
+  "operating_conditions": {
+    "P_total": {
+      "lower": "100000",
+      "unit": "Pa",
+      "upper": "100000"
+    },
+    "T_temp": {
+      "lower": "13463/20",
+      "unit": "K",
+      "upper": "13463/20"
+    },
+    "nanoparticle": {
+      "lower": "1",
+      "unit": "1",
+      "upper": "1"
+    }
+  },
+  "quantity": "gamma_NH3",
+  "schema": "observable_observation@1",
+  "source": "sources/obs_ye2020_nilan_np_gamma_nh3.excerpt.json",
+  "uncertainty_type": "assumed",
+  "unit": "1",
+  "value_lower": "-17/10",
+  "value_upper": "-17/10"
+}

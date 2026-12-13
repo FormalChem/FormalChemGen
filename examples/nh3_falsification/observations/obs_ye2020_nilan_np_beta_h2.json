@@ -1,0 +1,32 @@
+{
+  "bound_interpretation": "standard_uncertainty",
+  "coverage_factor": "1",
+  "data_sha256": "c625f2f7dc8b509f94622b007348b4efaa5c46e158bfeab18346e02b0076a0ca",
+  "dataset_doi": "10.1038/s41586-020-2464-9",
+  "dataset_license": "not specified in audit",
+  "observation_id": "obs_ye2020_nilan_np_beta_h2",
+  "operating_conditions": {
+    "P_total": {
+      "lower": "100000",
+      "unit": "Pa",
+      "upper": "100000"
+    },
+    "T_temp": {
+      "lower": "13463/20",
+      "unit": "K",
+      "upper": "13463/20"
+    },
+    "nanoparticle": {
+      "lower": "1",
+      "unit": "1",
+      "upper": "1"
+    }
+  },
+  "quantity": "beta_H2",
+  "schema": "observable_observation@1",
+  "source": "sources/obs_ye2020_nilan_np_beta_h2.excerpt.json",
+  "uncertainty_type": "assumed",
+  "unit": "1",
+  "value_lower": "6/5",
+  "value_upper": "6/5"
+}

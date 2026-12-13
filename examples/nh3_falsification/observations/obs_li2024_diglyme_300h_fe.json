@@ -1,0 +1,37 @@
+{
+  "bound_interpretation": "expanded_uncertainty",
+  "coverage_factor": "2",
+  "data_sha256": "a0962e47135e771b04486cfa42b1af629aefb9f5baf79d3725427d51a271be0e",
+  "dataset_doi": "10.1038/s41586-024-07276-5",
+  "dataset_license": "not specified in audit",
+  "observation_id": "obs_li2024_diglyme_300h_fe",
+  "operating_conditions": {
+    "T_temp": {
+      "lower": "298",
+      "unit": "K",
+      "upper": "298"
+    },
+    "area": {
+      "lower": "1/400",
+      "unit": "m^2",
+      "upper": "1/400"
+    },
+    "diglyme": {
+      "lower": "1",
+      "unit": "1",
+      "upper": "1"
+    },
+    "duration": {
+      "lower": "1080000",
+      "unit": "s",
+      "upper": "1080000"
+    }
+  },
+  "quantity": "faradaic_efficiency",
+  "schema": "observable_observation@1",
+  "source": "sources/obs_li2024_diglyme_300h_fe.excerpt.json",
+  "uncertainty_type": "replicate_spread",
+  "unit": "1",
+  "value_lower": "31/50",
+  "value_upper": "33/50"
+}

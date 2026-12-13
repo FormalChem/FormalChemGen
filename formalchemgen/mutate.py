@@ -48,10 +48,22 @@ def _child(base, nodes, wires, lineage, name, *, species, surface, params, bound
             raise ValueError(f"{flag} disagrees with the reaction nodes")
         changes[flag] = active
 
-    spec = spec_with_updates(base.kinetic_spec, changes)
+    spec = base.kinetic_spec
+    nh3 = spec.family in ("nh3_thermal", "nh3_electro")
+    if nh3:
+        from .nh3_thermal_models import _constraints, site_pools
+        structural = {key: changes.pop(key) for key in ("mechanism_kind", "site_pool_layout", "branch")
+                      if key in changes}
+        spec = replace(spec, **structural)
+    spec = spec_with_updates(spec, changes)
+    if nh3 and spec.family == "nh3_thermal":
+        nodes = tuple(replace(n, derived_constraints=_constraints(spec)) if n.node_id == "conditions" else n
+                      for n in nodes)
     graph = replace(base, name=name, nodes=nodes, wires=wires, species=species,
                     surface_species=surface, parameters=parameters, parameter_bounds=limits,
                     kinetic_spec=spec, lineage=lineage)
+    if nh3:
+        site_pools(graph)
     ports = _check_ports(graph)
     if not ports.passed:
         raise ValueError(ports.message)

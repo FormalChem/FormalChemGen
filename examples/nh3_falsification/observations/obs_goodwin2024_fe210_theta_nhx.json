@@ -1,0 +1,32 @@
+{
+  "bound_interpretation": "standard_uncertainty",
+  "coverage_factor": "1",
+  "data_sha256": "7fdda22c882ec98699919c33df7f8ac5495fd06909aaecdc8ea0444862c125e2",
+  "dataset_doi": "10.1038/s41586-023-06844-5",
+  "dataset_license": "not specified in audit",
+  "observation_id": "obs_goodwin2024_fe210_theta_nhx",
+  "operating_conditions": {
+    "T_temp": {
+      "lower": "523",
+      "unit": "K",
+      "upper": "523"
+    },
+    "p_H2": {
+      "lower": "15000",
+      "unit": "Pa",
+      "upper": "15000"
+    },
+    "p_N2": {
+      "lower": "5000",
+      "unit": "Pa",
+      "upper": "5000"
+    }
+  },
+  "quantity": "theta_NHx",
+  "schema": "observable_observation@1",
+  "source": "sources/obs_goodwin2024_fe210_theta_nhx.excerpt.json",
+  "uncertainty_type": "assumed",
+  "unit": "1",
+  "value_lower": "3/20",
+  "value_upper": "1"
+}

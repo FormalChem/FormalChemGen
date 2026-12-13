@@ -1,0 +1,197 @@
+{
+  "assumed_kinetics": {
+    "80dd57e485bbaf0d184b88f4adc8f8554bfcb8093171da0b2a04d2f5b34dd655": {
+      "A": "3/400000",
+      "A_hyd": "1",
+      "A_parallel": "1/1000000",
+      "Ea": "0",
+      "Ea_hyd": "0",
+      "Ea_parallel": "0",
+      "K_H": "1",
+      "K_H_over_K_D": "1",
+      "K_N": "1/100",
+      "K_N2": "1/100",
+      "K_N2H2": "1/100",
+      "K_NH3": "1",
+      "K_NNH": "1/100",
+      "K_NNH2": "1/100",
+      "K_V": "1/20",
+      "K_cage": "1",
+      "R_gas": "4157231309/500000000",
+      "T_temp": "673",
+      "a_HH": "4",
+      "a_TS": "4",
+      "branch": "distal_m1",
+      "c_g": "1/8",
+      "eta_esc": "1",
+      "exchange_time": "3600",
+      "family": "nh3_thermal",
+      "kij": [
+        "0",
+        "0",
+        "0"
+      ],
+      "mechanism_kind": "NH3_MvK_PreReduced_Transient",
+      "n15_feed": "1",
+      "p_H2": "0",
+      "p_N2": "100000",
+      "p_NH3": "0",
+      "phi_V0": "1/10",
+      "site_pool_layout": "metal_lattice_mvk",
+      "use_pr": false,
+      "vacancy_order": 1,
+      "vacancy_pinned": true,
+      "weak_nitrogen": false,
+      "zpe_shift": "0"
+    },
+    "a2571f09bcc06f8858a9aa9284c22807f8f0d54e7eb933afd5a714ca8d5723f7": {
+      "A": "1/100",
+      "A_hyd": "1",
+      "A_parallel": "1/1000000",
+      "Ea": "0",
+      "Ea_hyd": "0",
+      "Ea_parallel": "0",
+      "K_H": "1",
+      "K_H_over_K_D": "1",
+      "K_N": "1/100",
+      "K_N2": "1/100",
+      "K_N2H2": "1/100",
+      "K_NH3": "1",
+      "K_NNH": "1/100",
+      "K_NNH2": "1/100",
+      "K_V": "1/20",
+      "K_cage": "1",
+      "R_gas": "4157231309/500000000",
+      "T_temp": "673",
+      "a_HH": "4",
+      "a_TS": "4",
+      "branch": "direct_split",
+      "c_g": "1/8",
+      "eta_esc": "1",
+      "exchange_time": "3600",
+      "family": "nh3_thermal",
+      "kij": [
+        "0",
+        "0",
+        "0"
+      ],
+      "mechanism_kind": "NH3_MvK_PreReduced_Transient",
+      "n15_feed": "1",
+      "p_H2": "0",
+      "p_N2": "100000",
+      "p_NH3": "0",
+      "phi_V0": "1/10",
+      "site_pool_layout": "metal_lattice_mvk",
+      "use_pr": false,
+      "vacancy_order": 1,
+      "vacancy_pinned": true,
+      "weak_nitrogen": false,
+      "zpe_shift": "0"
+    }
+  },
+  "discrimination_result": {
+    "candidate_ref_ids": [
+      "fcg:80dd57e485bbaf0d184b88f4adc8f8554bfcb8093171da0b2a04d2f5b34dd655",
+      "fcg:a2571f09bcc06f8858a9aa9284c22807f8f0d54e7eb933afd5a714ca8d5723f7"
+    ],
+    "condition_domain": {
+      "T_temp": {
+        "lower": "17463/20",
+        "unit": "K",
+        "upper": "19463/20"
+      },
+      "exchange_time": {
+        "lower": "2400",
+        "unit": "s",
+        "upper": "2400"
+      },
+      "p_H2": {
+        "lower": "0",
+        "unit": "Pa",
+        "upper": "0"
+      },
+      "p_N2": {
+        "lower": "5300",
+        "unit": "Pa",
+        "upper": "5560"
+      }
+    },
+    "criterion": "set_disjointness",
+    "falsified_ref_ids": [],
+    "schema": "discrimination_result@1",
+    "witness_conditions": {
+      "T_temp": {
+        "lower": "17463/20",
+        "unit": "K",
+        "upper": "19463/20"
+      },
+      "exchange_time": {
+        "lower": "2400",
+        "unit": "s",
+        "upper": "2400"
+      },
+      "p_H2": {
+        "lower": "0",
+        "unit": "Pa",
+        "upper": "0"
+      },
+      "p_N2": {
+        "lower": "5300",
+        "unit": "Pa",
+        "upper": "5560"
+      }
+    }
+  },
+  "mechanism_refs": [
+    {
+      "cert_status": "not_run",
+      "equation_sha256": null,
+      "family": "nh3_thermal",
+      "graph_sha256": "80dd57e485bbaf0d184b88f4adc8f8554bfcb8093171da0b2a04d2f5b34dd655",
+      "mechanism_ref_id": "fcg:80dd57e485bbaf0d184b88f4adc8f8554bfcb8093171da0b2a04d2f5b34dd655",
+      "module_prefix": "M80dd57e485bb",
+      "name": "NH3_MvK_PreReduced_Transient",
+      "required_theorems": [
+        "nh3_thermal_element_site_balanced",
+        "nh3_thermal_port_dimensions_consistent",
+        "nh3_thermal_arrhenius_fugacity_pos",
+        "nh3_thermal_frumkin_monotone_and_simplex",
+        "nh3_thermal_surface_site_conservation",
+        "nh3_thermal_ammonia_main_cycle_realizable",
+        "nh3_thermal_mechanism_structural_law"
+      ],
+      "schema": "mechanism_ref@1",
+      "screen_status": "pass",
+      "sibling_repo_ref": "FormalChemGen@0.4.1",
+      "source_type": "formalchemgen",
+      "spec_sha256": "f3c1f25fa3db00e6de6600ef9e26f779c38a5b18165db10df664c1468d479e1a"
+    },
+    {
+      "cert_status": "not_run",
+      "equation_sha256": null,
+      "family": "nh3_thermal",
+      "graph_sha256": "a2571f09bcc06f8858a9aa9284c22807f8f0d54e7eb933afd5a714ca8d5723f7",
+      "mechanism_ref_id": "fcg:a2571f09bcc06f8858a9aa9284c22807f8f0d54e7eb933afd5a714ca8d5723f7",
+      "module_prefix": "Ma2571f09bcc0",
+      "name": "NH3_MvK_PreReduced_Transient",
+      "required_theorems": [
+        "nh3_thermal_element_site_balanced",
+        "nh3_thermal_port_dimensions_consistent",
+        "nh3_thermal_arrhenius_fugacity_pos",
+        "nh3_thermal_frumkin_monotone_and_simplex",
+        "nh3_thermal_surface_site_conservation",
+        "nh3_thermal_ammonia_main_cycle_realizable",
+        "nh3_thermal_mechanism_structural_law"
+      ],
+      "schema": "mechanism_ref@1",
+      "screen_status": "pass",
+      "sibling_repo_ref": "FormalChemGen@0.4.1",
+      "source_type": "formalchemgen",
+      "spec_sha256": "ce8a2be7c8e97452a4424085068f44644f9c70eec3a62cefea4a556a4f701f66"
+    }
+  ],
+  "parameter_intervals_by_ref": {
+    "fcg:80dd57e485bbaf0d184b88f4adc8f8554bfcb8093171da0b2a04d2f5b34dd655": [],
+    "fcg:a2571f09bcc06f8858a9aa9284c22807f8f0d54e7eb933afd5a714ca8d5723f7": []
+  }
+}

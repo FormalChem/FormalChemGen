@@ -1,0 +1,36 @@
+{
+  "assumed_margin": "0",
+  "conditions_si": {
+    "P_total": [
+      100000,
+      100000,
+      "Pa"
+    ],
+    "T_temp": [
+      "673.15",
+      "673.15",
+      "K"
+    ]
+  },
+  "conversion": "Single morphology. Apply assumed order tolerance once as model_delta. T and total pressure are the rate reference. The order scan partial pressures are unavailable.",
+  "doi": "10.1038/s41586-020-2464-9",
+  "locator": "Nature 583, 391-395, reaction orders (audit cross-check, regression table unavailable)",
+  "model_delta": "0.25",
+  "pmcid": null,
+  "protocol": {
+    "catalyst": "Ni/LaN",
+    "morphology": "np",
+    "rate_reference_C": 400,
+    "rate_reference_MPa": "0.1"
+  },
+  "quantity": "gamma_NH3",
+  "raw_values": [
+    "-1.7"
+  ],
+  "related": [],
+  "replicates": null,
+  "reported_plus_minus": null,
+  "source_group": "ye2020",
+  "uncertainty_type": "assumed",
+  "unit": "1"
+}

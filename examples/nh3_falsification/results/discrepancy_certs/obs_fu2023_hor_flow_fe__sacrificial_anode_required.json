@@ -1,0 +1,44 @@
+{
+  "cert_id": "obs_fu2023_hor_flow_fe__sacrificial_anode_required",
+  "checker_backend": "python_interval",
+  "delta_bound": "0",
+  "delta_semantics": "observable_residual",
+  "delta_space": "linear",
+  "domain": {
+    "HOR_anode": {
+      "lower": "1",
+      "unit": "1",
+      "upper": "1"
+    },
+    "T_temp": {
+      "lower": "298",
+      "unit": "K",
+      "upper": "298"
+    },
+    "area": {
+      "lower": "1/400",
+      "unit": "m^2",
+      "upper": "1/400"
+    }
+  },
+  "empirical_verdict": "inconsistent_at_coverage",
+  "envelope_H": "0",
+  "envelope_L": "0",
+  "initial_bound_d0": null,
+  "input_bound_dU": null,
+  "input_digests": {
+    "mechanism_ref_sha256": "1f4b39211bd653650d0b5fabe817f113b974da26d91c3874d9d90697fcbd0bcf",
+    "observations_sha256": "fcb0c5560a9b775da669f06b7b1e8acc6ce8839b0b66dc726b6b7416d2ee4088",
+    "parameter_intervals_sha256": "215669b7c2094ba235cb03e0b3ea44b336a2c90421456f5726b4ae33623b8ad6"
+  },
+  "lean_certificate_path": null,
+  "lipschitz_Lu": null,
+  "lipschitz_Lx": null,
+  "mechanism_ref_id": "fcg:60e93e0e903b06e1abc143653569ddd71d1f772fdbf30849379a9bcaf14ee898",
+  "observation_ids": [
+    "obs_fu2023_hor_flow_fe"
+  ],
+  "proof_status": "not_run",
+  "schema": "model_discrepancy_cert@1",
+  "trajectory_bound_dX": null
+}

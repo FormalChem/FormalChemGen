@@ -2,6 +2,7 @@
 
 import z3
 
+from .nh3_thermal_models import site_pools
 from .schema import (
     CHECK_SCREEN_PARAM_BOUNDS, CHECK_SCREEN_PORT_TYPE, CHECK_SCREEN_SIMPLEX_STRUCTURE,
     CHECK_SCREEN_STOICHIOMETRY, CHECK_SCREEN_Z3_LINEAR_FEASIBILITY, STATUS_SCREEN_FEASIBLE,
@@ -117,6 +118,14 @@ def _conservation_checks(graph):
     simplex_result = (balance(simplex, "sites", rows["sites"])
                       or balance(simplex, "surface_sites", dict.fromkeys(surface, 1))
                       or CheckResult(simplex, True, "Reaction steps preserve the surface simplex"))
+    if graph.kinetic_spec.family in ("nh3_thermal", "nh3_electro"):
+        try:
+            for i, pool in enumerate(site_pools(graph)):
+                failure = balance(simplex, f"site_pool_{i}", dict.fromkeys(pool, 1))
+                if failure:
+                    return stoich_result, failure
+        except ValueError as exc:
+            return stoich_result, CheckResult(simplex, False, str(exc))
     if graph.kinetic_spec.family == "her_surface":
         names = {name for name, _ in columns}
         for name in ("volmer", "heyrovsky", "tafel"):
@@ -180,7 +189,14 @@ def _check_linear(graph):
     coverages = {name: z3.Real(f"theta_{i}") for i, name in enumerate(graph.surface_species)}
     for name, theta in coverages.items():
         track(theta >= 0, f"coverage({name}) >= 0")
-    track(z3.Sum(list(coverages.values())) == z3.Q(1, 1), "sum of surface coverages = 1")
+    if graph.kinetic_spec.family in ("nh3_thermal", "nh3_electro"):
+        try:
+            for i, pool in enumerate(site_pools(graph)):
+                track(z3.Sum([coverages[s] for s in pool]) == z3.Q(1, 1), f"sum of pool {i} coverages = 1")
+        except ValueError as exc:
+            return CheckResult(check, False, str(exc))
+    else:
+        track(z3.Sum(list(coverages.values())) == z3.Q(1, 1), "sum of surface coverages = 1")
 
     variables = {}
     for node in graph.nodes:

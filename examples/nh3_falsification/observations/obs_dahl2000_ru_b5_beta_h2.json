@@ -1,0 +1,32 @@
+{
+  "bound_interpretation": "standard_uncertainty",
+  "coverage_factor": "1",
+  "data_sha256": "6d6169ff144c973ff572cf685750366f44d1ff44eefca1593c4acf6f35ed82a5",
+  "dataset_doi": "10.1038/ncomms7731",
+  "dataset_license": "not specified in audit",
+  "observation_id": "obs_dahl2000_ru_b5_beta_h2",
+  "operating_conditions": {
+    "T_temp": {
+      "lower": "633",
+      "unit": "K",
+      "upper": "633"
+    },
+    "p_H2": {
+      "lower": "75000",
+      "unit": "Pa",
+      "upper": "75000"
+    },
+    "p_N2": {
+      "lower": "25000",
+      "unit": "Pa",
+      "upper": "25000"
+    }
+  },
+  "quantity": "beta_H2",
+  "schema": "observable_observation@1",
+  "source": "sources/obs_dahl2000_ru_b5_beta_h2.excerpt.json",
+  "uncertainty_type": "assumed",
+  "unit": "1",
+  "value_lower": "-18/25",
+  "value_upper": "-19/50"
+}

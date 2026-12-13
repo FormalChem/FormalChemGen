@@ -1,0 +1,39 @@
+{
+  "cert_id": "obs_du2022_linrr_highfe__bulk_loss_8_percent",
+  "checker_backend": "python_interval",
+  "delta_bound": "0",
+  "delta_semantics": "observable_residual",
+  "delta_space": "linear",
+  "domain": {
+    "a_N2": {
+      "lower": "15",
+      "unit": "1",
+      "upper": "15"
+    },
+    "duration": {
+      "lower": "86400",
+      "unit": "s",
+      "upper": "86400"
+    }
+  },
+  "empirical_verdict": "inconsistent_at_coverage",
+  "envelope_H": "4500/4861",
+  "envelope_L": "4500/4861",
+  "initial_bound_d0": null,
+  "input_bound_dU": null,
+  "input_digests": {
+    "mechanism_ref_sha256": "bcd567563b4ba39b4f5f473dd9537cfc85dc4437ef5e8a0411940aa026314778",
+    "observations_sha256": "04ea798c6cd888c5912f36a3a71238cd8e6133cdf5272d93e2b932df42a3a28a",
+    "parameter_intervals_sha256": "b5f9bc47f8f01b7d256ddfc7124281cd59e62b3bff8a61993cb859bdef4c9e68"
+  },
+  "lean_certificate_path": null,
+  "lipschitz_Lu": null,
+  "lipschitz_Lx": null,
+  "mechanism_ref_id": "fcg:e21386ac1c912b8a00aebba7d73966c9717a59a885dd9eec316632a7569f014f",
+  "observation_ids": [
+    "obs_du2022_linrr_highfe"
+  ],
+  "proof_status": "not_run",
+  "schema": "model_discrepancy_cert@1",
+  "trajectory_bound_dX": null
+}

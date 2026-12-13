@@ -1,0 +1,44 @@
+{
+  "assumed_margin": "0",
+  "conditions_si": {
+    "T_temp": [
+      298,
+      298,
+      "K"
+    ]
+  },
+  "conversion": "10 ppb, 7.5 mL at assumed 1 kg/L, 17.031 g/mol. Closed upper bound 75/17.031 nmol. FE < 0.001 is conditional on assumed charge >= 1.275 C. Actual charge is not tabulated.",
+  "doi": "10.1038/s41586-019-1260-x",
+  "locator": "Nature 570, 504-508, Fig. 1 and Methods (DTU PDF)",
+  "model_delta": "0",
+  "pmcid": null,
+  "protocol": {
+    "KOH_M": "0.1",
+    "actual_charge_C": null,
+    "assumed_charge_min_C": "1.275",
+    "cell_mL": "7.5",
+    "metals": [
+      "Ru",
+      "Re",
+      "Rh"
+    ],
+    "nh3_moles_nmol_upper": "25000/5677",
+    "pressure_bar": 1
+  },
+  "quantity": "faradaic_efficiency",
+  "raw_values": [
+    "10"
+  ],
+  "related": [
+    {
+      "doi": "10.1038/s41467-020-19130-z",
+      "pmcid": "PMC7641139",
+      "role": "aqueous contamination audit"
+    }
+  ],
+  "replicates": null,
+  "reported_plus_minus": null,
+  "source_group": "andersen2019_choi2020",
+  "uncertainty_type": "instrument_spec",
+  "unit": "1"
+}

@@ -554,7 +554,109 @@ class ReactorKineticSpec(_Canonical):
         }
 
 
-KineticSpec = KineticModelSpec | OERKineticSpec | ReactorKineticSpec
+def _nh3_fractions(spec, family):
+    if spec.family != family:
+        raise ValueError(f"Expected {family} family")
+    _require_text(spec.mechanism_kind, spec.site_pool_layout)
+    for f in fields(spec):
+        if f.type == "Fraction":
+            object.__setattr__(spec, f.name, _fraction(getattr(spec, f.name)))
+
+
+@dataclass(frozen=True, slots=True)
+class NH3ThermalKineticSpec(_Canonical):
+    """Pressures in Pa, equilibrium constants on a 1 bar activity basis."""
+    family: Literal["nh3_thermal"] = "nh3_thermal"
+    mechanism_kind: str = "NH3_PureDissociative"
+    site_pool_layout: str = "single_metal"
+    branch: str = "direct_split"
+    vacancy_pinned: bool = False
+    vacancy_order: int = 1
+    use_pr: bool = False
+    weak_nitrogen: bool = False
+    R_gas: Fraction = Fraction("8.314462618")
+    T_temp: Fraction = Fraction(673)
+    p_N2: Fraction = Fraction(100000)
+    p_H2: Fraction = Fraction(100000)
+    p_NH3: Fraction = Fraction(10000)
+    kij: tuple[Fraction, ...] = (Fraction(0),)*3
+    K_H: Fraction = Fraction(1)
+    a_HH: Fraction = Fraction(4)
+    a_TS: Fraction = Fraction(4)
+    A: Fraction = Fraction(15, 2000000)
+    Ea: Fraction = Fraction(0)
+    A_parallel: Fraction = Fraction(1, 1000000)
+    Ea_parallel: Fraction = Fraction(0)
+    A_hyd: Fraction = Fraction(1)
+    Ea_hyd: Fraction = Fraction(0)
+    c_g: Fraction = Fraction(1, 8)
+    K_N2: Fraction = Fraction(1, 100)
+    K_NNH: Fraction = Fraction(1, 100)
+    K_NNH2: Fraction = Fraction(1, 100)
+    K_N2H2: Fraction = Fraction(1, 100)
+    K_V: Fraction = Fraction(1, 20)
+    K_cage: Fraction = Fraction(1)
+    K_N: Fraction = Fraction(1, 100)
+    K_NH3: Fraction = Fraction(1)
+    phi_V0: Fraction = Fraction(1, 10)
+    eta_esc: Fraction = Fraction(1)
+    exchange_time: Fraction = Fraction(3600)
+    n15_feed: Fraction = Fraction(1)
+    zpe_shift: Fraction = Fraction(0)
+    K_H_over_K_D: Fraction = Fraction(1)
+
+    def __post_init__(self):
+        _nh3_fractions(self, "nh3_thermal")
+        if type(self.vacancy_order) is not int or self.vacancy_order not in (1, 2):
+            raise ValueError("vacancy_order must be 1 or 2")
+        if any(type(x) is not bool for x in (self.use_pr, self.weak_nitrogen, self.vacancy_pinned)):
+            raise TypeError("boolean mode switches required")
+        if self.branch not in ("direct_split", "distal_m1"):
+            raise ValueError("unknown MvK branch")
+        if self.vacancy_pinned != (self.mechanism_kind == "NH3_MvK_PreReduced_Transient"):
+            raise ValueError("only the pre-reduced mode has pinned vacancies")
+        object.__setattr__(self, "kij", tuple(map(_fraction, self.kij)))
+        if len(self.kij) != 3:
+            raise ValueError("expected three symmetric binary interaction coefficients")
+
+
+@dataclass(frozen=True, slots=True)
+class NH3ElectroKineticSpec(_Canonical):
+    """Cathodic current magnitudes, potentials in V and areal fluxes in mol/m²/s."""
+    family: Literal["nh3_electro"] = "nh3_electro"
+    mechanism_kind: str = "NH3_Aqueous_CHE_Associative"
+    site_pool_layout: str = "aqueous_che"
+    T_temp: Fraction = Fraction(298)
+    R_gas: Fraction = Fraction("8.314462618")
+    F_faraday: Fraction = Fraction(96485)
+    U: Fraction = Fraction(0)
+    U_eq_bulk: Fraction = Fraction(0)
+    E_N: Fraction = Fraction(0)
+    E_H: Fraction = Fraction(0)
+    a_N2: Fraction = Fraction(1)
+    c_H: Fraction = Fraction(1)
+    c_SEI: Fraction = Fraction(1, 100)
+    a_Li: Fraction = Fraction(1, 10)
+    alpha_N: Fraction = Fraction(1, 2)
+    alpha_H: Fraction = Fraction(1, 2)
+    k_N: Fraction = Fraction(1, 1000000)
+    k_H: Fraction = Fraction(1, 1000000)
+    k_alloy: Fraction = Fraction(1, 1000000)
+    n_coeff: Fraction = Fraction(1)
+    h_coeff: Fraction = Fraction(1)
+    eta_loss: Fraction = Fraction(2, 25)
+    r_LiH: Fraction = Fraction(0)
+    lambda_LiH: Fraction = Fraction(1)
+    duration: Fraction = Fraction(3600)
+    area: Fraction = Fraction(1, 10000)
+    solution_mass: Fraction = Fraction(1, 100)
+
+    def __post_init__(self):
+        _nh3_fractions(self, "nh3_electro")
+
+
+KineticSpec = (KineticModelSpec | OERKineticSpec | ReactorKineticSpec
+               | NH3ThermalKineticSpec | NH3ElectroKineticSpec)
 
 
 def spec_parameters(spec: KineticSpec) -> tuple[tuple[str, Fraction], ...]:
@@ -563,7 +665,7 @@ def spec_parameters(spec: KineticSpec) -> tuple[tuple[str, Fraction], ...]:
         value = getattr(spec, field.name)
         if isinstance(value, Fraction) or type(value) is int:
             params[field.name] = Fraction(value)
-        elif isinstance(value, tuple):
+        elif isinstance(value, tuple) and all(isinstance(v, Fraction) for v in value):
             params.update((f"{field.name}_{i}", v) for i, v in enumerate(value))
     return frozen_items(params)
 
@@ -574,7 +676,7 @@ def spec_with_updates(spec: KineticSpec, updates: Mapping[str, Fraction]) -> Kin
     for field in fields(spec):
         name = field.name
         value = getattr(spec, name)
-        if isinstance(value, tuple):
+        if isinstance(value, tuple) and all(isinstance(v, Fraction) for v in value):
             changes[name] = tuple(_fraction(remaining.pop(f"{name}_{i}", v)) for i, v in enumerate(value))
         elif name in remaining:
             updated = remaining.pop(name)
@@ -633,6 +735,8 @@ class MechanismGraph(_Canonical):
 
 
 OPERATING_CONDITION_PARAMS = MappingProxyType({
+    "nh3_thermal": ("T_temp", "p_N2", "p_H2", "p_NH3", "exchange_time", "n15_feed"),
+    "nh3_electro": ("T_temp", "U", "a_N2", "c_H", "c_SEI", "duration", "area", "solution_mass"),
     "her_surface": ("eta",),
     "oer_surface": ("E_app", "T_temp", "Q_quotient"),
     "catalytic_reactor": ("T_temp", "p_A", "p_I", "conversion_X", "n_cstr_stages", "semenov_psi"),
@@ -647,6 +751,11 @@ def structural_sha256(graph: MechanismGraph) -> str:
         switches = (spec.has_volmer, spec.has_heyrovsky, spec.has_tafel, spec.reversible)
     elif isinstance(spec, OERKineticSpec):
         switches = (spec.n_electrons,)
+    elif isinstance(spec, NH3ThermalKineticSpec):
+        switches = (spec.mechanism_kind, spec.site_pool_layout, spec.branch, spec.vacancy_pinned,
+                    spec.vacancy_order, spec.use_pr, spec.weak_nitrogen)
+    elif isinstance(spec, NH3ElectroKineticSpec):
+        switches = (spec.mechanism_kind, spec.site_pool_layout)
     nodes = []
     for node in graph.nodes:
         item = {key: getattr(node, key) for key in (
@@ -685,6 +794,18 @@ _THEOREM_NAMES = (
 
 def required_theorems_for_mechanism(graph: MechanismGraph) -> tuple[tuple[str, str], ...]:
     families = {
+        "nh3_thermal": (
+            "nh3_thermal_element_site_balanced", "nh3_thermal_port_dimensions_consistent",
+            "nh3_thermal_arrhenius_fugacity_pos", "nh3_thermal_frumkin_monotone_and_simplex",
+            "nh3_thermal_surface_site_conservation", "nh3_thermal_ammonia_main_cycle_realizable",
+            "nh3_thermal_mechanism_structural_law",
+        ),
+        "nh3_electro": (
+            "nh3_electro_element_charge_balanced", "nh3_electro_port_dimensions_consistent",
+            "nh3_electro_nernst_bv_pos", "nh3_electro_simplex_and_fe_range",
+            "nh3_electro_surface_site_conservation", "nh3_electro_ammonia_main_cycle_realizable",
+            "nh3_electro_mechanism_structural_law",
+        ),
         "her_surface": _THEOREM_NAMES,
         "oer_surface": (
             "oer_element_charge_balanced", "oer_port_dimensions_consistent",
