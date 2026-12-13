@@ -9,7 +9,7 @@
       "record": {
         "bound_interpretation": "hard_bound",
         "coverage_factor": null,
-        "data_sha256": "661ff08f343141a47336a44b6271b0dec7c3f7e9398b43f1da861b2deaf148f3",
+        "data_sha256": "fec97abe0500ab6e9bc285b1ccec8d774e223db3b4a19e21b3fb3e1297c39e28",
         "dataset_doi": "10.1038/s41560-022-01177-5",
         "dataset_license": "not specified in audit",
         "observation_id": "obs_steinberg2023_cryoem_sei_thickness",
@@ -39,7 +39,7 @@
       "record": {
         "bound_interpretation": "hard_bound",
         "coverage_factor": null,
-        "data_sha256": "661ff08f343141a47336a44b6271b0dec7c3f7e9398b43f1da861b2deaf148f3",
+        "data_sha256": "fec97abe0500ab6e9bc285b1ccec8d774e223db3b4a19e21b3fb3e1297c39e28",
         "dataset_doi": "10.1038/s41560-022-01177-5",
         "dataset_license": "not specified in audit",
         "observation_id": "obs_steinberg2023_cryoem_sei_thickness.with_ethanol_Ar",

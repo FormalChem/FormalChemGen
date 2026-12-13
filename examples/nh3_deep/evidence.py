@@ -66,7 +66,7 @@ def _object(pairs):
 
 
 def _extract(audit):
-    """Keep complete audit blocks, including original excerpt and access caveats."""
+    """Preserve the original rows cited by each §6 observation and the access caveats."""
     text = audit.read_text(encoding="utf-8")
     blocks = {}
     for raw in re.findall(r"^```json\n(.*?)^```$", text, re.M | re.S):
@@ -76,17 +76,32 @@ def _extract(audit):
             raise ValueError(f"duplicate source group {name}")
         blocks[name] = obj
     table = text.split("## 6. ", 1)[-1].splitlines()
+    # Several blocks also cover unrelated experiments or QM/MM calculations.
+    # Scope the file-level provenance to the verbatim rows used by this datum.
+    selected = {
+        _ATP: ("atp_per_electron_transferred",),
+        _DG: ("re_oa_equilibrium_free_energy_wt",),
+        _HD: ("d2_to_hd_stoichiometry_under_n2",),
+        _KIE: ("photoinduced_re_kie_cryogenic_4_to_12K", "thermal_oa_kie_193K"),
+        _BONATI: ("free_energy_barrier_increase_alpha_to_2n",),
+        _WESTHEAD: ("sei_lif_to_organic_f_ratio_and_thickness_vs_ethanol",),
+        _WALUYO: ("nh_vs_nd_formation_apparent_ea_ru0001",),
+    }
+
+    def excerpt(group, quantities):
+        block = blocks[group]
+        rows = {r["quantity"]: r for r in block["observations"]}
+        return dict(block, observations=[rows[k] for k in (quantities or rows)])
+
     sources = {}
     for ident, (group, _, _) in _GROUPS.items():
         row, = (line for line in table if line.startswith("|") and f"`{ident}`" in line)
         if group not in blocks:
             raise ValueError(f"missing audit block for {ident}")
         src = dict(observation_id=ident, provenance=_MD if ident == _BONATI else _LAB,
-                   audit_row=row, audit=blocks[group],
-                   excerpt_scope="The audit block is reproduced in full. Provenance applies only "
-                                 "to the data selected for this §6 row.")
+                   audit_row=row, audit=excerpt(group, selected.get(ident)))
         if ident == _HD:
-            src["supporting_audit"] = blocks[_HOFFMAN_GROUP]
+            src["supporting_audit"] = excerpt(_HOFFMAN_GROUP, ("t2_solvent_exchange_leakage_fraction",))
         sources[ident] = src
     return sources
 
@@ -139,9 +154,12 @@ def _observation(src):
     def point(key, row, value, **kwargs):
         add(key, row, (value, value), kind="point_only", **kwargs)
 
-    def expanded(key, row, value, spread, **kwargs):
+    def expanded(key, row, value, spread, *, note="", **kwargs):
         radius = 2 * Q(spread)
-        add(key, row, (Q(value) - radius, Q(value) + radius), coverage=2, **kwargs)
+        convention = ("The §6 convention uses twice the quoted ± as the half-width. "
+                      "The excerpt leaves the statistical meaning of ± unspecified.")
+        add(key, row, (Q(value) - radius, Q(value) + radius), coverage=2,
+            note=(note+" "+convention).strip(), **kwargs)
 
     if ident == _SIMPSON:
         row = rows[quantity]
@@ -167,9 +185,9 @@ def _observation(src):
     elif ident == _HD:
         row = rows["d2_to_hd_stoichiometry_under_n2"]
         value = row["raw_values"][0]
-        add(quantity, row, (value, value),
-            note="N2-dependent stoichiometry in H2O. The audit quotes PMC5024552 and PMC4012840, "
-                 "with no separate Yang 2013 excerpt.")
+        add(quantity, row, (value, value), kind="mechanistic_constraint",
+            note="N2-dependent mechanistic prediction in H2O from PMC5024552 and PMC4012840. "
+                 "The audit gives no independent HD/D2 measurement or separate Yang 2013 excerpt.")
         leak, = (r for r in src["supporting_audit"]["observations"]
                  if r["quantity"] == "t2_solvent_exchange_leakage_fraction")
         doc["solvent_leakage"] = dict(quantity=leak["quantity"], value=str(Q(leak["raw_values"][0])),
@@ -180,12 +198,14 @@ def _observation(src):
     elif ident == _WANG:
         row = rows["apparent_activation_energy_and_orders_tm_lih"]
         c = row["conditions_si"]
-        conditions = dict(T_temp=_range(*c["T_temp_range_kinetics"]), P_total=_range(*c["P_total"]),
+        conditions = dict(P_total=_range(*c["P_total"]),
                           H2_N2_ratio=_fixed(c["H2_N2_ratio"]), WHSV=_fixed(c["WHSV_mL_g_h"], "mL*g^-1*h^-1"))
         for key in ("Ea_kJ_mol", "alpha_N2", "beta_H2", "gamma_NH3"):
             name, unit = (quantity, row["unit"]) if key == "Ea_kJ_mol" else (key, "1")
             point(name, row, row["raw_values"]["Fe_LiH"][key], name=name, unit=unit, conditions=conditions,
-                  note="Fe–LiH kinetics from secondary citations. No primary error bar or §6 margin.")
+                  note="Fe–LiH kinetics from secondary citations. No primary error bar or §6 margin. "
+                       "Kinetic temperature unresolved. The audit lists 498–598 K and quotes "
+                       "300 °C and 147–227 °C without assigning a temperature to this value.")
     elif ident == _GAO:
         row = rows["chemical_looping_min_operating_temperature"]
         point(quantity, row, row["raw_values"][0],
@@ -214,7 +234,8 @@ def _observation(src):
             point(purge, row, value, name="lattice_n15_fraction",
                   conditions=dict(T_temp=_range(*c["T_temp"]), duration=_fixed(c["duration_s"], "s")),
                   note="331 exchange under the indicated purge. No uncertainty bound.")
-        doc["exchange_331_across_purges"] = _range(min(values), max(values), "1")
+        doc["exchange_331_across_purges"] = dict(_range(min(values), max(values), "1"),
+                                                  bound_kind="descriptive_range_across_conditions")
     elif ident == _STEINBERG:
         row = rows["sei_thickness_cryo_em_no_ethanol_vs_ethanol"]
         for key in ("no_ethanol", "with_ethanol_Ar"):

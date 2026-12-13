@@ -12,8 +12,8 @@ from pathlib import Path
 from typing import Callable
 
 from . import nh3_thermal_models as thermal
-from .nh3_deep_models import evaluate_dynamic_sei_and_non_che, evaluate_nitrogenase_lt
-from .krawczyk_interval import Budget, Enclosure, I, bounded, iv, mid, log_positive
+from .nh3_deep_models import evaluate_dynamic_sei_and_non_che, evaluate_nitrogenase_lt, wigner_secant_shift
+from .krawczyk_interval import Budget, Enclosure, I, bounded, iv, mid
 
 MAX_PARAM_BOXES = 2048
 INNER = Budget(max_leaves=512, max_bits=4096)
@@ -42,9 +42,10 @@ class Target:
     tier: int
     kind: str = "interval"
     delta: Q = Q(0)
+    coverage_factor: str | None = None
 
     def __post_init__(self):
-        if self.kind not in {"interval", "point_only", "lower_bound"} or self.delta < 0:
+        if self.kind not in {"interval", "point_only", "lower_bound", "mechanistic_constraint"} or self.delta < 0:
             raise ValueError("invalid target")
 
     @property
@@ -59,7 +60,7 @@ class Target:
         return self.lower <= x.lower and (self.upper is None or x.upper <= self.upper)
 
     def excludes(self, x):
-        return self.kind != "point_only" and (
+        return self.kind in {"interval", "lower_bound"} and (
             x.upper < self.lower or (self.upper is not None and self.upper < x.lower))
 
     def record(self):
@@ -67,7 +68,7 @@ class Target:
                     reported=[str(self.reported.lower), None if self.upper is None
                               else str(self.reported.upper)], model_delta=str(self.delta),
                     lower=str(self.lower), upper=None if self.upper is None else str(self.upper),
-                    evidence_tier=self.tier, bound_kind=self.kind)
+                    evidence_tier=self.tier, bound_kind=self.kind, coverage_factor=self.coverage_factor)
 
 
 @dataclass(frozen=True)
@@ -221,7 +222,8 @@ def _legacy(root, ident, key):
             or any("provenance" in x for x in (obs, src))):
         raise ValueError("unexpected legacy observation")
     return Target(name, key, "1", I(Q(obs["value_lower"]), Q(obs["value_upper"])),
-                  2 if src["uncertainty_type"] == "assumed" else 1, delta=Q(src["model_delta"]))
+                  2 if src["uncertainty_type"] == "assumed" else 1, delta=Q(src["model_delta"]),
+                  coverage_factor=obs["coverage_factor"])
 
 
 def _component(docs, ident, key, unit="1"):
@@ -232,7 +234,8 @@ def _component(docs, ident, key, unit="1"):
         raise ValueError("unexpected unit or provenance")
     lo = Q(rec["value_lower"])
     hi = lo if c["bound_kind"] == "lower_bound" else Q(rec["value_upper"])
-    return Target(doc["observation_id"], key, unit, I(lo, hi), c["evidence_tier"], c["bound_kind"])
+    return Target(doc["observation_id"], key, unit, I(lo, hi), c["evidence_tier"], c["bound_kind"],
+                  coverage_factor=rec["coverage_factor"])
 
 
 YE_FEED = dict(T_temp=Q("673.15"), p_N2=43700, p_H2=56250, p_NH3=50)
@@ -293,7 +296,7 @@ def _waluyo(b):
     def effective(E, c, low):
         R = Q("0.008314462618")
         u, v = 1/(R*390), 1/(R*low)
-        return E-(log_positive(1+c*v**2)-log_positive(1+c*u**2))/(v-u)
+        return E-wigner_secant_shift(beta1=u, beta2=v, c=c)
 
     h = effective(b["E_H"], b["c_H"], 320)
     d = effective(b["E_H"]+b["delta_ZPE"], b["c_D"], 340)
@@ -358,6 +361,8 @@ def problems(docs, legacy: Path):
         ("lukoyanov2016_d2_to_2hd", "hd_per_d2_stoichiometry")))
     yield ("nitrogenase_femoco_joint", SHARED,
            dict(shared="cross-study stoichiometric constraints; no pooled assay kinetics",
+                hd_per_d2_stoichiometry="Mechanistic prediction used for consistency only. "
+                                        "No independent measurement or exclusion from HD/D2 alone.",
                 comparator="six productive electrons, no H2 branch or coupled D2 exchange"),
            nitrogenase, [
                Candidate("uncoupled_6e", {"atp_per_electron": I(2, 4)},
@@ -404,4 +409,6 @@ def scorecard(docs, legacy, *, max_param_boxes=MAX_PARAM_BOXES, budget=INNER):
                                      for m in models])
     return dict(schema="joint_falsification_scorecard@1", producer="FormalChemGen@0.5.0",
                 checker_backend="python_interval", max_param_boxes=max_param_boxes,
+                expanded_uncertainty="For coverage_factor=2 use twice the quoted ± as the half-width. "
+                                     "This convention assigns no confidence level.",
                 inner_budget=vars(budget), groups=groups)

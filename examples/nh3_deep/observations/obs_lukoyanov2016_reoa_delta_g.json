@@ -9,7 +9,7 @@
       "record": {
         "bound_interpretation": "hard_bound",
         "coverage_factor": null,
-        "data_sha256": "d32c7ac86184c465767faa0f5b259c5b6e57e427ad063ed493a2c1cac5d77097",
+        "data_sha256": "8130d43d3bfd4839d117e0cfe41be0b06cc847029e466d905276ce48629b1486",
         "dataset_doi": "10.1021/jacs.6b06362",
         "dataset_license": "not specified in audit",
         "observation_id": "obs_lukoyanov2016_reoa_delta_g",

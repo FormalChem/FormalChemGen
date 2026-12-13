@@ -5,11 +5,11 @@
       "audit_uncertainty_type": "cross_cited_without_primary_error_bars",
       "bound_kind": "point_only",
       "evidence_tier": 2,
-      "note": "Fe–LiH kinetics from secondary citations. No primary error bar or §6 margin.",
+      "note": "Fe–LiH kinetics from secondary citations. No primary error bar or §6 margin. Kinetic temperature unresolved. The audit lists 498–598 K and quotes 300 °C and 147–227 °C without assigning a temperature to this value.",
       "record": {
         "bound_interpretation": "hard_bound",
         "coverage_factor": null,
-        "data_sha256": "c1027d088c43395c3b1ffc56c5291760c45e02a715b25c25dce20d48901dfd20",
+        "data_sha256": "6282b214bd169aeb1b472031f904d8fe2a5e2c1d467ea7fa7fd2c5586b85a934",
         "dataset_doi": "10.1038/nchem.2595",
         "dataset_license": "not specified in audit",
         "observation_id": "obs_wang2017_felih_ea_and_orders.alpha_N2",
@@ -23,11 +23,6 @@
             "lower": "1000000",
             "unit": "Pa",
             "upper": "1000000"
-          },
-          "T_temp": {
-            "lower": "498",
-            "unit": "K",
-            "upper": "598"
           },
           "WHSV": {
             "lower": "60000",
@@ -50,11 +45,11 @@
       "audit_uncertainty_type": "cross_cited_without_primary_error_bars",
       "bound_kind": "point_only",
       "evidence_tier": 2,
-      "note": "Fe–LiH kinetics from secondary citations. No primary error bar or §6 margin.",
+      "note": "Fe–LiH kinetics from secondary citations. No primary error bar or §6 margin. Kinetic temperature unresolved. The audit lists 498–598 K and quotes 300 °C and 147–227 °C without assigning a temperature to this value.",
       "record": {
         "bound_interpretation": "hard_bound",
         "coverage_factor": null,
-        "data_sha256": "c1027d088c43395c3b1ffc56c5291760c45e02a715b25c25dce20d48901dfd20",
+        "data_sha256": "6282b214bd169aeb1b472031f904d8fe2a5e2c1d467ea7fa7fd2c5586b85a934",
         "dataset_doi": "10.1038/nchem.2595",
         "dataset_license": "not specified in audit",
         "observation_id": "obs_wang2017_felih_ea_and_orders",
@@ -68,11 +63,6 @@
             "lower": "1000000",
             "unit": "Pa",
             "upper": "1000000"
-          },
-          "T_temp": {
-            "lower": "498",
-            "unit": "K",
-            "upper": "598"
           },
           "WHSV": {
             "lower": "60000",
@@ -95,11 +85,11 @@
       "audit_uncertainty_type": "cross_cited_without_primary_error_bars",
       "bound_kind": "point_only",
       "evidence_tier": 2,
-      "note": "Fe–LiH kinetics from secondary citations. No primary error bar or §6 margin.",
+      "note": "Fe–LiH kinetics from secondary citations. No primary error bar or §6 margin. Kinetic temperature unresolved. The audit lists 498–598 K and quotes 300 °C and 147–227 °C without assigning a temperature to this value.",
       "record": {
         "bound_interpretation": "hard_bound",
         "coverage_factor": null,
-        "data_sha256": "c1027d088c43395c3b1ffc56c5291760c45e02a715b25c25dce20d48901dfd20",
+        "data_sha256": "6282b214bd169aeb1b472031f904d8fe2a5e2c1d467ea7fa7fd2c5586b85a934",
         "dataset_doi": "10.1038/nchem.2595",
         "dataset_license": "not specified in audit",
         "observation_id": "obs_wang2017_felih_ea_and_orders.beta_H2",
@@ -113,11 +103,6 @@
             "lower": "1000000",
             "unit": "Pa",
             "upper": "1000000"
-          },
-          "T_temp": {
-            "lower": "498",
-            "unit": "K",
-            "upper": "598"
           },
           "WHSV": {
             "lower": "60000",
@@ -140,11 +125,11 @@
       "audit_uncertainty_type": "cross_cited_without_primary_error_bars",
       "bound_kind": "point_only",
       "evidence_tier": 2,
-      "note": "Fe–LiH kinetics from secondary citations. No primary error bar or §6 margin.",
+      "note": "Fe–LiH kinetics from secondary citations. No primary error bar or §6 margin. Kinetic temperature unresolved. The audit lists 498–598 K and quotes 300 °C and 147–227 °C without assigning a temperature to this value.",
       "record": {
         "bound_interpretation": "hard_bound",
         "coverage_factor": null,
-        "data_sha256": "c1027d088c43395c3b1ffc56c5291760c45e02a715b25c25dce20d48901dfd20",
+        "data_sha256": "6282b214bd169aeb1b472031f904d8fe2a5e2c1d467ea7fa7fd2c5586b85a934",
         "dataset_doi": "10.1038/nchem.2595",
         "dataset_license": "not specified in audit",
         "observation_id": "obs_wang2017_felih_ea_and_orders.gamma_NH3",
@@ -158,11 +143,6 @@
             "lower": "1000000",
             "unit": "Pa",
             "upper": "1000000"
-          },
-          "T_temp": {
-            "lower": "498",
-            "unit": "K",
-            "upper": "598"
           },
           "WHSV": {
             "lower": "60000",

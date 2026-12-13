@@ -9,7 +9,7 @@
       "record": {
         "bound_interpretation": "standard_uncertainty",
         "coverage_factor": "1",
-        "data_sha256": "6320623af52d8946d38696716985e2dbac79fc397074c47eb4c4a43c2daed29e",
+        "data_sha256": "cc02cffbcf386635aaf5178add7f45d312cc0b063ad965f3a0f43926d9521325",
         "dataset_doi": "10.1073/pnas.2313023120",
         "dataset_license": "not specified in audit",
         "observation_id": "obs_bonati2023_fe111_barrier_shift",

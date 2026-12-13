@@ -10,50 +10,6 @@
             1000000,
             "Pa"
           ],
-          "T_simulated_range": [
-            300,
-            800,
-            "K"
-          ],
-          "slab": "8x8x12 Fe(111) (768 Fe atoms), 20 ns MD"
-        },
-        "quantity": "fe111_dynamical_regime_crossover_temperature",
-        "raw_values": [
-          "500",
-          "600"
-        ],
-        "replicates": null,
-        "reported_plus_minus": null,
-        "uncertainty_type": "simulation_regime_boundary",
-        "unit": "K",
-        "verbatim_excerpt": "This signals a very different behavior between a low-temperature regime T<500 K and a high-temperature one T>600 K ... At T=500 K, the surface begins to disorder, but since the diffusion is still slow, its disorder is basically static. Above T=600 K, the surface dynamics is fully developed and the self-diffusion coefficient reaches large values ... Hüttig temperature, which, for iron, is estimated to be around 600 K (PMC10723053)."
-      },
-      {
-        "conditions_si": {
-          "T_operando": [
-            700,
-            700,
-            "K"
-          ],
-          "similarity_threshold": "S(chi, chi7) >= 0.8"
-        },
-        "quantity": "chi7_active_site_density_reduction_and_lifetime",
-        "raw_values": [
-          "-0.333"
-        ],
-        "replicates": null,
-        "reported_plus_minus": null,
-        "uncertainty_type": "simulation_ensemble_statistic",
-        "unit": "1",
-        "verbatim_excerpt": "From Fig. 5A it can be seen that at the operando temperatures, the number of active sites decreases by about one-third as compared to low temperatures. ... the average lifetime is of the order of the tens of picoseconds, but the distributions have tails that reach the nanoseconds regime (PMC10723053)."
-      },
-      {
-        "conditions_si": {
-          "P_N2_effective": [
-            1000000,
-            1000000,
-            "Pa"
-          ],
           "TS_coordinates": "q ~ 2e, d_NN ~ 1.7 A",
           "T_high_regime": [
             600,
@@ -87,7 +43,6 @@
     "verification_status": "verified_pmc_fulltext_xml"
   },
   "audit_row": "| 7 | `obs_bonati2023_fe111_barrier_shift` | Bonati et al., *PNAS* 2023 (`10.1073/pnas.2313023120`, `PMC10723053`) | `SubsurfaceAndDynamicEnsemble.lean` | `delta_barrier_high_vs_low_T` (`eV`) | $+0.20 \\pm 0.02\\text{ eV}$ ($300\\text{–}500\\text{ K}$ vs $600\\text{–}800\\text{ K}$) | `opes_statistical_uncertainty` (`in_silico_mlip_md`) | **Tier 2 (MD)** |",
-  "excerpt_scope": "The audit block is reproduced in full. Provenance applies only to the data selected for this §6 row.",
   "observation_id": "obs_bonati2023_fe111_barrier_shift",
   "provenance": "in_silico_mlip_md"
 }

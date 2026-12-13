@@ -5,11 +5,11 @@
       "audit_uncertainty_type": "reported_error_bar_partial",
       "bound_kind": "interval",
       "evidence_tier": 1,
-      "note": null,
+      "note": "The §6 convention uses twice the quoted ± as the half-width. The excerpt leaves the statistical meaning of ± unspecified.",
       "record": {
         "bound_interpretation": "expanded_uncertainty",
         "coverage_factor": "2",
-        "data_sha256": "150f201fe12a5eae3768658f1630aea702ab416fae69aa531d4c71aa441cffd0",
+        "data_sha256": "e0d733129eb3765516feb4d003aaccce28d103310028a5b6dfc2e1810c7d2acb",
         "dataset_doi": "10.1021/jacs.5c03389",
         "dataset_license": "not specified in audit",
         "observation_id": "obs_westhead2025_sei_lif_ratio",
@@ -54,7 +54,7 @@
       "record": {
         "bound_interpretation": "hard_bound",
         "coverage_factor": null,
-        "data_sha256": "150f201fe12a5eae3768658f1630aea702ab416fae69aa531d4c71aa441cffd0",
+        "data_sha256": "e0d733129eb3765516feb4d003aaccce28d103310028a5b6dfc2e1810c7d2acb",
         "dataset_doi": "10.1021/jacs.5c03389",
         "dataset_license": "not specified in audit",
         "observation_id": "obs_westhead2025_sei_lif_ratio.17mM_EtOH",

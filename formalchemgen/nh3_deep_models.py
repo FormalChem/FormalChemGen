@@ -22,7 +22,7 @@ __all__ = (
     "evaluate_subsurface_and_ensemble", "evaluate_multimode_kie",
     "bounded_field_optimum", "hydride_imide_amide_cycles",
     "single_temperature_kie_fit", "invert_two_temperature_kie",
-    "three_temperature_secants",
+    "three_temperature_secants", "wigner_secant_shift",
 )
 
 _POS = LinearBound(0, strict_lower=True)
@@ -67,13 +67,16 @@ def evaluate_nitrogenase_lt(
     *, f=0, atp_per_electron=2, uncoupled=False, a_extra=0,
     delta_g_re=-2, delta_g_bind=1, p_N2=1, p_H2=1, k_f=1, k_r=1,
     k_cat=1, r_D2=1, r_other=0, W=1, abs_delta_g_atp=1, F=96485,
-    delta_g_bare=1,
+    delta_g_bare=1, work_unit="J/mol",
 ) -> dict[str, I]:
     """Lowe–Thorneley balance per N2 and a separate D2 turnover experiment.
 
     The six-electron comparator has no obligatory H2 or re/oa exchange.
     Extra H2 and ATP consumption remain independent inputs in that comparator.
     The LT-specific kinetic, isotope and ratchet laws apply only to LT.
+    W, abs_delta_g_atp and delta_g_bare share work_unit (J/mol or kJ/mol).
+    F is in C/mol. Both redox shifts are in V. The re/oa sum retains the
+    common input unit of delta_g_re and delta_g_bind.
     """
     if type(uncoupled) is not bool:
         raise TypeError("uncoupled must be boolean")
@@ -100,13 +103,16 @@ def evaluate_nitrogenase_lt(
     if work.upper > limit.lower:
         raise ValueError("W exceeds the two-ATP work budget")
     faraday = _param(F, "F", _POS)
+    if work_unit not in ("J/mol", "kJ/mol"):
+        raise ValueError("work_unit must be J/mol or kJ/mol")
+    joules = 1000 if work_unit == "kJ/mol" else 1
     bare = _param(delta_g_bare, "delta_g_bare", _POS)
     binding = iv(delta_g_bind)
     net = iv(delta_g_re)+binding
     obs.update(re_oa_delta_g=net, re_oa_rescue=_positive(binding)*(1-_positive(net)),
                theta_N2=occupancy, turnover_rate=_param(k_cat, "k_cat", _POS)*occupancy,
                hd_rate=hd, electron_rate=hd+other, hd_per_electron=_share(hd, other),
-               redox_shift=work/faraday, redox_shift_bound=limit/faraday,
+               redox_shift=joules*work/faraday, redox_shift_bound=joules*limit/faraday,
                driven_delta_g=bare-work, ratchet_exergonic=_positive(work-bare))
     return obs
 
@@ -305,6 +311,8 @@ def evaluate_subsurface_and_ensemble(
     If theta_b is supplied, evaluate the flux residual at that coverage.
     Otherwise use the exact steady branch. weight_derivatives are dw_i/d beta
     at the evaluation point. The variance identities hold with weights fixed.
+    bonati_shift is a model contribution from the log weight derivatives.
+    The reported high-minus-low free-energy barrier alone cannot determine them.
     """
     kin, kout = _param(k_in, "k_in", _POS), _param(k_out, "k_out", _POS)
     s = _param(scale, "scale", _POS)
@@ -312,6 +320,10 @@ def evaluate_subsurface_and_ensemble(
     ratio = kin/kout
     odds = ratio*surface/(1-surface)
     equilibrium = 1/(1+1/odds)
+    # The same scale multiplies both rates. Intersect with the analytically
+    # cancelled ratio to remove dependency inflation for uncertain scales.
+    scaled_ratio = ((s*kin)/(s*kout)).intersect(ratio)
+    scaled_odds = scaled_ratio*surface/(1-surface)
     if theta_b is None:
         bulk, flux = equilibrium, O
     else:
@@ -319,7 +331,7 @@ def evaluate_subsurface_and_ensemble(
         flux = kin*surface*(1-bulk)-kout*bulk*(1-surface)
     obs = dict(exchange_ratio=ratio, equilibrium_bulk_odds=odds, theta_b=bulk,
                theta_b_equilibrium=equilibrium, net_flux=flux, scaled_net_flux=s*flux,
-               scaled_theta_b_equilibrium=equilibrium)
+               scaled_theta_b_equilibrium=1/(1+1/scaled_odds))
 
     capacity = _param(C_s, "C_s", _POS)
     rate, exchange = _param(r, "r", _POS), _param(J, "J", _POS)
@@ -356,14 +368,35 @@ def _wigner_coefficients(c_H, c_D):
     return light, heavy
 
 
+def _wigner_factor(square, c):
+    return 1 + c*square
+
+
+@_model
+def wigner_secant_shift(*, beta1, beta2, c):
+    """Single-isotopologue correction subtracted from a bare activation energy.
+
+    NH and ND have distinct temperature windows. Take the two log-factor
+    secants separately before differencing the apparent energies. c=0
+    recovers the classical model.
+    """
+    b1 = _param(beta1, "beta1", _POS)
+    b2 = _param(beta2, "beta2", _POS)
+    if b1.upper >= b2.lower:
+        raise ValueError("require ordered, separated inverse temperatures")
+    coefficient = _param(c, "c", _NONNEG)
+    y1, y2 = (log_positive(_wigner_factor(b**2, coefficient)) for b in (b1, b2))
+    return (y2-y1)/(b2-b1)
+
+
 def _wigner(beta, light, heavy):
     square = beta**2
     # Q_W increases in beta and c_H and decreases in c_D.
     def ratio(b2, ch, cd):
-        return (1+iv(b2)*ch)/(1+iv(b2)*cd)
+        return _wigner_factor(iv(b2), ch)/_wigner_factor(iv(b2), cd)
     q = ratio(square.lower, light.lower, heavy.upper).hull(
         ratio(square.upper, light.upper, heavy.lower))
-    denominator = (1+light*square)*(1+heavy*square)
+    denominator = _wigner_factor(square, light)*_wigner_factor(square, heavy)
     margin = 1-(light+heavy)*square-3*light*heavy*square**2
     first = 2*(light-heavy)*beta/denominator
     second = 2*(light-heavy)*margin/denominator**2
@@ -476,6 +509,8 @@ def three_temperature_secants(
     if gap is None:
         raise ArithmeticError("inconsistent secant enclosures")
     ys = [intercept+energy*b+y for b, y in zip((b1, b2, b3), logs)]
+    # Both semiclassical slopes reduce algebraically to the same energy.
+    # Subtracting separately rounded intervals here would lose this identity.
     return dict(log_kie_1=ys[0], log_kie_2=ys[1], log_kie_3=ys[2],
                 semi_secant_12=energy, semi_secant_23=energy, semi_secant_gap=O,
                 wigner_secant_12=energy+left, wigner_secant_23=energy+right,

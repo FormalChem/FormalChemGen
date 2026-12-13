@@ -79,7 +79,6 @@
     "verification_status": "verified_pmc_fulltext_xml"
   },
   "audit_row": "| 8 | `obs_hunter2013_co6mo6n_renitridation` | Hunter et al., *ACS Catal.* 2013 (`10.1021/cs400336z`, `PMC3831547`) | `SubsurfaceAndDynamicEnsemble.lean` | `lattice_n_refill_and_exchange` (`1`) | $0.40$ refill ($20\\text{ min}$), $0.06$ exchange ($661$); $0.06\\text{–}0.28$ ($331$) | `assumed` (conservative $\\delta$) / `hard_bound` | **Tier 2** |",
-  "excerpt_scope": "The audit block is reproduced in full. Provenance applies only to the data selected for this §6 row.",
   "observation_id": "obs_hunter2013_co6mo6n_renitridation",
   "provenance": "lab_measured_literature"
 }

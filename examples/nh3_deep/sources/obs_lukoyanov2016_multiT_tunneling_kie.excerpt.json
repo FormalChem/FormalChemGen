@@ -5,42 +5,6 @@
     "observations": [
       {
         "conditions_si": {
-          "Fe_protein_uM": 75,
-          "MoFe_uM": 50,
-          "turnover_time_s": [
-            20,
-            25
-          ]
-        },
-        "not_publicly_tabulated_fields": [
-          "exact_Kre_error_bar"
-        ],
-        "quantity": "re_oa_equilibrium_free_energy_wt",
-        "raw_values": [
-          "-2"
-        ],
-        "replicates": null,
-        "reported_plus_minus": null,
-        "uncertainty_type": "approximate_freeze_quench_fit",
-        "unit": "kcal*mol^-1",
-        "verbatim_excerpt": "Relative populations of E4(2N2H)/E4(4H) freeze-trapped during WT turnover furthermore show that the reversible re/oa equilibrium between [E4(4H) + N2] and [E4(2N2H) + H2] is ~ thermoneutral (Delta_re G(0) ~ -2 kcal/mol) (PMC5024552)."
-      },
-      {
-        "conditions_si": {
-          "reaction": "D2 + 2H+ + 2e- -> 2HD (obligatorily N2-dependent)"
-        },
-        "quantity": "d2_to_hd_stoichiometry_under_n2",
-        "raw_values": [
-          "2"
-        ],
-        "replicates": null,
-        "reported_plus_minus": null,
-        "uncertainty_type": "mechanistic_stoichiometry_constraint",
-        "unit": "1",
-        "verbatim_excerpt": "oa of D2 by E4(2N2H) in H2O yields E4(2D-;2H+) with exchange-inert deuteride bridges ... each of the two steps by which this WT mixed-isotope intermediate relaxes to E0 would involve protonation of the deuteride bridges by protons from solvent, releasing 2 HD per D2 (PMC5024552; PMC4012840)."
-      },
-      {
-        "conditions_si": {
           "T_temp": [
             4,
             12,
@@ -83,25 +47,6 @@
         "uncertainty_type": "reported_approximate",
         "unit": "1",
         "verbatim_excerpt": "With S in H2O buffer, the exponential decay time-constant is, tau = 10 min; decay is slowed in D2O buffer, to the decay time, tau = 55 min. The E4(4H) state recovers in synchrony with the loss of S, as the recovery also is exponential, and exhibits the same time-constants, tau = 9 min for H2O sample and tau = 47 min for D2O. This kinetic isotope effect during oa, KIE ~ 5.4 (PMC4773049)."
-      },
-      {
-        "conditions_si": {
-          "T_temp": [
-            298,
-            298,
-            "K"
-          ],
-          "functional": "BP86-D/Amber FF14SB"
-        },
-        "quantity": "qmmm_e4_2h_star_free_energy_above_e4_4h",
-        "raw_values": [
-          "48"
-        ],
-        "replicates": null,
-        "reported_plus_minus": null,
-        "uncertainty_type": "computational_qmmm_metadynamics",
-        "unit": "kJ*mol^-1",
-        "verbatim_excerpt": "the metadynamics simulation further shows that the system transiently visits the unstable E4(2H)* state located at about 48 kJ/mol above E4(4H)(a) (PMC7783777)."
       }
     ],
     "pmcid": "PMC5024552",
@@ -121,7 +66,6 @@
     "verification_status": "verified_pmc_fulltext_xml"
   },
   "audit_row": "| 12 | `obs_lukoyanov2016_multiT_tunneling_kie` | Lukoyanov et al., *JACS* 2016a (`10.1021/jacs.5b11650`, `PMC4773049`) | `MultiModeKIE.lean` | `kie_H_D_multi_T` (`1`) | $\\mathrm{KIE}(4\\text{–}12\\text{ K}) \\approx 10$ vs $\\mathrm{KIE}(193\\text{ K}) \\approx 5.4$ | `assumed` (conservative $\\delta$) / `hard_bound` | **Tier 2** |",
-  "excerpt_scope": "The audit block is reproduced in full. Provenance applies only to the data selected for this §6 row.",
   "observation_id": "obs_lukoyanov2016_multiT_tunneling_kie",
   "provenance": "lab_measured_literature"
 }

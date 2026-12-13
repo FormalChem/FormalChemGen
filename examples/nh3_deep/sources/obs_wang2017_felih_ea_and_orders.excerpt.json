@@ -67,7 +67,6 @@
     "verification_status": "verified_pubmed_abstract_and_cross_cited_oa_paywalled_fulltext"
   },
   "audit_row": "| 5 | `obs_wang2017_felih_ea_and_orders` | Wang et al., *Nat. Chem.* 2017 (`10.1038/nchem.2595`) | `DynamicInterfaceAndNonCHE.lean` | `apparent_ea` (`kJ*mol^-1`) & `beta_H2` (`1`) | Fe–LiH: $E_a = 47$, $\\beta_{\\mathrm{H}_2} = +0.88$ (cross-cited, no `±`) | `assumed` (conservative $\\delta$) / `hard_bound` | **Tier 2** |",
-  "excerpt_scope": "The audit block is reproduced in full. Provenance applies only to the data selected for this §6 row.",
   "observation_id": "obs_wang2017_felih_ea_and_orders",
   "provenance": "lab_measured_literature"
 }

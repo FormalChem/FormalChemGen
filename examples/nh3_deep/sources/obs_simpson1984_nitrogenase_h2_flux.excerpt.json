@@ -39,7 +39,6 @@
     "verification_status": "verified_pubmed_abstract_paywalled_fulltext"
   },
   "audit_row": "| 1 | `obs_simpson1984_nitrogenase_h2_flux` | Simpson & Burris, *Science* 1984 (`10.1126/science.6585956`) | `NitrogenaseFeMoCo.lean` | `h2_electron_flux_fraction` (`1`) | $0.273 \\pm 0.024$ ($n=4$, $50\\text{ atm }\\mathrm{N}_2$) | `reported_error_bar` / `expanded_uncertainty` (`k=2`) | **Tier 1** |",
-  "excerpt_scope": "The audit block is reproduced in full. Provenance applies only to the data selected for this §6 row.",
   "observation_id": "obs_simpson1984_nitrogenase_h2_flux",
   "provenance": "lab_measured_literature"
 }

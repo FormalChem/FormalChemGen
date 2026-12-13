@@ -1,5 +1,6 @@
 {
   "checker_backend": "python_interval",
+  "expanded_uncertainty": "For coverage_factor=2 use twice the quoted ± as the half-width. This convention assigns no confidence level.",
   "groups": {
     "kitano2015_ru_c12a7_joint": {
       "assumptions": {
@@ -14,6 +15,7 @@
       "constraints": [
         {
           "bound_kind": "interval",
+          "coverage_factor": "1",
           "evidence_tier": 2,
           "lower": "19/50",
           "model_delta": "0",
@@ -28,6 +30,7 @@
         },
         {
           "bound_kind": "interval",
+          "coverage_factor": "1",
           "evidence_tier": 2,
           "lower": "87/100",
           "model_delta": "0",
@@ -143,6 +146,7 @@
       "constraints": [
         {
           "bound_kind": "interval",
+          "coverage_factor": "2",
           "evidence_tier": 1,
           "lower": "47/50",
           "model_delta": "0",
@@ -157,6 +161,7 @@
         },
         {
           "bound_kind": "interval",
+          "coverage_factor": null,
           "evidence_tier": 2,
           "lower": "7/1000000000",
           "model_delta": "0",
@@ -171,6 +176,7 @@
         },
         {
           "bound_kind": "interval",
+          "coverage_factor": null,
           "evidence_tier": 2,
           "lower": "1/25000000",
           "model_delta": "0",
@@ -185,6 +191,7 @@
         },
         {
           "bound_kind": "interval",
+          "coverage_factor": "2",
           "evidence_tier": 1,
           "lower": "1/2",
           "model_delta": "0",
@@ -199,6 +206,7 @@
         },
         {
           "bound_kind": "point_only",
+          "coverage_factor": null,
           "evidence_tier": 2,
           "lower": "81/100",
           "model_delta": "0",
@@ -330,11 +338,13 @@
     "nitrogenase_femoco_joint": {
       "assumptions": {
         "comparator": "six productive electrons, no H2 branch or coupled D2 exchange",
+        "hd_per_d2_stoichiometry": "Mechanistic prediction used for consistency only. No independent measurement or exclusion from HD/D2 alone.",
         "shared": "cross-study stoichiometric constraints; no pooled assay kinetics"
       },
       "constraints": [
         {
           "bound_kind": "interval",
+          "coverage_factor": "2",
           "evidence_tier": 1,
           "lower": "9/40",
           "model_delta": "0",
@@ -349,6 +359,7 @@
         },
         {
           "bound_kind": "lower_bound",
+          "coverage_factor": null,
           "evidence_tier": 1,
           "lower": "2",
           "model_delta": "0",
@@ -362,7 +373,8 @@
           "upper": null
         },
         {
-          "bound_kind": "interval",
+          "bound_kind": "mechanistic_constraint",
+          "coverage_factor": null,
           "evidence_tier": 1,
           "lower": "2",
           "model_delta": "0",
@@ -454,6 +466,7 @@
       "constraints": [
         {
           "bound_kind": "interval",
+          "coverage_factor": "2",
           "evidence_tier": 1,
           "lower": "342/5",
           "model_delta": "0",
@@ -468,6 +481,7 @@
         },
         {
           "bound_kind": "interval",
+          "coverage_factor": "2",
           "evidence_tier": 1,
           "lower": "167/2",
           "model_delta": "0",
@@ -482,6 +496,7 @@
         },
         {
           "bound_kind": "interval",
+          "coverage_factor": "2",
           "evidence_tier": 1,
           "lower": "483/50",
           "model_delta": "0",
@@ -604,6 +619,7 @@
       "constraints": [
         {
           "bound_kind": "interval",
+          "coverage_factor": "1",
           "evidence_tier": 2,
           "lower": "5/4",
           "model_delta": "3/20",
@@ -618,6 +634,7 @@
         },
         {
           "bound_kind": "interval",
+          "coverage_factor": "1",
           "evidence_tier": 2,
           "lower": "-41/20",
           "model_delta": "1/4",
@@ -859,6 +876,7 @@
       "constraints": [
         {
           "bound_kind": "interval",
+          "coverage_factor": "1",
           "evidence_tier": 2,
           "lower": "5/4",
           "model_delta": "3/20",
@@ -873,6 +891,7 @@
         },
         {
           "bound_kind": "interval",
+          "coverage_factor": "1",
           "evidence_tier": 2,
           "lower": "-41/20",
           "model_delta": "1/4",
@@ -887,6 +906,7 @@
         },
         {
           "bound_kind": "interval",
+          "coverage_factor": "1",
           "evidence_tier": 2,
           "lower": "21/20",
           "model_delta": "3/20",
@@ -901,6 +921,7 @@
         },
         {
           "bound_kind": "interval",
+          "coverage_factor": "1",
           "evidence_tier": 2,
           "lower": "-39/20",
           "model_delta": "1/4",
@@ -1131,6 +1152,7 @@
       "constraints": [
         {
           "bound_kind": "interval",
+          "coverage_factor": "1",
           "evidence_tier": 2,
           "lower": "21/20",
           "model_delta": "3/20",
@@ -1145,6 +1167,7 @@
         },
         {
           "bound_kind": "interval",
+          "coverage_factor": "1",
           "evidence_tier": 2,
           "lower": "-39/20",
           "model_delta": "1/4",

@@ -38,7 +38,6 @@
     "verification_status": "verified_crossref_and_public_excerpts_paywalled_fulltext"
   },
   "audit_row": "| 9 | `obs_steinberg2023_cryoem_sei_thickness` | Steinberg et al., *Nat. Energy* 2023 (`10.1038/s41560-022-01177-5`) | `DynamicInterfaceAndNonCHE.lean` | `sei_thickness` (`m`) | $[7,9]\\text{ nm}$ (no EtOH) vs $[40,60]\\text{ nm}$ (with EtOH) | `assumed` / `hard_bound` | **Tier 2** |",
-  "excerpt_scope": "The audit block is reproduced in full. Provenance applies only to the data selected for this §6 row.",
   "observation_id": "obs_steinberg2023_cryoem_sei_thickness",
   "provenance": "lab_measured_literature"
 }

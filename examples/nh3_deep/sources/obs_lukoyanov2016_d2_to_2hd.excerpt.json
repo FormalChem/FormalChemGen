@@ -5,28 +5,6 @@
     "observations": [
       {
         "conditions_si": {
-          "Fe_protein_uM": 75,
-          "MoFe_uM": 50,
-          "turnover_time_s": [
-            20,
-            25
-          ]
-        },
-        "not_publicly_tabulated_fields": [
-          "exact_Kre_error_bar"
-        ],
-        "quantity": "re_oa_equilibrium_free_energy_wt",
-        "raw_values": [
-          "-2"
-        ],
-        "replicates": null,
-        "reported_plus_minus": null,
-        "uncertainty_type": "approximate_freeze_quench_fit",
-        "unit": "kcal*mol^-1",
-        "verbatim_excerpt": "Relative populations of E4(2N2H)/E4(4H) freeze-trapped during WT turnover furthermore show that the reversible re/oa equilibrium between [E4(4H) + N2] and [E4(2N2H) + H2] is ~ thermoneutral (Delta_re G(0) ~ -2 kcal/mol) (PMC5024552)."
-      },
-      {
-        "conditions_si": {
           "reaction": "D2 + 2H+ + 2e- -> 2HD (obligatorily N2-dependent)"
         },
         "quantity": "d2_to_hd_stoichiometry_under_n2",
@@ -38,70 +16,6 @@
         "uncertainty_type": "mechanistic_stoichiometry_constraint",
         "unit": "1",
         "verbatim_excerpt": "oa of D2 by E4(2N2H) in H2O yields E4(2D-;2H+) with exchange-inert deuteride bridges ... each of the two steps by which this WT mixed-isotope intermediate relaxes to E0 would involve protonation of the deuteride bridges by protons from solvent, releasing 2 HD per D2 (PMC5024552; PMC4012840)."
-      },
-      {
-        "conditions_si": {
-          "T_temp": [
-            4,
-            12,
-            "K"
-          ],
-          "buffer": "H2O vs D2O, pH/pD 7.3",
-          "wavelength_nm": 450
-        },
-        "not_publicly_tabulated_fields": [
-          "Table_S2_individual_tau_values_and_error_bars"
-        ],
-        "quantity": "photoinduced_re_kie_cryogenic_4_to_12K",
-        "raw_values": [
-          "10"
-        ],
-        "replicates": null,
-        "reported_plus_minus": null,
-        "uncertainty_type": "reported_approximate",
-        "unit": "1",
-        "verbatim_excerpt": "The decay time for photoinduced re of dihydrogen from E4(4H) measured in both H2O and D2O buffers is temperature invariant, within error, from 4-12 K, Fig 8, Table S2, a variation in the thermal energy (kBT) by a factor of ~ 3. ... the KIE for re over this range, defined as the ratio of the '1/e' decay times for D2O and H2O buffers is large, KIE ~ 10 (PMC4773049); k2 at 12 K exhibits KIE >= 10 (PMC5444871)."
-      },
-      {
-        "conditions_si": {
-          "T_temp": [
-            193,
-            193,
-            "K"
-          ],
-          "decay_tau_D2O_min": 55,
-          "decay_tau_H2O_min": 10,
-          "recovery_tau_D2O_min": 47,
-          "recovery_tau_H2O_min": 9
-        },
-        "quantity": "thermal_oa_kie_193K",
-        "raw_values": [
-          "5.4"
-        ],
-        "replicates": null,
-        "reported_plus_minus": null,
-        "uncertainty_type": "reported_approximate",
-        "unit": "1",
-        "verbatim_excerpt": "With S in H2O buffer, the exponential decay time-constant is, tau = 10 min; decay is slowed in D2O buffer, to the decay time, tau = 55 min. The E4(4H) state recovers in synchrony with the loss of S, as the recovery also is exponential, and exhibits the same time-constants, tau = 9 min for H2O sample and tau = 47 min for D2O. This kinetic isotope effect during oa, KIE ~ 5.4 (PMC4773049)."
-      },
-      {
-        "conditions_si": {
-          "T_temp": [
-            298,
-            298,
-            "K"
-          ],
-          "functional": "BP86-D/Amber FF14SB"
-        },
-        "quantity": "qmmm_e4_2h_star_free_energy_above_e4_4h",
-        "raw_values": [
-          "48"
-        ],
-        "replicates": null,
-        "reported_plus_minus": null,
-        "uncertainty_type": "computational_qmmm_metadynamics",
-        "unit": "kJ*mol^-1",
-        "verbatim_excerpt": "the metadynamics simulation further shows that the system transiently visits the unstable E4(2H)* state located at about 48 kJ/mol above E4(4H)(a) (PMC7783777)."
       }
     ],
     "pmcid": "PMC5024552",
@@ -121,42 +35,12 @@
     "verification_status": "verified_pmc_fulltext_xml"
   },
   "audit_row": "| 4 | `obs_lukoyanov2016_d2_to_2hd` | Yang 2013 (`10.1073/pnas.1315852110`) + Lukoyanov 2016b (`PMC5024552`) | `NitrogenaseFeMoCo.lean` | `hd_per_d2_stoichiometry` (`1`) | $2$ ($\\mathrm{T}^+$ solvent leak $\\approx 2\\%$) | `mechanistic_stoichiometry_constraint` / `hard_bound` | **Tier 1** |",
-  "excerpt_scope": "The audit block is reproduced in full. Provenance applies only to the data selected for this §6 row.",
   "observation_id": "obs_lukoyanov2016_d2_to_2hd",
   "provenance": "lab_measured_literature",
   "supporting_audit": {
     "doi": "10.1021/cr400641x",
     "locator": "Chem. Rev. 114(8), 4041-4062 (2014) [PMC4012840]; Chem. Rev. 120(12), 5082-5106 (2020) [PMC7703680]; JACS 145(10), 5637-5644 (2023)",
     "observations": [
-      {
-        "conditions_si": {
-          "limiting_stoichiometry": "N2 + 8e- + 8H+ + 16 MgATP -> 2NH3 + H2 + 16 MgADP + 16 Pi"
-        },
-        "quantity": "atp_per_electron_transferred",
-        "raw_values": [
-          "2"
-        ],
-        "replicates": null,
-        "reported_plus_minus": null,
-        "uncertainty_type": "exact_stoichiometric_lower_bound",
-        "unit": "1",
-        "verbatim_excerpt": "coupling of the hydrolysis of two ATP, forming two ADP and two Pi, to the transfer of one electron from the Fe protein component to the MoFe protein component (Yang 2023); -Delta G_Hyd ~ +7 kcal/mol per ATP => 4 ATP ~ +28 kcal/mol to form E2 (Hoffman 2014, PMC4012840)."
-      },
-      {
-        "conditions_si": {
-          "reaction": "E4(4H) + N2 <-> E4(2N2H) + H2"
-        },
-        "conversion": "-2 kcal/mol = -8.368 kJ/mol; uncoupled gas-phase N2 -> N2H2 > +50 kcal/mol (> +209 kJ/mol).",
-        "quantity": "re_oa_standard_free_energy",
-        "raw_values": [
-          "-2"
-        ],
-        "replicates": null,
-        "reported_plus_minus": null,
-        "uncertainty_type": "order_of_magnitude_estimate",
-        "unit": "kcal*mol^-1",
-        "verbatim_excerpt": "Thus, this first step in the reduction of N2 by nitrogenase is essentially thermoneutral, Delta_re G0 ~ -2 kcal/mol, whereas direct hydrogenation of gas-phase N2 is endergonic by more than 50 kcal/mol (Seefeldt 2020, PMC7703680)."
-      },
       {
         "conditions_si": {
           "atmosphere": "N2 + T2 in H2O"

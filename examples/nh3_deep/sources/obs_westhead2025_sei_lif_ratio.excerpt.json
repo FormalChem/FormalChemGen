@@ -5,53 +5,6 @@
     "observations": [
       {
         "conditions_si": {
-          "P_N2": [
-            100000,
-            100000,
-            "Pa"
-          ],
-          "electrode": "Cu",
-          "electrolyte": "LiClO4/THF",
-          "j_applied": [
-            -20,
-            -20,
-            "A*m^-2"
-          ]
-        },
-        "conversion": "0.5/2.8/3.3 um = 5e-7 / 2.8e-6 / 3.3e-6 m; -2 mA cm^-2 = -20 A m^-2.",
-        "quantity": "sei_thickness_vs_liclo4_concentration_tofsims",
-        "raw_values": {
-          "0.2M_LiClO4_um": "0.5",
-          "0.6M_LiClO4_um": "2.8",
-          "1.0M_LiClO4_um": "3.3"
-        },
-        "replicates": null,
-        "reported_plus_minus": null,
-        "uncertainty_type": "interferometry_sputter_estimate",
-        "unit": "m",
-        "verbatim_excerpt": "The 0.2 M, 0.6 M and 1 M LiClO4 SEI samples were approximately 0.5 um, 2.8 um, and 3.3 um thick respectively, assuming a constant rate of sputtering (Westhead 2023, PMC10281334)."
-      },
-      {
-        "conditions_si": {
-          "T_temp": [
-            298.15,
-            298.15,
-            "K"
-          ]
-        },
-        "quantity": "standard_formation_gibbs_li3n_vs_lih",
-        "raw_values": {
-          "Li3N": "-154.8",
-          "LiH": "-68.3"
-        },
-        "replicates": null,
-        "reported_plus_minus": null,
-        "uncertainty_type": "thermodynamic_reference_value",
-        "unit": "kJ*mol^-1",
-        "verbatim_excerpt": "While Li3N is stable in the absence of protons, with a standard Gibbs free energy of formation of -154.8 kJ mol-1, in the presence of a proton source it should rapidly decompose to form ammonia. LiH is slightly less thermodynamically stable with a standard Gibbs free energy of formation of -68.3 kJ mol-1 (Westhead 2023, PMC10281334)."
-      },
-      {
-        "conditions_si": {
           "EtOH_scan_mM": [
             0,
             17,
@@ -106,7 +59,6 @@
     "verification_status": "verified_pmc_fulltext_xml"
   },
   "audit_row": "| 10 | `obs_westhead2025_sei_lif_ratio` | Westhead et al., *JACS* 2025 (`10.1021/jacs.5c03389`, `PMC12371868`) | `DynamicInterfaceAndNonCHE.lean` | `sei_lif_fraction` (`1`) | $0.56 \\pm 0.03$ ($0\\text{ mM}$, $n=2$) $\\to 0.81$ ($17\\text{ mM}$ EtOH) | `reported_error_bar` / `expanded_uncertainty` (`k=2`) | **Tier 1/2** |",
-  "excerpt_scope": "The audit block is reproduced in full. Provenance applies only to the data selected for this §6 row.",
   "observation_id": "obs_westhead2025_sei_lif_ratio",
   "provenance": "lab_measured_literature"
 }

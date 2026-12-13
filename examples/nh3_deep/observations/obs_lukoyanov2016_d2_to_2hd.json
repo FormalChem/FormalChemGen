@@ -3,13 +3,13 @@
     "hd_per_d2_stoichiometry": {
       "audit_quantity": "d2_to_hd_stoichiometry_under_n2",
       "audit_uncertainty_type": "mechanistic_stoichiometry_constraint",
-      "bound_kind": "interval",
+      "bound_kind": "mechanistic_constraint",
       "evidence_tier": 1,
-      "note": "N2-dependent stoichiometry in H2O. The audit quotes PMC5024552 and PMC4012840, with no separate Yang 2013 excerpt.",
+      "note": "N2-dependent mechanistic prediction in H2O from PMC5024552 and PMC4012840. The audit gives no independent HD/D2 measurement or separate Yang 2013 excerpt.",
       "record": {
         "bound_interpretation": "hard_bound",
         "coverage_factor": null,
-        "data_sha256": "ed7661f5bab91cb303a96b263b2ea6ac1ec448355aae1556ee24d787754f1b27",
+        "data_sha256": "0ea3e1bf6418820b247884f9a0b95e0543e701be2d04e6e965555b2b4f6671cf",
         "dataset_doi": "10.1021/jacs.6b06362",
         "dataset_license": "not specified in audit",
         "observation_id": "obs_lukoyanov2016_d2_to_2hd",

@@ -79,6 +79,10 @@ def physics():
     assert lt["atp_per_n2"] == iv(16) and lt["hd_per_d2_stoichiometry"] == iv(2)
     assert deep.evaluate_nitrogenase_lt(f=1)["atp_per_n2"] == iv(20)
     assert deep.evaluate_nitrogenase_lt(uncoupled=True)["electrons_per_n2"] == iv(6)
+    work = deep.evaluate_nitrogenase_lt(W=50, abs_delta_g_atp=50, work_unit="kJ/mol",
+                                        delta_g_bare=45, delta_g_re=-10, delta_g_bind=8)
+    assert work["redox_shift"] == iv(Q(50000, 96485)) and work["driven_delta_g"] == iv(-5)
+    assert work["re_oa_delta_g"] == iv(-2) and work["re_oa_rescue"] == iv(1)
     d = deep.evaluate_dynamic_sei_and_non_che(
         L0=3, D=2, t=4, eta=Q(1, 4), h=Q(1, 10), Q_N=100, Q_tot=125, Q_rec=90,
         a1=2, a2=1, mu1=1, mu2=4, alpha1=2, alpha2=5, c1=3, c2=6, theta=1,
@@ -100,12 +104,16 @@ def physics():
         C_s=3, r=2, J=1, k_in=2, scale=4, weight_derivatives=(Q("-0.2"), Q("-0.2")))
     assert ens["initial_slope"] == ens["baseline_initial_slope"] == ens["x_s_limit"] == iv(Q(2, 3))
     assert ens["x_s"].upper < ens["x_0"].lower and ens["equilibrium_bulk_odds"] == iv(2)
+    assert ens["theta_b_equilibrium"] == ens["scaled_theta_b_equilibrium"] == iv(Q(2, 3))
     assert ens["variance"].lower > 0 and ens["bonati_shift"] == iv(Q(1, 5))
     assert deep.evaluate_subsurface_and_ensemble(barriers=(1, 1))["variance"] == iv(0)
     kie = deep.evaluate_multimode_kie(modes=(1, -2), anharmonic_shift=2,
                                     betas=(Q(1, 4), Q(1, 2), 1))
     assert kie["Q_W"] == iv(Q(22, 21)) and kie["log_kie_semiclassical"] == iv(1)
     assert kie["wigner_secant_gap"].lower > 0 and kie["semi_secant_gap"] == iv(0)
+    fit = deep.single_temperature_kie_fit(beta=1, r0=Q(3, 2), rho=Q(1, 4))
+    for branch in ("pure", "assisted"):
+        assert fit[branch+"_rate_H"].contains(Q(3, 2)) and fit[branch+"_kie"].contains(Q(1, 4))
     inversion = deep.invert_two_temperature_kie(beta1=1, beta2=3, y1=-1, y2=5)
     assert inversion == dict(ln_A=iv(-4), delta_E_zpe=iv(3))
     rejects(deep.three_temperature_secants, betas=(1, 2, 3), c_H=1, c_D=Q(1, 2))
@@ -125,6 +133,8 @@ def joint_results(card, docs):
                     linrr_sei_joint=({"stratified_electron_ledger"}, {"Du_high_loss"}))
     groups = card["groups"]
     assert groups.keys() == expected.keys()
+    hd = groups["nitrogenase_femoco_joint"]["constraints"][2]
+    assert hd["observable"] == "hd_per_d2_stoichiometry" and hd["bound_kind"] == "mechanistic_constraint"
     for name, _, _, targets, models in joint.problems(docs, demo.LEGACY):
         group = groups[name]
         shared = "cross_morphology" in name or name.startswith(("linrr", "nitrogenase"))
@@ -303,7 +313,11 @@ def main():
         print("Deep physics and domain checks matched")
         joint_results(card, docs)
         fail_closed(card, docs)
-        print("5 joint benchmarks, 30 verdicts, cover and contraction negative checks matched")
+        groups = card["groups"]
+        families = {"ye2020" if key.startswith("ye2020_") else key for key in groups}
+        count = sum(len(group["results"]) for group in groups.values())
+        print(f"{len(families)} joint benchmarks, {len(groups)} groups, {count} verdicts, "
+              "cover and contraction negative checks matched")
         designs(protocols)
         trajectories(records)
         print("4/4 synthetic trajectories converged, exhaustion and fallback matched", flush=True)

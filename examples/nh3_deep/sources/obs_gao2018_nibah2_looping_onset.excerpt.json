@@ -44,7 +44,6 @@
     "verification_status": "verified_crossref_and_secondary_abstract_paywalled_fulltext"
   },
   "audit_row": "| 6 | `obs_gao2018_nibah2_looping_onset` | Gao et al., *Nat. Energy* 2018 (`10.1038/s41560-018-0268-z`) | `DynamicInterfaceAndNonCHE.lean` | `looping_onset_T` (`K`) | $373.15\\text{ K}$ ($100\\ ^\\circ\\mathrm{C}$, $1\\text{ bar}$) | `operating_onset_verified` / `hard_bound` | **Tier 2** |",
-  "excerpt_scope": "The audit block is reproduced in full. Provenance applies only to the data selected for this §6 row.",
   "observation_id": "obs_gao2018_nibah2_looping_onset",
   "provenance": "lab_measured_literature"
 }
