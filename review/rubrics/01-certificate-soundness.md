@@ -1,76 +1,60 @@
-# Rubric 01 — Lean Certificate Soundness & Provenance
+# Rubric 01 — Certificate Soundness, Lexical Guards & Provenance (`v1.0.0`)
 
-**Applies to:** `formalchemgen/certificate.py`, `formalchemgen/cert_multidomain.py`, `formalchemgen/cert_nh3.py`, `formalchemgen/lean_backend.py` (when present), `formalchemgen/repair.py`, `formalchemgen/schema.py`, and any PR touching Lean statement/proof templates, provenance manifests, or audit scripts.
+**Applies to:** `formalchemgen/canonical.py`, `formalchemgen/ir.py`, `formalchemgen/lean_backend.py`, `formalchemgen/lean_kernel.py`, `formalchemgen/repair.py`, `formalchemgen/discover.py`, `benchmarks/v1_kernel_security_benchmark.py`, `benchmarks/v1_llm_replay_benchmark.py`, and any PR touching Lean AST rendering, provenance manifests, lexical guards, or repair sandboxes.
 
 ---
 
 ## P0 Hard Blockers (Immediate Short-Circuit Reject)
 
-### `01-P0-1`: Zero `sorry`, `sorryAx`, or `admit`
-- Inspect all generated `Statement` and `Proof` Lean sources and any Tier B witness (`verify_disjointness_lean_witness`).
-- **Fail (P0)** if `sorry`, `sorryAx`, or `admit` appears in any accepted proof or declaration, or if a benchmark skips Lean compilation while reporting `certificate_verified`.
+### `01-P0-1`: Closed 11-Node `LeanTerm` AST & Construction-Time Anti-Injection
+- Verify that every Lean statement proposition (`ProofObligation.lean_statement`, `BridgeLemma.wrapper_statement`) is constructed exclusively from the closed 11-node `LeanTerm` union in `formalchemgen/ir.py` (`LeanVar`, `LeanConst`, `LeanRat`, `LeanApp`, `LeanBinOp`, `LeanLam`, `LeanForall`, `LeanLet`, `LeanDimEq`, `LeanTendstoAtTop`, `LeanMemSet`)—zero raw unvalidated Lean strings.
+- Confirm `check_lean_ident` (`formalchemgen/canonical.py`) enforces `[A-Za-z][A-Za-z0-9_]*`, rejects Lean keywords (`sorry`, `sorryAx`, `admit`, `axiom`, `opaque`, `macro`, `elab`, `syntax`, `theorem`, `def`, etc.), and rejects forbidden prefixes (`_audit`, `Lean`, `Mathlib`, `Init`, `Std`).
+- **Fail (P0)** if raw string interpolation bypasses the 11-node AST or if invalid identifiers can be constructed on IR records.
 
-### `01-P0-2`: Zero `native_decide`
-- Inspect all generated Lean files and tactic templates for `native_decide` or `Lean.ofReduceBool` / `Lean.trustCompiler`.
-- **Fail (P0)** if `native_decide` is introduced anywhere. Finite matrix, stoichiometric, and cycle checks must use kernel reduction (`decide`, `fin_cases`, `norm_num`, `linarith`, `ring`).
+### `01-P0-2`: Import Reverse-Check & Lexical Safety Guard (`check_proof_source_safety`)
+- Verify that `_imports(bundle, backend)` in `formalchemgen/lean_kernel.py` reverse-checks every rendered import line via `extract_logical_module` against `bundle.imported_modules`, and that `verify_certificate` runs `check_proof_source_safety` on **both** `Statement.lean` and `Proof.lean`.
+- Confirm `check_proof_source_safety`:
+  1. Properly strips nested `/- ... -/` and `--` comments while rejecting unclosed comments;
+  2. Extracts the contiguous import header, rejects stray `import` tokens or non-declaration continuations after the header, and enforces exact expected/optional import sets (`STATUS_CERT_IMPORT_MISMATCH`);
+  3. Permits only scoped `set_option maxHeartbeats <N> in` and rejects `"`, `` ` ``, `«`, `»`, `#`, `@[`, `set_option`, `macro`, `macro_rules`, `elab`, `elab_rules`, `syntax`, `attribute`, `unsafe`, `implemented_by`, `extern`, `opaque`, `axiom`, `run_cmd`, `run_tac`, `initialize`, `builtin_initialize`, `meta`, `run_meta`, `by_elab`, `do`, `native_decide`, `notation`, `declare_syntax_cat`, `command_elab`, and `include_str` (`STATUS_CERT_FORBIDDEN_DECL`).
+- **Fail (P0)** if extra imports, macros, custom syntax, `unsafe`, `native_decide`, or non-whitelisted `set_option` directives can pass into Lean compilation.
 
-### `01-P0-3`: Standard Axioms Only & No Local `axiom` / `opaque`
-- Verify that `_audit_source` in `formalchemgen/certificate.py` scans **every** declaration in both `statement_module` and `proof_module` (not just the top-level theorem names):
-  - Rejects any `.axiomInfo` or `.opaqueInfo` declaration (`CHECK_CERT_FORBIDDEN_STATEMENT_DECL`).
-  - Confirms exact module ownership (`owner sn == some stmtMod`, `owner n == some proofMod`), proposition sort (`.sort .zero`), and exact `Expr.const sn []` type binding (`CHECK_CERT_TYPE_BINDING_MISMATCH`).
-  - Enforces `CollectAxioms` subset of `{propext, Classical.choice, Quot.sound}` (`axiom_profile == "standard_only"`).
-- **Fail (P0)** if any non-standard axiom, local `axiom`/`opaque`, or weakened type-binding check is allowed.
+### `01-P0-3`: Standard Three Axioms Only, Module Ownership & Exact `Expr.const` Type Binding
+- Verify that `_audit_source` in `formalchemgen/lean_kernel.py` inspects **every** declaration in both `stmtMod` and `proofMod`:
+  - Rejects any `.axiomInfo` or `.opaqueInfo` declaration (`STATUS_CERT_FORBIDDEN_DECL`);
+  - Confirms exact module ownership (`owner sn == some stmtMod`, `owner n == some proofMod`), proposition sort (`.sort .zero`), and exact `Expr.const sn []` type binding (`STATUS_CERT_TYPE_BINDING`);
+  - Runs `collectAxioms` on every local declaration in both modules and rejects any axiom outside `{propext, Classical.choice, Quot.sound}` (`STATUS_CERT_AXIOM_AUDIT`), including `sorryAx`, `Lean.ofReduceBool`, and `Lean.trustCompiler`.
+- **Fail (P0)** if `sorry`, `admit`, `native_decide`, local `axiom`/`opaque`, or weakened type binding can achieve `STATUS_CERT_VERIFIED`.
 
-### `01-P0-4`: Immutable `Statement` Hash Lock & Canonical Regeneration
-- Verify that `verify_certificate` checks both:
-  1. `statement_sha256` against `certificate_manifest.json`; and
-  2. Byte-for-byte equality against fresh `render_statement_lean(expected_graph, prefix)` (`canonical_regeneration_verified == True` required for `STATUS_CERT_VERIFIED`).
-- Verify that `run_proof_repair_loop` (`formalchemgen/repair.py`) locks statement and manifest bytes in memory, writes candidate proofs atomically via staging + `Path.replace()` without following symlinks, and returns `STATUS_REPAIR_TAMPER_REJECTED` upon any statement or manifest modification.
-- **Fail (P0)** if `STATUS_CERT_VERIFIED` can be returned with skipped canonical regeneration, tampered statement/manifest bytes, or modified `ModelAssumptions`.
+### `01-P0-4`: Per-Module `.olean` SHA-256 & Upstream Provenance Anchoring
+- Confirm `detect_lean_library_backend` (`formalchemgen/lean_backend.py`) uses `O_NOFOLLOW` traversal, rejects missing core sentinels (including `ChemlibAlpha.olean` without `Chemlib.olean`), rejects cross-directory `.olean` digest conflicts, and computes per-module digests via `module_olean_sha256`.
+- Confirm `_manifest` and `verify_certificate` (`formalchemgen/lean_kernel.py`) anchor and verify **all** provenance hashes: `core_olean_sha256`, optional `alpha_olean_sha256`, `lake_manifest_sha256`, `lean_toolchain` (`leanprover/lean4:v4.36.0`), `statement_sha256`, and `imported_module_olean_sha256` for every imported module (verified by the drift test in `benchmarks/v1_kernel_security_benchmark.py`).
+- **Fail (P0)** if modifying a single imported `.olean` file while keeping `Chemlib.olean` and `Statement.lean` unchanged is not rejected with `STATUS_CERT_HASH_LOCK`.
 
-### `01-P0-5`: Graph-Driven Anti-Vacuity (No Hollow or Tautological Statements)
-- Confirm that generated statements bind directly to the input `MechanismGraph` rather than proving ungrounded constants or vacuous `True` goals:
-  - Stoichiometry matrices (`elemMatrix`, `stoichMatrix`) and `surfaceNet` / `fullNet` are synthesized directly from `graph.species` and `graph.all_reactions()`.
-  - Zero-cycle graphs (e.g., HER `LangmuirTafel`, or NH3 graphs containing only `R1`/`R2` or `H1`/`H2`/`HER` without a productive `N2 -> 2 NH3` cycle) are rejected rather than certified with trivial statements.
-  - Wired graphs emit concrete `Dimension7D` equalities for every wire plus family physical bridge identities.
-  - Dual-site NH3 graphs (`metal_lattice_mvk`, `metal_cage_electride`, `alloy_sei`) prove `LinearIndependent ℤ ![w0, w1]` over both disjoint site pools.
-- **Fail (P0)** if a theorem statement reduces to `True` when wires/steps exist, decouples from `graph`, or accepts a non-productive cycle.
+### `01-P0-5`: In-Memory Byte Locks, Canonical Regeneration & Symlink Rejection
+- Confirm `verify_certificate` enforces `verify_canonical_regeneration == True` (and `VerificationResult._validate` forbids `STATUS_CERT_VERIFIED` without `canonical_regeneration_verified=True`), reads files strictly via `_read_source` (`O_NOFOLLOW` + regular-file `S_ISREG` check), and checks `locked_statement_bytes` and `locked_manifest_bytes`.
+- Confirm `run_proof_repair_loop` (`formalchemgen/repair.py`) locks `stmt_bytes` and `manifest_bytes` in memory, holds an `O_NOFOLLOW` directory descriptor checked with `os.path.samestat`, stages candidate proofs via `O_WRONLY | O_EXCL | O_CREAT` + `os.replace`, and returns `STATUS_REPAIR_TAMPER_REJECTED` on any statement, manifest, or directory mutation (verified by `benchmarks/v1_llm_replay_benchmark.py`).
+- Confirm `OfflineTacticProver` matches whole-source references strictly by exact `Statement.lean` SHA-256 (one-byte statement change invalidates the reference).
+- **Fail (P0)** if symlinks are accepted, canonical regeneration is bypassable, or mid-repair statement mutation is not rejected.
 
-### `01-P0-6`: Upstream Provenance & `ChemlibAlpha.olean` Hash Anchoring
-- Confirm `preflight_lean_env` verifies the pinned Lean toolchain (`4.36.0`) and upstream `.lake/build/lib/lean` sentinels without invoking `lake`.
-- Under `v0.4` (`ChemPaperLib.olean`), `_PROVENANCE` (`formalchem_commit`, `formalchem_dirty`, `lean_toolchain`, `lake_manifest_sha256`, `chempaperlib_olean_sha256`) must remain byte-compatible and verified strictly against `certificate_manifest.json`.
-- Under `v0.5` (`Chemlib.olean` + `ChemlibAlpha.olean`):
-  - Presence of `ChemlibAlpha.olean` without `Chemlib.olean` must fail closed (`FileNotFoundError`).
-  - Whenever `ChemlibAlpha.olean` is present/used, `chemlib_alpha_olean_sha256` must be written to `certificate_manifest.json` and strictly checked by `verify_certificate` so Alpha `.olean` drift cannot pass undetected.
-- **Fail (P0)** if Alpha `.olean` provenance is unanchored under `v0.5` or if `v0.4` manifest/statement bytes drift silently.
-
-### `01-P0-7`: Preservation of NH3 16-Module Narrow Whitelist
-- Confirm that NH3 certificate generation (`formalchemgen/cert_nh3.py`) and verification (`benchmarks/v04_nh3_synthesis_benchmark.py`) continue enforcing the 16-module narrow guard (`ALLOWED_MODULES` / `NH3_ALLOWED_LOGICAL_MODULES`), explicitly excluding `SurfaceAndCatalysis.LangmuirIsotherm` and `ChemicalEngineering.Reactors`.
-- **Fail (P0)** if a global 18-module registry is accidentally substituted into the NH3 import check.
+### `01-P0-6`: `not_proved` Excluded from Verified Pareto Front
+- Confirm that in `formalchemgen/discover.py`, when `verify_certificates=True`, unproved Tier 2b obligations (`sorryAx` in axiom audit) are classified honestly as `STATUS_CERT_NOT_PROVED` (`not_proved`), never enter evaluation, and never appear in `DiscoveryRun.pareto_front` (verified by `benchmarks/v1_llm_replay_benchmark.py`).
+- **Fail (P0)** if an unproved or timed-out (`STATUS_CERT_NOT_RUN`) candidate enters `pareto_front` when `verify_certificates=True`.
 
 ---
 
 ## P1 Material Risks (Fix Before Merge)
 
 ### `01-P1-1`: `weak.linter.mathlibStandardSet` Zero Warnings on Generated `Proof.lean`
-- Because `_lean_run` executes with `-DautoImplicit=false -DrelaxedAutoImplicit=false` and warnings do not trigger a non-zero exit code, verify generated `Proof.lean` files across all modified mechanism families with explicit:
-  ```bash
-  lean -DautoImplicit=false -DrelaxedAutoImplicit=false -Dweak.linter.mathlibStandardSet=true ...
-  ```
-- Inspect combined `stdout` + `stderr` for **0 warnings and 0 errors on `Proof.lean`**.
-- **Frozen `Statement.lean` boundary:** Existing `v0.4` `Statement.lean` files are byte-frozen to preserve `statement_sha256` and may retain pre-existing style hints (such as `linter.style.longLine`); record those statement hints transparently rather than reformatting frozen `Statement.lean` bytes.
+- Confirm `lint_proof_lean(cert_dir, bundle, formalchem_root=...)` returns `(True, ())` (**0 warnings and 0 errors**) across `benchmarks/v1_kernel_security_benchmark.py`, `benchmarks/v1_catalog_compose_screen_benchmark.py`, and all 6 certified cross-domain studies in `benchmarks/v1_cross_domain_discovery_benchmark.py`.
+- Confirm `lint_proof_lean` re-checks `check_proof_source_safety` and canonical `Statement.lean` equality before running `lean -Dweak.linter.mathlibStandardSet=true --json`.
 
-### `01-P1-2`: Proof-Repair & Benchmark Anchor Stability
-- When refactoring `Proof.lean` templates (e.g., to clear linter warnings), confirm preservation of:
-  1. Column-0 `theorem` block boundaries parsed by `formalchemgen/repair.py:_theorem_blocks`;
-  2. The HER proof substring anchor `"intro eta\n  constructor"` required by `benchmarks/mutation_benchmark.py`;
-  3. Frozen NH3 proof byte comparison in `formalchemgen/certificate.py`.
-
-### `01-P1-3`: Build Directory Isolation
-- Confirm `verify_certificate` copies inspected source bytes into a fresh `tempfile.TemporaryDirectory` before invoking `lean`, ensuring stale `.olean` files in `cert_dir` cannot contaminate verification.
+### `01-P1-2`: Isolated Build Directory & Timeout Classification
+- Confirm `verify_certificate` compiles verified bytes inside a fresh `tempfile.TemporaryDirectory` so stale `.olean` files in `cert_dir` cannot contaminate verification.
+- Confirm compile timeouts return `STATUS_CERT_NOT_RUN` (`not_run`) rather than an uncaught exception or misleading compile failure (verified by `benchmarks/v1_kernel_security_benchmark.py`).
 
 ---
 
 ## P2 Quality Checks
-- Compound `open` lines parameterize only root-prefixed tokens without rewriting bare sub-namespace tokens.
-- Failure codes (`CHECK_CERT_*`, `STATUS_CERT_*`) remain specific and deterministic across failure stages.
+- Failure codes (`STATUS_CERT_*`, `CHECK_CERT_*`, `STATUS_REPAIR_*`) remain deterministic and specific across every verification stage.
+- Proof formatting line-wrapping in `render_initial_proof_lean` preserves column-0 `theorem` headers parsed by `formalchemgen/repair.py:_blocks`.

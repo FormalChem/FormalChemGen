@@ -1,9 +1,0 @@
-{
-  "protocols": {
-    "li_sei_alloy": "li_sei_alloy.json",
-    "oed1": "oed1.json",
-    "oed2": "oed2.json",
-    "oed3": "oed3.json"
-  },
-  "schema": "oed_protocol_index@3"
-}

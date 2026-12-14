@@ -1,57 +1,59 @@
-# Rubric 02 — Physical, Stoichiometric & Kinetic Fidelity
+# Rubric 02 — Physical, Dimensional & Compositional Fidelity (`v1.0.0`)
 
-**Applies to:** `formalchemgen/schema.py`, `formalchemgen/screen.py`, `formalchemgen/mutate.py`, `formalchemgen/her_models.py`, `formalchemgen/oer_models.py`, `formalchemgen/reactor_models.py`, `formalchemgen/nh3_thermal_models.py`, `formalchemgen/nh3_electro_models.py`, `formalchemgen/simulate.py`, `formalchemgen/sim_multidomain.py`, and corresponding Lean certificate statements.
+**Applies to:** `formalchemgen/units.py`, `formalchemgen/ir.py`, `formalchemgen/catalog.py`, `formalchemgen/catalogs/chemlib_v05_core.yaml`, `formalchemgen/compose.py`, `formalchemgen/screen.py`, `formalchemgen/backends.py`, `formalchemgen/discover.py`, `benchmarks/v1_catalog_compose_screen_benchmark.py`, and `benchmarks/v1_cross_domain_discovery_benchmark.py`.
 
 ---
 
 ## P0 Hard Blockers (Immediate Short-Circuit Reject)
 
-### `02-P0-1`: Exact Integer Conservation ($E \cdot S = 0$) & Disjoint Site-Pool Accounting
-- Every elementary `ReactionStep` must conserve:
-  1. Every chemical element symbol (validated against IUPAC symbols in `Species`);
-  2. Active surface site counts;
-  3. Net electrical charge (for electrochemical and charged-species families).
-- For multi-pool mechanisms (`metal_lattice_mvk`, `metal_cage_electride`, `alloy_sei`), `site_pools(graph)` must partition `surface_species` into nonempty, pairwise-disjoint pools, and **each pool** must be conserved independently across every step (swapping a metal vacancy for a lattice vacancy while keeping total sites constant must be rejected by `CHECK_SCREEN_SIMPLEX_STRUCTURE`).
-- **Fail (P0)** if any reaction violates element, site-pool, or charge balance, or if mutation operators (`addition`, `substitution`, `crossover`) allow unassigned surface species.
+### `02-P0-1`: 7D SI Port Alignment & Single-Driver Wire Integrity
+- Verify that `ports_compatible` (`formalchemgen/compose.py`) and `_ports` (`formalchemgen/screen.py`) enforce exact equality of:
+  1. `Dimension7D` 7-axis rational SI exponents `(L, M, T, I, Theta, N, J)`;
+  2. `quantity_kind` and `carrier` (matching `wire.carrier`);
+  3. Non-empty `LinearBound` overlap (respecting `strict_lower`/`strict_upper`);
+  4. At most one driver per input port and valid `("out", "in")` directionality.
+- Confirm every wire emits a corresponding Tier 1 `wire_<i>_dimensions` Lean `LeanDimEq` obligation in `build_proof_bundle` (`formalchemgen/lean_kernel.py`).
+- **Fail (P0)** if dimensional mismatches, dual-driven inputs, or silent unit conversions bypass `compose.py` or `screen.py`.
 
-### `02-P0-2`: 7D SI Dimensional Consistency (`Dimension7D`)
-- Every wire in `MechanismGraph.wires` must match exact `(L, M, T, I, Theta, N, J)` rational exponents, `quantity_kind`, and `carrier` between source output and target input ports, with at most one driver per input port and every required input driven.
-- Family physical bridge identities (such as `MOLAR_ENTROPY + TEMPERATURE = MOLAR_ENERGY`, `MOLAR_CHARGE + ELECTRIC_POTENTIAL = MOLAR_ENERGY`, `RECIPROCAL_PRESSURE + PRESSURE = DIMENSIONLESS`, `FIRST_ORDER_RATE + TIME_DIM = DIMENSIONLESS`) must hold identically in both screening and Lean certificates.
-- **Fail (P0)** if unit mismatches, silent unit conversions, or dimensionless-for-convenience hacks bypass `Dimension7D`.
+### `02-P0-2`: Optional Exact Integer Conservation ($E \cdot S = 0$) & Simplex Pools
+- When a `ComposedSystem` declares `ReactionDecl` entries:
+  - Verify `_stoichiometry` (`formalchemgen/screen.py`) checks exact integer conservation ($E \cdot S = 0$) across all IUPAC element symbols (validated against all 118 elements in `SpeciesDecl`), `sites`, and electrical `charge`, rejecting duplicate species or non-positive coefficients.
+  - Verify `build_proof_bundle` (`formalchemgen/lean_kernel.py`) emits `element_balanced` (`Chemlib.Foundations.Stoichiometry.ElementBalanced`) proved via kernel `decide` whenever both `species` and `reactions` are present.
+  - Verify `_simplexes` (`formalchemgen/screen.py`) requires positive weights and positive RHS on every `simplex_pool` constraint and confirms every reaction conserves each species-backed pool inventory.
+- **Fail (P0)** if a stoichiometrically imbalanced reaction or non-conserved simplex pool passes screening.
 
-### `02-P0-3`: Thermodynamic Cycle Consistency & Synthesis Regime Bounds
-- **Reversible Cycles (Wegscheider Balance):** In `oer_surface`, `OERKineticSpec.is_wegscheider_balanced()` must enforce exact rational $\prod A_{\text{fwd}} = \prod A_{\text{rev}}$ and $\sum E_{a,\text{fwd}} = \sum E_{a,\text{rev}}$ across all variants and updates (`spec_with_updates`); equilibrium ($\prod u_i = \prod v_i$) must yield identically zero net cycle flux.
-- **NH3 Thermal Synthesis Regime:** Steady-state thermal synthesis models must compute the equilibrium approach $Q / K_p$ (using NIST Shomate `equilibrium_kp` and fugacities when `use_pr=True`) and refuse synthesis claims (`thermodynamic_regime = "decomposition_or_equilibrium"`, empty `observables`) whenever $Q / K_p \ge 1$ (including exact boundary contact).
-- **Fail (P0)** if a cycle violates detailed balance/Wegscheider consistency or emits positive synthesis observables in an equilibrium or decomposition regime.
+### `02-P0-3`: Declarative Z3 `QF_LRA` Feasibility & Minimal Unsat Core
+- Verify `_linear` (`formalchemgen/screen.py`) encodes exact rational port bounds, wire equalities, parameter bounds/values, calibration bounds, and `affine_le`/`affine_eq`/`simplex_pool` constraints in Z3 `QF_LRA` with `smt.core.minimize = True`.
+- Confirm ambiguous port aliases raise `ValueError` rather than silently aliasing distinct variables, strict equalities are rejected, and infeasible systems return exact minimal `unsat_core` labels excluding redundant constraints (verified by `benchmarks/v1_catalog_compose_screen_benchmark.py`).
+- **Fail (P0)** if Z3 screening drops wire equalities, silently ignores `unknown` solver status, or emits non-minimal/misattributed conflict cores.
 
-### `02-P0-4`: Explicit Surface-Projection Reservoir Premise (`H0_surface_projection_reservoir`)
-- Surface-projected `PetriNet` conservation and cycle-realizability theorems treat external non-surface species (gas, aqueous, electron) as constant-chemical-potential reservoirs.
-- Every mechanism using surface-projected Petri-net theorems must explicitly attach `H0_surface_projection_reservoir` (`SURFACE_PROJECTION`) in `derived_constraints` and prove full-species stoichiometry conservation separately via `ElementBalanced`.
-- For NH3 families, full-species stoichiometry balance of the main ammonia cycle (`N2 + 3 H2 -> 2 NH3` for thermal; `N2 + 6 H+ + 6 e- -> 2 NH3` with exact 6-electron accounting for electro) must be proved on `fullNet` in addition to surface `internalNet` invariants (so HER-only cycles cannot masquerade as ammonia synthesis).
-- **Fail (P0)** if a surface projection hides external-species imbalance or omits `H0_surface_projection_reservoir`.
+### `02-P0-4`: Honest `MonotoneEdgeSpec` / `BridgeLemma` Domain & Codomain Compatibility
+- Verify `MonotoneEdgeSpec._validate` (`formalchemgen/ir.py`) enforces agreement between `comparison` and `direction`, requires `domain_bounds` if and only if `domain_kind == "rat_interval"`, and requires an explicit `not_chainable_reason` whenever `chainable == False`.
+- Verify `derive_monotone_bridges` and `_accepts` (`formalchemgen/compose.py`) chain consecutive edges **only** when the producer's `codomain_kind` is mathematically contained in the consumer's `domain_kind`:
+  - `univ` feeds only `univ`;
+  - `Ioi_zero` feeds `univ` or `Ioi_zero`;
+  - `Ioo_zero_one` feeds `univ`, `Ioi_zero`, `Ioc_zero_one`, `Ioo_zero_one`, or a `rat_interval` with `lower <= 0` and `upper >= 1`.
+- Confirm `Ioc_zero_one` initial edges narrow honestly to the open interior `Ioo_zero_one` (`effective_domain`) and that range lemmas (`Set.MapsTo`) are discharged via `codomain_lemma_fqn` or declared `chemlib_symbols` (never assumed vacuously).
+- **Fail (P0)** if a monotonicity bridge composes incompatible domains/codomains, flips `net_direction` incorrectly, or chains a `chainable=False` edge.
 
-### `02-P0-5`: Honest Proxy & Scope Boundaries Across All Families
-Verify that reduced-order proxies and structural theorems never overclaim beyond what is proved:
-- **OER Theorem 7 (`oer_open_network_composition_and_cycle`):** Stated strictly as a parallel conjunction of `OpenNetworks.compose` stoichiometry recovery and `CyclicallyRealizable oerSurfaceNet ![1, 1, 1, 1]`; must never claim an unproved formal isomorphism between `OpenNetworks.Network` and `PetriNet.Net`.
-- **CatalyticReactor Theorem 7 (`reactor_wiring_reachability`) & Semenov Proxy (`H4_lumped_semenov_proxy`):** Explicitly scoped to fixed `sizingInterface` (`k_eff -> {tau_pfr, tau_ncstr}`) port reachability and lumped thermal runaway balance, not spatially distributed heat/mass transport.
-- **NH3 Reduced Models (`H1_*`–`H7_*`):**
-  - Weak-nitrogen order ceilings (`weakNBeta`) apply strictly under the `weak_nitrogen=True` dilute-N projection and must never be claimed as universal over the full 2D `(theta_H, theta_N)` system.
-  - Pre-reduced transient MvK (`vacancy_pinned=True`) must explicitly declare pinned vacancies (`H5_prereduced_pinned_vacancy`) and attachment to its parent MvK graph.
-  - Li-SEI electrochemical models must explicitly declare loss-ratio (`eta_loss`), proton-throttling (`H6_sei_proton_throttle`), and underpotential alloy (`H7_underpotential_alloy_activity`) assumptions; empirical rejections under point or conditional assumptions must never be labeled `mechanism_family_unconditional`.
-- **Fail (P0)** if proxy boundaries are erased, overstated in docstrings/comments/scorecards, or omitted from `derived_constraints`.
+### `02-P0-5`: Anti-Degeneration Check — Zero Domain-Specific Branches in Core Discovery
+- Inspect `formalchemgen/compose.py`, `formalchemgen/screen.py`, `formalchemgen/backends.py` (`RuleBasedProposer`, `LLMProposer`), and `formalchemgen/discover.py` to verify there are **zero hardcoded domain names, morphism IDs, or family-specific branches**.
+- Confirm `benchmarks/v1_cross_domain_discovery_benchmark.py` reconstructs all 6 cross-domain target topologies (`transport`, `electrode`, `binding`, each spanning $\ge 3$ chemical subdomains) strictly by running `RuleBasedProposer` over seeds + `chemlib_v05_core.yaml` and verifying exact `structural_sha256` matches—never by hand-constructing target variants inside the discovery loop.
+- **Fail (P0)** if domain-specific branching, hardcoded morphism-ID special cases, or shortcut target assembly is introduced into core discovery or composition modules.
 
 ---
 
 ## P1 Material Risks (Fix Before Merge)
 
-### `02-P1-1`: Honest Calibration Basis & Multiscale Metadata
-- Built-in illustrative parameters must be labeled `basis="assumed"`, reserving `basis="literature"` or `basis="fitted"` strictly for documented, sourced values.
-- Every `MechanismNode` must declare a valid `scale_layer` (`electronic_dft`, `elementary_surface`, `microkinetic_network`, `reactor_continuum`) and unique `constraint_id` values.
+### `02-P1-1`: Catalog Integrity & Backend Validation
+- Confirm `chemlib_v05_core.yaml` parses cleanly under `_Loader` (rejecting duplicate YAML mapping keys), all ports are indexed by `find_producers`/`find_consumers`, and `catalog.validate_against_backend(backend)` succeeds against compiled `chemlib@v0.5.0` (verified by `benchmarks/v1_catalog_compose_screen_benchmark.py`).
+- Confirm all nominal/illustrative parameters in `CalibratedParameterSpec` carry honest `basis` (`"assumed"`, `"literature"`, or `"fitted"`) and provenance strings.
 
-### `02-P1-2`: Independent Numerical Cross-Check
-- Steady-state and ODE simulation adapters (`simulate.py`, `sim_multidomain.py`) must verify simplex invariance, analytic anchor agreement, and multi-initialization convergence independently of the rational interval code path.
+### `02-P1-2`: Independent Numerical & Interval Cross-Checks on Cross-Domain Studies
+- Confirm `benchmarks/v1_cross_domain_discovery_benchmark.py` independently cross-checks its certified cross-domain studies with exact rational Krawczyk flux balance (`transport`), Richardson-extrapolated numerical derivatives (`electrode`, max error `< 1e-9`), and ODE + quadrature + root finding (`binding`, `DOP853` + `quad` + `brentq`, absolute error `< 1e-10`).
 
 ---
 
 ## P2 Quality Checks
-- Reaction step names, species ordering, and parameter names stay consistent between `MechanismGraph`, `KineticSpec`, and `OPERATING_CONDITION_PARAMS`.
+- No-op mutations (`substitution` or `crossover` leaving both `structural_sha256()` and `parameter_values` unchanged) continue raising `ValueError("Empty ...")`.
+- Domain tags conform to `[a-z][a-z0-9_.-]*` and match `chemlib` subdomain organization cleanly.

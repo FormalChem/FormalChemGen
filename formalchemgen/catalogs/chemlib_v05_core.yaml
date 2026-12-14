@@ -1,0 +1,1430 @@
+# SI exponent order: length, mass, time, current, temperature, amount, luminous intensity.
+dimensions:
+  one: &dim_one [0, 0, 0, 0, 0, 0, 0]
+  temperature: &dim_temperature [0, 0, 0, 0, 1, 0, 0]
+  molar_entropy: &dim_molar_entropy [2, 1, -2, 0, -1, -1, 0]
+  entropy: &dim_entropy [2, 1, -2, 0, -1, 0, 0]
+  amount: &dim_amount [0, 0, 0, 0, 0, 1, 0]
+  energy: &dim_energy [2, 1, -2, 0, 0, 0, 0]
+  molar_energy: &dim_molar_energy [2, 1, -2, 0, 0, -1, 0]
+  potential: &dim_potential [2, 1, -3, -1, 0, 0, 0]
+  pressure: &dim_pressure [-1, 1, -2, 0, 0, 0, 0]
+  concentration: &dim_concentration [-3, 0, 0, 0, 0, 1, 0]
+  length: &dim_length [1, 0, 0, 0, 0, 0, 0]
+  area: &dim_area [2, 0, 0, 0, 0, 0, 0]
+  diffusivity: &dim_diffusivity [2, 0, -1, 0, 0, 0, 0]
+  flux: &dim_flux [-2, 0, -1, 0, 0, 1, 0]
+  conductance: &dim_conductance [3, 0, -1, 0, 0, 0, 0]
+  viscosity: &dim_viscosity [-1, 1, -1, 0, 0, 0, 0]
+  time: &dim_time [0, 0, 1, 0, 0, 0, 0]
+  rate: &dim_rate [0, 0, -1, 0, 0, 0, 0]
+  charge: &dim_charge [0, 0, 1, 1, 0, 0, 0]
+  permittivity: &dim_permittivity [-3, -1, 4, 2, 0, 0, 0]
+  inv_temperature: &dim_inv_temperature [0, 0, 0, 0, -1, 0, 0]
+  mass: &dim_mass [0, 1, 0, 0, 0, 0, 0]
+  rate_slope: &dim_rate_slope [0, 0, -1, 0, -1, 0, 0]
+  gradient: &dim_gradient [-4, 0, 0, 0, 0, 1, 0]
+  adsorption: &dim_adsorption [1, -1, 1, 0, 0, 0, 0]
+  inv_pressure: &dim_inv_pressure [1, -1, 2, 0, 0, 0, 0]
+  capacity_rate: &dim_capacity_rate [2, 1, -3, 0, -1, 0, 0]
+  power: &dim_power [2, 1, -3, 0, 0, 0, 0]
+  einstein_b: &dim_einstein_b [1, -1, 0, 0, 0, 0, 0]
+  spectral_density: &dim_spectral_density [-1, 1, -1, 0, 0, 0, 0]
+  irradiance: &dim_irradiance [0, 1, -3, 0, 0, 0, 0]
+  current: &dim_current [0, 0, 0, 1, 0, 0, 0]
+  amount_rate: &dim_amount_rate [0, 0, -1, 0, 0, 1, 0]
+bounds:
+  any: &any {}
+  pos: &pos {lower: 0, strict_lower: true}
+  nonneg: &nonneg {lower: 0}
+  neg: &neg {upper: 0, strict_upper: true}
+  open01: &open01 {lower: 0, upper: 1, strict_lower: true, strict_upper: true}
+  pos01: &pos01 {lower: 0, upper: 1, strict_lower: true}
+  zero: &zero {lower: 0, upper: 0}
+  r0: &r0 {lower: -1/5, upper: 2/5}
+morphisms:
+
+- morphism_id: chemical_equilibrium
+  label: "Reaction Gibbs energy, activity quotient and equilibrium constant"
+  domain_tag: thermodynamics
+  chemlib_modules: [Thermodynamics.ChemicalEquilibrium]
+  chemlib_symbols:
+    - Thermodynamics.ChemicalEquilibrium.reactionGibbs_eq_zero_iff
+    - Thermodynamics.ChemicalEquilibrium.reactionGibbs
+    - Thermodynamics.ChemicalEquilibrium.reactionQuotient
+    - Thermodynamics.ChemicalEquilibrium.standardReactionGibbs
+    - Thermodynamics.ChemicalEquilibrium.equilibriumConstant
+  inputs:
+    - {name: nu, direction: in, quantity_kind: stoichiometry, dimension: *dim_one, carrier: species_vector, bounds: *any}
+    - {name: mu0, direction: in, quantity_kind: standard_chemical_potential, dimension: *dim_molar_energy, carrier: species_vector, bounds: *any}
+    - {name: a, direction: in, quantity_kind: activity_ratio, dimension: *dim_one, carrier: species_vector, bounds: *pos}
+    - {name: T, direction: in, quantity_kind: temperature, dimension: *dim_temperature, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: Q, direction: out, quantity_kind: activity_ratio, dimension: *dim_one, carrier: scalar, bounds: *pos}
+    - {name: K, direction: out, quantity_kind: equilibrium_constant, dimension: *dim_one, carrier: scalar, bounds: *pos}
+    - {name: deltaG, direction: out, quantity_kind: reaction_gibbs, dimension: *dim_molar_energy, carrier: scalar, bounds: *any}
+  parameters:
+    - {parameter: R, unit: J/(mol*K), basis: assumed, provenance: Thermodynamics.ChemicalEquilibrium.reactionGibbs_eq_zero_iff, lower: 0}
+  constraints:
+    - constraint_id: chemical_equilibrium_premises
+      kind: theorem_assumption
+      chemlib_ref: Thermodynamics.ChemicalEquilibrium.reactionGibbs_eq_zero_iff
+      description: "Finite species set, positive activities and fixed standard state. With R,T > 0, deltaG = 0 iff Q = K."
+    - {constraint_id: chemical_equilibrium_R_lower, kind: affine_le, terms: {R: -1}, rhs: 0, strict: true}
+
+- morphism_id: van_t_hoff
+  label: "Temperature derivatives of the equilibrium constant"
+  domain_tag: thermodynamics
+  chemlib_modules: [Thermodynamics.VanTHoffEquation]
+  chemlib_symbols:
+    - Thermodynamics.VanTHoffEquation.logK_derivatives
+  inputs:
+    - {name: K, direction: in, quantity_kind: equilibrium_constant, dimension: *dim_one, carrier: temperature_path, bounds: *pos}
+    - {name: H, direction: in, quantity_kind: reaction_enthalpy, dimension: *dim_molar_energy, carrier: temperature_path, bounds: *any}
+    - {name: T, direction: in, quantity_kind: temperature, dimension: *dim_temperature, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: dlogK_dT, direction: out, quantity_kind: temperature_log_slope, dimension: *dim_inv_temperature, carrier: scalar, bounds: *any}
+    - {name: dlogK_dinvT, direction: out, quantity_kind: inverse_temperature_slope, dimension: *dim_temperature, carrier: scalar, bounds: *any}
+  parameters:
+    - {parameter: R, unit: J/(mol*K), basis: assumed, provenance: Thermodynamics.VanTHoffEquation.logK_derivatives, lower: 0}
+    - {parameter: P, unit: Pa, basis: assumed, provenance: Thermodynamics.VanTHoffEquation.logK_derivatives}
+  constraints:
+    - constraint_id: van_t_hoff_premises
+      kind: theorem_assumption
+      chemlib_ref: Thermodynamics.VanTHoffEquation.logK_derivatives
+      description: "At fixed P, both phases admit Gibbs charts on the convex positive temperature interval D, with T in D. H is the products minus reactants enthalpy."
+    - {constraint_id: van_t_hoff_R_lower, kind: affine_le, terms: {R: -1}, rhs: 0, strict: true}
+
+- morphism_id: clausius_clapeyron
+  label: "Clausius–Clapeyron log-pressure derivatives"
+  domain_tag: thermodynamics
+  chemlib_modules: [Thermodynamics.ClapeyronEquation]
+  chemlib_symbols:
+    - Thermodynamics.ClapeyronEquation.clausiusClapeyron
+  inputs:
+    - {name: p, direction: in, quantity_kind: pressure, dimension: *dim_pressure, carrier: temperature_path, bounds: *pos}
+    - {name: H, direction: in, quantity_kind: reaction_enthalpy, dimension: *dim_molar_energy, carrier: scalar, bounds: *any}
+    - {name: T, direction: in, quantity_kind: temperature, dimension: *dim_temperature, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: dlogp_dT, direction: out, quantity_kind: temperature_log_slope, dimension: *dim_inv_temperature, carrier: scalar, bounds: *any}
+    - {name: dlogp_dinvT, direction: out, quantity_kind: inverse_temperature_slope, dimension: *dim_temperature, carrier: scalar, bounds: *any}
+  parameters:
+    - {parameter: R, unit: J/(mol*K), basis: assumed, provenance: Thermodynamics.ClapeyronEquation.clausiusClapeyron, lower: 0}
+    - {parameter: pRef, unit: Pa, basis: assumed, provenance: Thermodynamics.ClapeyronEquation.clausiusClapeyron, lower: 0}
+  constraints:
+    - constraint_id: clausius_clapeyron_premises
+      kind: theorem_assumption
+      chemlib_ref: Thermodynamics.ClapeyronEquation.clausiusClapeyron
+      description: "IdealVapourAt: coexisting phases, positive temperature, pressure and gas constant, p(T) v_gas = RT and zero condensed volume. Log pressure is relative to fixed pRef."
+    - {constraint_id: clausius_clapeyron_R_lower, kind: affine_le, terms: {R: -1}, rhs: 0, strict: true}
+    - {constraint_id: clausius_clapeyron_pRef_lower, kind: affine_le, terms: {pRef: -1}, rhs: 0, strict: true}
+
+- morphism_id: raoult
+  label: "Partial pressure in an ideal equilibrium mixture"
+  domain_tag: thermodynamics
+  chemlib_modules: [Thermodynamics.IdealSolutionMixing]
+  chemlib_symbols:
+    - Thermodynamics.IdealSolutionMixing.raoultPressure_of_phaseEquilibrium
+    - Thermodynamics.IdealSolutionMixing.raoultPressure
+    - Thermodynamics.IdealSolutionMixing.moleFraction
+  inputs:
+    - {name: pStar, direction: in, quantity_kind: saturation_pressure, dimension: *dim_pressure, carrier: species_vector, bounds: *pos}
+    - {name: N, direction: in, quantity_kind: amount, dimension: *dim_amount, carrier: species_vector, bounds: *pos}
+    - {name: mu0, direction: in, quantity_kind: standard_chemical_potential, dimension: *dim_molar_energy, carrier: species_vector, bounds: *any}
+    - {name: p, direction: in, quantity_kind: partial_pressure, dimension: *dim_pressure, carrier: species_vector, bounds: *pos}
+    - {name: T, direction: in, quantity_kind: temperature, dimension: *dim_temperature, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: partial_pressure, direction: out, quantity_kind: partial_pressure, dimension: *dim_pressure, carrier: scalar, bounds: *pos}
+    - {name: mole_fraction, direction: out, quantity_kind: mole_fraction, dimension: *dim_one, carrier: scalar, bounds: *pos01}
+  parameters:
+    - {parameter: R, unit: J/(mol*K), basis: assumed, provenance: Thermodynamics.IdealSolutionMixing.raoultPressure_of_phaseEquilibrium, lower: 0}
+  constraints:
+    - constraint_id: raoult_premises
+      kind: theorem_assumption
+      chemlib_ref: Thermodynamics.IdealSolutionMixing.raoultPressure_of_phaseEquilibrium
+      description: "For each component i, positive amounts and pressures satisfy mu_i = mu0_i + RT log(p_i/pStar_i); report p_i and N_i/sum(N) for the selected component."
+    - {constraint_id: raoult_R_lower, kind: affine_le, terms: {R: -1}, rhs: 0, strict: true}
+
+- morphism_id: arrhenius_temperature_derivative
+  label: "Temperature derivative of a first-order Arrhenius rate"
+  domain_tag: kinetics
+  chemlib_modules: [Kinetics.ArrheniusLaw]
+  chemlib_symbols:
+    - Kinetics.ArrheniusLaw.arrhenius_hasDerivAt
+    - Kinetics.ArrheniusLaw.arrhenius
+  inputs:
+    - {name: temperature, direction: in, quantity_kind: temperature, dimension: *dim_temperature, carrier: scalar, bounds: *pos}
+    - {name: barrier, direction: in, quantity_kind: activation_barrier, dimension: *dim_molar_energy, carrier: scalar, bounds: *any}
+  outputs:
+    - {name: derivative, direction: out, quantity_kind: rate_temperature_slope, dimension: *dim_rate_slope, carrier: scalar, bounds: *any}
+  parameters:
+    - {parameter: A, unit: s^-1, basis: assumed, provenance: Kinetics.ArrheniusLaw.arrhenius_hasDerivAt, lower: 0}
+    - {parameter: R, unit: J/(mol*K), basis: assumed, provenance: Kinetics.ArrheniusLaw.arrhenius_hasDerivAt, lower: 0}
+  constraints:
+    - constraint_id: arrhenius_temperature_derivative_premises
+      kind: theorem_assumption
+      chemlib_ref: Kinetics.ArrheniusLaw.arrhenius_hasDerivAt
+      description: "Single elementary first-order step with temperature-independent molar barrier and prefactor. The derivative is k Ea/(RT²)."
+    - {constraint_id: arrhenius_temperature_derivative_A_lower, kind: affine_le, terms: {A: -1}, rhs: 0, strict: true}
+    - {constraint_id: arrhenius_temperature_derivative_R_lower, kind: affine_le, terms: {R: -1}, rhs: 0, strict: true}
+
+- morphism_id: collision_theory
+  label: "Threshold collision rate per molecule pair"
+  domain_tag: kinetics
+  chemlib_modules: [Kinetics.CollisionTheory]
+  chemlib_symbols:
+    - Kinetics.CollisionTheory.thresholdRateCoefficient_eq
+  inputs:
+    - {name: sigma, direction: in, quantity_kind: cross_section, dimension: *dim_area, carrier: scalar, bounds: *nonneg}
+    - {name: mu, direction: in, quantity_kind: reduced_mass, dimension: *dim_mass, carrier: scalar, bounds: *pos}
+    - {name: temperature, direction: in, quantity_kind: temperature, dimension: *dim_temperature, carrier: scalar, bounds: *pos}
+    - {name: Ea, direction: in, quantity_kind: energy, dimension: *dim_energy, carrier: scalar, bounds: *any}
+  outputs:
+    - {name: coefficient, direction: out, quantity_kind: collision_rate_coefficient, dimension: *dim_conductance, carrier: scalar, bounds: *nonneg}
+  parameters:
+    - {parameter: k, unit: J/K, basis: assumed, provenance: Kinetics.CollisionTheory.thresholdRateCoefficient_eq, lower: 0}
+  constraints:
+    - constraint_id: collision_theory_premises
+      kind: theorem_assumption
+      chemlib_ref: Kinetics.CollisionTheory.thresholdRateCoefficient_eq
+      description: "Maxwell relative speeds and a hard-sphere cross section. The theorem requires positive k,T,mu and permits either sign of the single-particle threshold energy."
+    - {constraint_id: collision_theory_k_lower, kind: affine_le, terms: {k: -1}, rhs: 0, strict: true}
+
+- morphism_id: tst_surface_rate
+  label: "Quasi-equilibrium surface rate in Eyring form"
+  domain_tag: kinetics
+  chemlib_modules: [Kinetics.TransitionStateTheory]
+  chemlib_symbols:
+    - Kinetics.TransitionStateTheory.surfaceRate_eq_eyring
+    - Kinetics.TransitionStateTheory.surfaceRate
+    - Kinetics.TransitionStateTheory.activationGibbs
+    - Kinetics.TransitionStateTheory.eyringRate
+  inputs:
+    - {name: temperature, direction: in, quantity_kind: temperature, dimension: *dim_temperature, carrier: scalar, bounds: *pos}
+    - {name: mass, direction: in, quantity_kind: mass, dimension: *dim_mass, carrier: scalar, bounds: *pos}
+    - {name: surface, direction: in, quantity_kind: population_weight, dimension: *dim_one, carrier: scalar, bounds: *pos}
+    - {name: reactant, direction: in, quantity_kind: population_weight, dimension: *dim_one, carrier: scalar, bounds: *pos}
+    - {name: qSurface, direction: in, quantity_kind: partition_weight, dimension: *dim_one, carrier: scalar, bounds: *pos}
+    - {name: qReactant, direction: in, quantity_kind: partition_weight, dimension: *dim_one, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: rate, direction: out, quantity_kind: rate_constant, dimension: *dim_rate, carrier: scalar, bounds: *nonneg}
+    - {name: barrier, direction: out, quantity_kind: activation_barrier, dimension: *dim_molar_energy, carrier: scalar, bounds: *any}
+  parameters:
+    - {parameter: trans, unit: '1', basis: assumed, provenance: Kinetics.TransitionStateTheory.surfaceRate_eq_eyring, lower: 0, upper: 1}
+    - {parameter: kB, unit: J/K, basis: assumed, provenance: Kinetics.TransitionStateTheory.surfaceRate_eq_eyring, lower: 0}
+    - {parameter: planck, unit: m^2*kg*s^-1, basis: assumed, provenance: Kinetics.TransitionStateTheory.surfaceRate_eq_eyring, lower: 0}
+    - {parameter: R, unit: J/(mol*K), basis: assumed, provenance: Kinetics.TransitionStateTheory.surfaceRate_eq_eyring, lower: 0}
+  constraints:
+    - constraint_id: tst_surface_rate_premises
+      kind: theorem_assumption
+      chemlib_ref: Kinetics.TransitionStateTheory.surfaceRate_eq_eyring
+      description: "Positive reactant and reduced partition weights, positive mass, Planck constant and thermal constants. Quasi-equilibrium requires surface*qReactant = reactant*qSurface. The transmission may vanish."
+    - {constraint_id: tst_surface_rate_kB_lower, kind: affine_le, terms: {kB: -1}, rhs: 0, strict: true}
+    - {constraint_id: tst_surface_rate_planck_lower, kind: affine_le, terms: {planck: -1}, rhs: 0, strict: true}
+    - {constraint_id: tst_surface_rate_R_lower, kind: affine_le, terms: {R: -1}, rhs: 0, strict: true}
+
+- morphism_id: smoluchowski
+  label: "Diffusion-limited capture by a perfectly absorbing sphere"
+  domain_tag: kinetics
+  chemlib_modules: [Kinetics.DiffusionControlled]
+  chemlib_symbols:
+    - Kinetics.DiffusionControlled.smoluchowski_rate
+    - Kinetics.DiffusionControlled.SteadyExterior
+    - Kinetics.DiffusionControlled.uptakeRate
+  inputs:
+    - {name: diffusivity, direction: in, quantity_kind: diffusivity, dimension: *dim_diffusivity, carrier: scalar, bounds: *pos}
+    - {name: radius, direction: in, quantity_kind: radius, dimension: *dim_length, carrier: scalar, bounds: *pos}
+    - {name: bulk, direction: in, quantity_kind: concentration, dimension: *dim_concentration, carrier: scalar, bounds: *pos}
+    - {name: c, direction: in, quantity_kind: concentration, dimension: *dim_concentration, carrier: radial_profile, bounds: *nonneg}
+    - {name: g, direction: in, quantity_kind: concentration_gradient, dimension: *dim_gradient, carrier: radial_profile, bounds: *any}
+  outputs:
+    - {name: conductance, direction: out, quantity_kind: mass_transfer_conductance, dimension: *dim_conductance, carrier: scalar, bounds: *pos}
+  constraints:
+    - constraint_id: smoluchowski_premises
+      kind: theorem_assumption
+      chemlib_ref: Kinetics.DiffusionControlled.smoluchowski_rate
+      description: "Positive radius and bulk concentration. On the exterior, g is the radial derivative of c, the derivative of r²g vanishes, and c tends to bulk. The absorbing boundary is c(radius) = 0."
+
+- morphism_id: nernst
+  label: "Reversible cell potential as a function of the activity quotient"
+  domain_tag: electrochemistry
+  chemlib_modules: [Electrochemistry.NernstEquation]
+  chemlib_symbols:
+    - Electrochemistry.NernstEquation.nernst_strictAntiOn
+    - Electrochemistry.NernstEquation.nernst
+  inputs:
+    - {name: Q, direction: in, quantity_kind: activity_ratio, dimension: *dim_one, carrier: scalar, bounds: *pos}
+    - {name: T, direction: in, quantity_kind: temperature, dimension: *dim_temperature, carrier: scalar, bounds: *pos}
+    - {name: E0, direction: in, quantity_kind: standard_potential, dimension: *dim_potential, carrier: scalar, bounds: *any}
+  outputs:
+    - {name: potential, direction: out, quantity_kind: equilibrium_potential, dimension: *dim_potential, carrier: scalar, bounds: *any}
+  parameters:
+    - {parameter: R, unit: J/(mol*K), basis: assumed, provenance: Electrochemistry.NernstEquation.nernst_strictAntiOn, lower: 0}
+    - {parameter: n, unit: '1', basis: assumed, provenance: Electrochemistry.NernstEquation.nernst_strictAntiOn, lower: 0}
+    - {parameter: F, unit: C/mol, basis: assumed, provenance: Electrochemistry.NernstEquation.nernst_strictAntiOn, lower: 0}
+  constraints:
+    - constraint_id: nernst_premises
+      kind: theorem_assumption
+      chemlib_ref: Electrochemistry.NernstEquation.nernst_strictAntiOn
+      description: "Q is the positive dimensionless reaction quotient. The monotonicity theorem assumes hRT: 0 < R*T and hnF: 0 < n*F. With a single varying activity of exponent one and unit background quotient, Q is that normalized activity."
+    - {constraint_id: nernst_R_lower, kind: affine_le, terms: {R: -1}, rhs: 0, strict: true}
+    - {constraint_id: nernst_n_lower, kind: affine_le, terms: {n: -1}, rhs: 0, strict: true}
+    - {constraint_id: nernst_F_lower, kind: affine_le, terms: {F: -1}, rhs: 0, strict: true}
+  monotone_edges:
+    - edge_id: nernst_strictAntiOn
+      source_port: Q
+      target_port: potential
+      varying_param: Q
+      fixed_parameters: {E0: E0, R: R, T: T, n: n, F: F}
+      comparison: fun_strictAntiOn
+      direction: decreasing
+      domain_kind: Ioi_zero
+      hypotheses: [{name: hRT, expr_kind: declared, target_var: T, discharge: declared_constraint}, {name: hnF, expr_kind: declared, target_var: F, discharge: declared_constraint}]
+      theorem_fqn: Electrochemistry.NernstEquation.nernst_strictAntiOn
+  obligations:
+    - obligation_id: nernst_strictAntiOn
+      theorem_name: catalog_nernst_strictAntiOn
+      tier: structural
+      kind: monotonicity
+      required_modules: [Electrochemistry.NernstEquation]
+      hint_tactics: [intro E0 R T n F hRT hnF, exact Chemlib.Electrochemistry.NernstEquation.nernst_strictAntiOn hRT hnF]
+      lean_statement:
+        node: LeanForall
+        binders:
+          - [E0, {node: LeanConst, fqn: Real}]
+          - [R, {node: LeanConst, fqn: Real}]
+          - [T, {node: LeanConst, fqn: Real}]
+          - [n, {node: LeanConst, fqn: Real}]
+          - [F, {node: LeanConst, fqn: Real}]
+          - [hRT, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanBinOp, op: '*', lhs: {node: LeanVar, name: R}, rhs: {node: LeanVar, name: T}}}]
+          - [hnF, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanBinOp, op: '*', lhs: {node: LeanVar, name: n}, rhs: {node: LeanVar, name: F}}}]
+        body: {node: LeanApp, fn: {node: LeanConst, fqn: StrictAntiOn}, args: [{node: LeanApp, fn: {node: LeanConst, fqn: Chemlib.Electrochemistry.NernstEquation.nernst}, args: [{node: LeanVar, name: E0}, {node: LeanVar, name: R}, {node: LeanVar, name: T}, {node: LeanVar, name: n}, {node: LeanVar, name: F}]}, {node: LeanApp, fn: {node: LeanConst, fqn: Set.Ioi}, args: [{node: LeanRat, p: 0}]}]}
+
+- morphism_id: tafel_slope
+  label: "Tafel slope per current decade"
+  domain_tag: electrochemistry
+  chemlib_modules: [Electrochemistry.TafelKinetics]
+  chemlib_symbols:
+    - Electrochemistry.TafelKinetics.tafelSlope_eq
+    - Electrochemistry.TafelKinetics.thermalFactor
+    - Electrochemistry.TafelKinetics.tafelSlope
+    - Electrochemistry.TafelKinetics.tafelSlope_strictMono_temperature
+  inputs:
+    - {name: temperature, direction: in, quantity_kind: temperature, dimension: *dim_temperature, carrier: scalar, bounds: *pos}
+    - {name: alpha, direction: in, quantity_kind: transfer_coefficient, dimension: *dim_one, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: slope, direction: out, quantity_kind: tafel_slope, dimension: *dim_potential, carrier: scalar, bounds: *pos}
+  parameters:
+    - {parameter: R, unit: J/(mol*K), basis: assumed, provenance: Electrochemistry.TafelKinetics.tafelSlope_eq, lower: 0}
+    - {parameter: F, unit: C/mol, basis: assumed, provenance: Electrochemistry.TafelKinetics.tafelSlope_eq, lower: 0}
+  constraints:
+    - constraint_id: tafel_slope_premises
+      kind: theorem_assumption
+      chemlib_ref: Electrochemistry.TafelKinetics.tafelSlope_eq
+      description: "Positive alpha, F, R and T. Single-electron, single-step anodic Tafel regime with negligible reverse branch."
+    - {constraint_id: tafel_slope_R_lower, kind: affine_le, terms: {R: -1}, rhs: 0, strict: true}
+    - {constraint_id: tafel_slope_F_lower, kind: affine_le, terms: {F: -1}, rhs: 0, strict: true}
+  monotone_edges:
+    - edge_id: tafelSlope_strictMono_temperature
+      source_port: temperature
+      target_port: slope
+      varying_param: T
+      fixed_parameters: {alpha: alpha, R: R, F: F}
+      comparison: pointwise_lt
+      direction: increasing
+      domain_kind: Ioi_zero
+      hypotheses: [{name: ha, expr_kind: pos, target_var: alpha, discharge: port_bound}, {name: hF, expr_kind: pos, target_var: F, discharge: declared_constraint}, {name: hR, expr_kind: pos, target_var: R, discharge: declared_constraint}, {name: hT1, expr_kind: pos, target_var: temperature, discharge: port_bound}, {name: hT, expr_kind: lt, target_var: temperature, discharge: parent_discharged}]
+      theorem_fqn: Electrochemistry.TafelKinetics.tafelSlope_strictMono_temperature
+  obligations:
+    - obligation_id: tafelSlope_strictMono_temperature
+      theorem_name: catalog_tafelSlope_strictMono_temperature
+      tier: structural
+      kind: monotonicity
+      required_modules: [Electrochemistry.TafelKinetics]
+      hint_tactics: [intro alpha F R halpha hF hR u hu v hv huv, exact Chemlib.Electrochemistry.TafelKinetics.tafelSlope_strictMono_temperature halpha hF hR hu huv]
+      lean_statement:
+        node: LeanForall
+        binders:
+          - [alpha, {node: LeanConst, fqn: Real}]
+          - [F, {node: LeanConst, fqn: Real}]
+          - [R, {node: LeanConst, fqn: Real}]
+          - [halpha, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: alpha}}]
+          - [hF, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: F}}]
+          - [hR, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: R}}]
+        body: {node: LeanApp, fn: {node: LeanConst, fqn: StrictMonoOn}, args: [{node: LeanLam, binders: [[T, {node: LeanConst, fqn: Real}]], body: {node: LeanApp, fn: {node: LeanConst, fqn: Chemlib.Electrochemistry.TafelKinetics.tafelSlope}, args: [{node: LeanVar, name: alpha}, {node: LeanApp, fn: {node: LeanConst, fqn: Chemlib.Electrochemistry.TafelKinetics.thermalFactor}, args: [{node: LeanVar, name: F}, {node: LeanVar, name: R}, {node: LeanVar, name: T}]}]}}, {node: LeanApp, fn: {node: LeanConst, fqn: Set.Ioi}, args: [{node: LeanRat, p: 0}]}]}
+
+- morphism_id: marcus_barrier
+  label: "Equal-curvature Marcus activation barrier"
+  domain_tag: electrochemistry
+  chemlib_modules: [Electrochemistry.Marcus]
+  chemlib_symbols:
+    - Electrochemistry.Marcus.marcusBarrier_from_parabolas
+    - Electrochemistry.Marcus.marcusBarrier
+    - Electrochemistry.Marcus.reorgEnergy
+  inputs:
+    - {name: qR, direction: in, quantity_kind: coordinate, dimension: *dim_length, carrier: scalar, bounds: *any}
+    - {name: qP, direction: in, quantity_kind: coordinate, dimension: *dim_length, carrier: scalar, bounds: *any}
+    - {name: dG0, direction: in, quantity_kind: reaction_gibbs, dimension: *dim_molar_energy, carrier: scalar, bounds: *any}
+  outputs:
+    - {name: barrier, direction: out, quantity_kind: activation_barrier, dimension: *dim_molar_energy, carrier: scalar, bounds: *nonneg}
+    - {name: lambda, direction: out, quantity_kind: reorganization_energy, dimension: *dim_molar_energy, carrier: scalar, bounds: *pos}
+  parameters:
+    - {parameter: k, unit: kg*s^-2*mol^-1, basis: assumed, provenance: Electrochemistry.Marcus.marcusBarrier_from_parabolas, lower: 0}
+  constraints:
+    - constraint_id: marcus_barrier_premises
+      kind: theorem_assumption
+      chemlib_ref: Electrochemistry.Marcus.marcusBarrier_from_parabolas
+      description: "The two parabolas share a positive molar force constant; their minima qR and qP are distinct."
+    - {constraint_id: marcus_barrier_k_lower, kind: affine_le, terms: {k: -1}, rhs: 0, strict: true}
+
+- morphism_id: debye_huckel
+  label: "Debye–Hückel mean ionic activity coefficient"
+  domain_tag: electrochemistry
+  chemlib_modules: [Electrochemistry.DebyeHuckelActivity]
+  chemlib_symbols:
+    - Electrochemistry.DebyeHuckelActivity.log_meanActivity
+    - Electrochemistry.DebyeHuckelActivity.meanActivity
+  inputs:
+    - {name: I, direction: in, quantity_kind: ionic_strength, dimension: *dim_concentration, carrier: scalar, bounds: *nonneg}
+    - {name: zp, direction: in, quantity_kind: ionic_valence, dimension: *dim_one, carrier: scalar, bounds: *pos}
+    - {name: zm, direction: in, quantity_kind: ionic_valence, dimension: *dim_one, carrier: scalar, bounds: *neg}
+    - {name: np, direction: in, quantity_kind: stoichiometric_count, dimension: *dim_one, carrier: scalar, bounds: *pos}
+    - {name: nm, direction: in, quantity_kind: stoichiometric_count, dimension: *dim_one, carrier: scalar, bounds: *pos}
+    - {name: gp, direction: in, quantity_kind: activity_coefficient, dimension: *dim_one, carrier: scalar, bounds: *pos}
+    - {name: gm, direction: in, quantity_kind: activity_coefficient, dimension: *dim_one, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: log_gamma, direction: out, quantity_kind: log_activity_coefficient, dimension: *dim_one, carrier: scalar, bounds: *any}
+  parameters:
+    - {parameter: A, unit: m^3/2*mol^-1/2, basis: assumed, provenance: Electrochemistry.DebyeHuckelActivity.log_meanActivity}
+  constraints:
+    - constraint_id: debye_huckel_premises
+      kind: theorem_assumption
+      chemlib_ref: Electrochemistry.DebyeHuckelActivity.log_meanActivity
+      description: "Electroneutrality np*zp + nm*zm = 0 and both single-ion limiting laws log(g_i) = -A*z_i²*sqrt(I). Dilute continuum electrolyte with point ions."
+
+- morphism_id: langmuir_pressure
+  label: "Single-site adsorption at a specified partial pressure"
+  domain_tag: surface_and_catalysis
+  chemlib_modules: [SurfaceAndCatalysis.LangmuirIsotherm]
+  chemlib_symbols:
+    - SurfaceAndCatalysis.LangmuirIsotherm.coverage_eq_of_site_balance
+    - SurfaceAndCatalysis.LangmuirIsotherm.coverage
+    - SurfaceAndCatalysis.LangmuirIsotherm.langmuirK
+  inputs:
+    - {name: p, direction: in, quantity_kind: partial_pressure, dimension: *dim_pressure, carrier: scalar, bounds: *pos}
+    - {name: ka, direction: in, quantity_kind: adsorption_rate, dimension: *dim_adsorption, carrier: scalar, bounds: *pos}
+    - {name: kd, direction: in, quantity_kind: rate_constant, dimension: *dim_rate, carrier: scalar, bounds: *pos}
+    - {name: thetaV, direction: in, quantity_kind: vacant_fraction, dimension: *dim_one, carrier: scalar, bounds: *open01}
+  outputs:
+    - {name: coverage, direction: out, quantity_kind: coverage, dimension: *dim_one, carrier: scalar, bounds: *open01}
+    - {name: K, direction: out, quantity_kind: pressure_affinity, dimension: *dim_inv_pressure, carrier: scalar, bounds: *pos}
+  constraints:
+    - constraint_id: langmuir_pressure_premises
+      kind: theorem_assumption
+      chemlib_ref: SurfaceAndCatalysis.LangmuirIsotherm.coverage_eq_of_site_balance
+      description: "At equilibrium theta + thetaV = 1 and ka*p*thetaV = kd*theta, with kd nonzero. K = ka/kd has units of inverse pressure."
+    - {constraint_id: site_balance, kind: affine_eq, terms: {coverage: 1, thetaV: 1}, rhs: 1}
+
+- morphism_id: surface_apparent_energy
+  label: "Apparent activation energy with Langmuir adsorption"
+  domain_tag: surface_and_catalysis
+  chemlib_modules: [SurfaceAndCatalysis.ArrheniusLaw]
+  chemlib_symbols:
+    - SurfaceAndCatalysis.ArrheniusLaw.apparentEnergy_eq
+    - SurfaceAndCatalysis.ArrheniusLaw.apparentEnergy
+  inputs:
+    - {name: temperature, direction: in, quantity_kind: temperature, dimension: *dim_temperature, carrier: scalar, bounds: *pos}
+    - {name: p, direction: in, quantity_kind: partial_pressure, dimension: *dim_pressure, carrier: scalar, bounds: *pos}
+    - {name: Ea, direction: in, quantity_kind: activation_barrier, dimension: *dim_molar_energy, carrier: scalar, bounds: *any}
+    - {name: Hads, direction: in, quantity_kind: adsorption_enthalpy, dimension: *dim_molar_energy, carrier: scalar, bounds: *any}
+  outputs:
+    - {name: apparent_energy, direction: out, quantity_kind: activation_barrier, dimension: *dim_molar_energy, carrier: scalar, bounds: *any}
+  parameters:
+    - {parameter: A, unit: s^-1, basis: assumed, provenance: SurfaceAndCatalysis.ArrheniusLaw.apparentEnergy_eq, lower: 0}
+    - {parameter: B, unit: m*kg^-1*s^2, basis: assumed, provenance: SurfaceAndCatalysis.ArrheniusLaw.apparentEnergy_eq, lower: 0}
+    - {parameter: R, unit: J/(mol*K), basis: assumed, provenance: SurfaceAndCatalysis.ArrheniusLaw.apparentEnergy_eq, lower: 0}
+  constraints:
+    - constraint_id: surface_apparent_energy_premises
+      kind: theorem_assumption
+      chemlib_ref: SurfaceAndCatalysis.ArrheniusLaw.apparentEnergy_eq
+      description: "Temperature-dependent single-site adsorption equilibrium at positive pressure, temperature, gas constant and prefactors. Apparent energy is Ea + (1 - theta) Hads."
+    - {constraint_id: surface_apparent_energy_A_lower, kind: affine_le, terms: {A: -1}, rhs: 0, strict: true}
+    - {constraint_id: surface_apparent_energy_B_lower, kind: affine_le, terms: {B: -1}, rhs: 0, strict: true}
+    - {constraint_id: surface_apparent_energy_R_lower, kind: affine_le, terms: {R: -1}, rhs: 0, strict: true}
+
+- morphism_id: fowler_guggenheim
+  label: "Fowler–Guggenheim log activity and monotonicity criterion"
+  domain_tag: surface_and_catalysis
+  chemlib_modules: [SurfaceAndCatalysis.FowlerGuggenheim]
+  chemlib_symbols:
+    - SurfaceAndCatalysis.FowlerGuggenheim.strictMonoOn_iff
+    - SurfaceAndCatalysis.FowlerGuggenheim.logActivity
+  inputs:
+    - {name: coverage, direction: in, quantity_kind: coverage, dimension: *dim_one, carrier: scalar, bounds: *open01}
+    - {name: a, direction: in, quantity_kind: interaction_parameter, dimension: *dim_one, carrier: scalar, bounds: *any}
+  outputs:
+    - {name: log_activity, direction: out, quantity_kind: log_activity, dimension: *dim_one, carrier: scalar, bounds: *any}
+  constraints:
+    - constraint_id: fowler_guggenheim_premises
+      kind: theorem_assumption
+      chemlib_ref: SurfaceAndCatalysis.FowlerGuggenheim.strictMonoOn_iff
+      description: "For a = W/(kB T), log activity is strictly increasing on the open unit interval exactly when a >= -4."
+  monotone_edges:
+    - edge_id: strictMonoOn_iff
+      source_port: coverage
+      target_port: log_activity
+      varying_param: x
+      fixed_parameters: {a: a}
+      comparison: fun_strictMonoOn
+      direction: increasing
+      domain_kind: Ioo_zero_one
+      hypotheses: []
+      theorem_fqn: SurfaceAndCatalysis.FowlerGuggenheim.strictMonoOn_iff
+      chainable: false
+      not_chainable_reason: iff_characterization
+
+- morphism_id: fick_film_law
+  label: "Steady Fick flux through a planar film"
+  domain_tag: chemical_engineering
+  chemlib_modules: [ChemicalEngineering.FickDiffusion]
+  chemlib_symbols:
+    - ChemicalEngineering.FickDiffusion.filmLaw_of_slab
+  inputs:
+    - {name: diffusivity, direction: in, quantity_kind: diffusivity, dimension: *dim_diffusivity, carrier: scalar, bounds: *pos}
+    - {name: L, direction: in, quantity_kind: thickness, dimension: *dim_length, carrier: scalar, bounds: *pos}
+    - {name: left, direction: in, quantity_kind: concentration, dimension: *dim_concentration, carrier: scalar, bounds: *nonneg}
+    - {name: right, direction: in, quantity_kind: concentration, dimension: *dim_concentration, carrier: scalar, bounds: *nonneg}
+    - {name: x, direction: in, quantity_kind: coordinate, dimension: *dim_length, carrier: scalar, bounds: *nonneg}
+    - {name: c, direction: in, quantity_kind: concentration, dimension: *dim_concentration, carrier: slab_profile, bounds: *nonneg}
+    - {name: J, direction: in, quantity_kind: molar_flux, dimension: *dim_flux, carrier: slab_profile, bounds: *any}
+  outputs:
+    - {name: flux, direction: out, quantity_kind: molar_flux, dimension: *dim_flux, carrier: scalar, bounds: *any}
+  constraints:
+    - constraint_id: fick_film_law_premises
+      kind: theorem_assumption
+      chemlib_ref: ChemicalEngineering.FickDiffusion.filmLaw_of_slab
+      description: "One-dimensional film with constant D > 0, L > 0, endpoint concentrations left and right, continuous c and J, Fick diffusion and steady flux. Position lies in [0,L]."
+    - {constraint_id: in_slab, kind: affine_le, terms: {x: 1, L: -1}}
+
+- morphism_id: henry
+  label: "Henry pressure at gas–liquid equilibrium"
+  domain_tag: chemical_engineering
+  chemlib_modules: [ChemicalEngineering.HenryLaw]
+  chemlib_symbols:
+    - ChemicalEngineering.HenryLaw.pressure_eq_henry_mul_activity
+    - ChemicalEngineering.HenryLaw.henryConstant
+  inputs:
+    - {name: activity, direction: in, quantity_kind: activity_ratio, dimension: *dim_one, carrier: scalar, bounds: *pos}
+    - {name: temperature, direction: in, quantity_kind: temperature, dimension: *dim_temperature, carrier: scalar, bounds: *pos}
+    - {name: gas, direction: in, quantity_kind: standard_chemical_potential, dimension: *dim_molar_energy, carrier: scalar, bounds: *any}
+    - {name: liq, direction: in, quantity_kind: standard_chemical_potential, dimension: *dim_molar_energy, carrier: scalar, bounds: *any}
+  outputs:
+    - {name: pressure, direction: out, quantity_kind: partial_pressure, dimension: *dim_pressure, carrier: scalar, bounds: *pos}
+    - {name: H, direction: out, quantity_kind: henry_constant, dimension: *dim_pressure, carrier: scalar, bounds: *pos}
+  parameters:
+    - {parameter: R, unit: J/(mol*K), basis: assumed, provenance: ChemicalEngineering.HenryLaw.pressure_eq_henry_mul_activity, lower: 0}
+    - {parameter: pRef, unit: Pa, basis: assumed, provenance: ChemicalEngineering.HenryLaw.pressure_eq_henry_mul_activity, lower: 0}
+  constraints:
+    - constraint_id: henry_premises
+      kind: theorem_assumption
+      chemlib_ref: ChemicalEngineering.HenryLaw.pressure_eq_henry_mul_activity
+      description: "Dilute standard state, positive R,T,pRef,p and activity. Equality of gas and liquid chemical potentials implies p = H*activity."
+    - {constraint_id: henry_R_lower, kind: affine_le, terms: {R: -1}, rhs: 0, strict: true}
+    - {constraint_id: henry_pRef_lower, kind: affine_le, terms: {pRef: -1}, rhs: 0, strict: true}
+
+- morphism_id: exchanger_lmtd
+  label: "Countercurrent heat-exchanger duty"
+  domain_tag: chemical_engineering
+  chemlib_modules: [ChemicalEngineering.HeatExchangerLMTD]
+  chemlib_symbols:
+    - ChemicalEngineering.HeatExchangerLMTD.countercurrent_duty_eq_UA_logMean
+  inputs:
+    - {name: A, direction: in, quantity_kind: area, dimension: *dim_area, carrier: scalar, bounds: *pos}
+    - {name: Ch, direction: in, quantity_kind: heat_capacity_rate, dimension: *dim_capacity_rate, carrier: scalar, bounds: *pos}
+    - {name: Cc, direction: in, quantity_kind: heat_capacity_rate, dimension: *dim_capacity_rate, carrier: scalar, bounds: *pos}
+    - {name: Th, direction: in, quantity_kind: temperature, dimension: *dim_temperature, carrier: area_profile, bounds: *pos}
+    - {name: Tc, direction: in, quantity_kind: temperature, dimension: *dim_temperature, carrier: area_profile, bounds: *pos}
+  outputs:
+    - {name: duty, direction: out, quantity_kind: heat_duty, dimension: *dim_power, carrier: scalar, bounds: *pos}
+  parameters:
+    - {parameter: U, unit: kg*s^-3*K^-1, basis: assumed, provenance: ChemicalEngineering.HeatExchangerLMTD.countercurrent_duty_eq_UA_logMean, lower: 0}
+  constraints:
+    - constraint_id: exchanger_lmtd_premises
+      kind: theorem_assumption
+      chemlib_ref: ChemicalEngineering.HeatExchangerLMTD.countercurrent_duty_eq_UA_logMean
+      description: "CountercurrentBalance: positive U, Ch, Cc and A, hot and cold balance ODEs, and positive local temperature difference. Heat capacity rates and U are constant."
+    - {constraint_id: exchanger_lmtd_U_lower, kind: affine_le, terms: {U: -1}, rhs: 0, strict: true}
+
+- morphism_id: einstein_radiation
+  label: "Equilibrium spectral energy density per hertz"
+  domain_tag: spectroscopy_and_photochemistry
+  chemlib_modules: [SpectroscopyAndPhotochemistry.EinsteinCoefficients]
+  chemlib_symbols:
+    - SpectroscopyAndPhotochemistry.EinsteinCoefficients.equilibrium_density
+  inputs:
+    - {name: temperature, direction: in, quantity_kind: temperature, dimension: *dim_temperature, carrier: scalar, bounds: *pos}
+    - {name: nu, direction: in, quantity_kind: frequency, dimension: *dim_rate, carrier: scalar, bounds: *pos}
+    - {name: g1, direction: in, quantity_kind: degeneracy, dimension: *dim_one, carrier: scalar, bounds: *pos}
+    - {name: g2, direction: in, quantity_kind: degeneracy, dimension: *dim_one, carrier: scalar, bounds: *pos}
+    - {name: A21, direction: in, quantity_kind: transition_rate, dimension: *dim_rate, carrier: scalar, bounds: *nonneg}
+    - {name: B12, direction: in, quantity_kind: stimulated_coefficient, dimension: *dim_einstein_b, carrier: scalar, bounds: *nonneg}
+    - {name: B21, direction: in, quantity_kind: stimulated_coefficient, dimension: *dim_einstein_b, carrier: scalar, bounds: *nonneg}
+  outputs:
+    - {name: density, direction: out, quantity_kind: spectral_energy_density, dimension: *dim_spectral_density, carrier: scalar, bounds: *nonneg}
+  parameters:
+    - {parameter: h, unit: m^2*kg*s^-1, basis: assumed, provenance: SpectroscopyAndPhotochemistry.EinsteinCoefficients.equilibrium_density, lower: 0}
+    - {parameter: kB, unit: J/K, basis: assumed, provenance: SpectroscopyAndPhotochemistry.EinsteinCoefficients.equilibrium_density, lower: 0}
+    - {parameter: c, unit: m*s^-1, basis: assumed, provenance: SpectroscopyAndPhotochemistry.EinsteinCoefficients.equilibrium_density, lower: 0}
+  constraints:
+    - constraint_id: einstein_radiation_premises
+      kind: theorem_assumption
+      chemlib_ref: SpectroscopyAndPhotochemistry.EinsteinCoefficients.equilibrium_density
+      description: "Two-level equilibrium with a populated lower state, Boltzmann population ratio and balanced absorption plus spontaneous and stimulated emission. g1 B12 exp(h nu/kBT) differs from g2 B21."
+    - {constraint_id: einstein_radiation_h_lower, kind: affine_le, terms: {h: -1}, rhs: 0, strict: true}
+    - {constraint_id: einstein_radiation_kB_lower, kind: affine_le, terms: {kB: -1}, rhs: 0, strict: true}
+    - {constraint_id: einstein_radiation_c_lower, kind: affine_le, terms: {c: -1}, rhs: 0, strict: true}
+
+- morphism_id: soleillet_perrin
+  label: "Limiting anisotropy of two fixed transition dipoles"
+  domain_tag: spectroscopy_and_photochemistry
+  chemlib_modules: [SpectroscopyAndPhotochemistry.FluorescenceAnisotropy]
+  chemlib_symbols:
+    - SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.soleillet_perrin
+    - SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.limitingAnisotropy
+  inputs:
+    - {name: beta, direction: in, quantity_kind: angle, dimension: *dim_one, carrier: scalar, bounds: *any}
+  outputs:
+    - {name: r0, direction: out, quantity_kind: anisotropy, dimension: *dim_one, carrier: scalar, bounds: *r0}
+  constraints:
+    - constraint_id: soleillet_perrin_premises
+      kind: theorem_assumption
+      chemlib_ref: SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.soleillet_perrin
+      description: "Photoselection with no rotational relaxation. For any dipole angle in radians, r0 = (3 cos²(beta) - 1)/5."
+
+- morphism_id: perrin
+  label: "Perrin steady-state fluorescence anisotropy"
+  domain_tag: spectroscopy_and_photochemistry
+  chemlib_modules: [SpectroscopyAndPhotochemistry.FluorescenceAnisotropy]
+  chemlib_symbols:
+    - SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.perrin_equation
+    - SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.steadyState
+    - SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.decay
+  inputs:
+    - {name: r0, direction: in, quantity_kind: anisotropy, dimension: *dim_one, carrier: scalar, bounds: *r0}
+    - {name: tau, direction: in, quantity_kind: lifetime, dimension: *dim_time, carrier: scalar, bounds: *pos}
+    - {name: theta, direction: in, quantity_kind: correlation_time, dimension: *dim_time, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: anisotropy, direction: out, quantity_kind: anisotropy, dimension: *dim_one, carrier: scalar, bounds: *r0}
+  parameters:
+    - {parameter: I0, unit: cd, basis: assumed, provenance: SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.perrin_equation, lower: 0}
+  constraints:
+    - constraint_id: perrin_premises
+      kind: theorem_assumption
+      chemlib_ref: SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.perrin_equation
+      description: "Single exponential intensity and anisotropy decays with a common positive intensity scale (chosen here in cd), lifetime tau and rotational correlation time theta. The intensity scale cancels."
+    - {constraint_id: perrin_I0_lower, kind: affine_le, terms: {I0: -1}, rhs: 0, strict: true}
+
+- morphism_id: rotational_spacing
+  label: "Energy spacing of adjacent rigid-rotor lines"
+  domain_tag: spectroscopy_and_photochemistry
+  chemlib_modules: [SpectroscopyAndPhotochemistry.RotationalSpectrum]
+  chemlib_symbols:
+    - SpectroscopyAndPhotochemistry.RotationalSpectrum.lines_equally_spaced
+    - SpectroscopyAndPhotochemistry.RotationalSpectrum.lineSpacing
+    - SpectroscopyAndPhotochemistry.RotationalSpectrum.linePosition
+  inputs:
+    - {name: B, direction: in, quantity_kind: rotational_constant, dimension: *dim_energy, carrier: scalar, bounds: *pos}
+    - {name: J, direction: in, quantity_kind: quantum_number, dimension: *dim_one, carrier: scalar, bounds: *nonneg}
+  outputs:
+    - {name: spacing, direction: out, quantity_kind: line_spacing, dimension: *dim_energy, carrier: scalar, bounds: *pos}
+  constraints:
+    - constraint_id: rotational_spacing_premises
+      kind: theorem_assumption
+      chemlib_ref: SpectroscopyAndPhotochemistry.RotationalSpectrum.lines_equally_spaced
+      description: "Rigid rotor with adjacent J to J+1 transitions. B and line positions are energies; spacing = 2B."
+
+- morphism_id: equipartition_crystal
+  label: "Classical crystal heat capacity"
+  domain_tag: statistical_mechanics
+  chemlib_modules: [StatisticalMechanics.Equipartition]
+  chemlib_symbols:
+    - StatisticalMechanics.Equipartition.dulongPetit
+    - StatisticalMechanics.Equipartition.crystalMeanEnergy
+  inputs:
+    - {name: N, direction: in, quantity_kind: atom_count, dimension: *dim_one, carrier: scalar, bounds: *nonneg}
+    - {name: T, direction: in, quantity_kind: temperature, dimension: *dim_temperature, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: capacity, direction: out, quantity_kind: heat_capacity, dimension: *dim_entropy, carrier: scalar, bounds: *nonneg}
+  parameters:
+    - {parameter: k, unit: J/K, basis: assumed, provenance: StatisticalMechanics.Equipartition.dulongPetit, lower: 0}
+  constraints:
+    - constraint_id: equipartition_crystal_premises
+      kind: theorem_assumption
+      chemlib_ref: StatisticalMechanics.Equipartition.dulongPetit
+      description: "N is a natural atom count. In the classical harmonic crystal with three spatial directions per atom, heat capacity is 3Nk."
+    - {constraint_id: equipartition_crystal_k_lower, kind: affine_le, terms: {k: -1}, rhs: 0, strict: true}
+
+- morphism_id: random_walk_diffusion
+  label: "One-dimensional random-walk mean square displacement"
+  domain_tag: statistical_mechanics
+  chemlib_modules: [StatisticalMechanics.RandomWalkDiffusion]
+  chemlib_symbols:
+    - StatisticalMechanics.RandomWalkDiffusion.meanSquareDisplacement_time
+    - StatisticalMechanics.RandomWalkDiffusion.diffusivity
+  inputs:
+    - {name: a, direction: in, quantity_kind: step_length, dimension: *dim_length, carrier: scalar, bounds: *pos}
+    - {name: tau, direction: in, quantity_kind: step_time, dimension: *dim_time, carrier: scalar, bounds: *pos}
+    - {name: n, direction: in, quantity_kind: step_count, dimension: *dim_one, carrier: scalar, bounds: *nonneg}
+  outputs:
+    - {name: msd, direction: out, quantity_kind: mean_square_displacement, dimension: *dim_area, carrier: scalar, bounds: *nonneg}
+    - {name: diffusivity, direction: out, quantity_kind: diffusivity, dimension: *dim_diffusivity, carrier: scalar, bounds: *pos}
+  constraints:
+    - constraint_id: random_walk_diffusion_premises
+      kind: theorem_assumption
+      chemlib_ref: StatisticalMechanics.RandomWalkDiffusion.meanSquareDisplacement_time
+      description: "A natural number n of unbiased independent steps of length a, with step time tau > 0. Elapsed time is n*tau and D = a²/(2*tau)."
+
+- morphism_id: stokes_einstein
+  label: "Translational diffusion of a no-slip sphere"
+  domain_tag: polymer_and_soft_matter
+  chemlib_modules: [PolymerAndSoftMatter.StokesEinstein]
+  chemlib_symbols:
+    - PolymerAndSoftMatter.StokesEinstein.stokesEinstein
+    - PolymerAndSoftMatter.StokesEinstein.diffusionCoefficient
+    - PolymerAndSoftMatter.StokesEinstein.diffusion_strictAnti_viscosity
+    - PolymerAndSoftMatter.StokesEinstein.diffusionCoefficient_pos
+  inputs:
+    - {name: viscosity, direction: in, quantity_kind: viscosity, dimension: *dim_viscosity, carrier: scalar, bounds: *pos}
+    - {name: temperature, direction: in, quantity_kind: temperature, dimension: *dim_temperature, carrier: scalar, bounds: *pos}
+    - {name: radius, direction: in, quantity_kind: radius, dimension: *dim_length, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: diffusivity, direction: out, quantity_kind: diffusivity, dimension: *dim_diffusivity, carrier: scalar, bounds: *pos}
+  parameters:
+    - {parameter: k, unit: J/K, basis: assumed, provenance: PolymerAndSoftMatter.StokesEinstein.stokesEinstein, lower: 0}
+    - {parameter: kappa, unit: kg*s^-2, basis: assumed, provenance: PolymerAndSoftMatter.StokesEinstein.stokesEinstein, lower: 0}
+  constraints:
+    - constraint_id: stokes_einstein_premises
+      kind: theorem_assumption
+      chemlib_ref: PolymerAndSoftMatter.StokesEinstein.stokesEinstein
+      description: "The Stokes–Einstein identity assumes only positive kappa. The positive physical interface also supplies k,T,eta,a > 0 for positive diffusivity and strict decrease with viscosity."
+    - {constraint_id: stokes_einstein_k_lower, kind: affine_le, terms: {k: -1}, rhs: 0, strict: true}
+    - {constraint_id: stokes_einstein_kappa_lower, kind: affine_le, terms: {kappa: -1}, rhs: 0, strict: true}
+  monotone_edges:
+    - edge_id: diffusion_strictAnti_viscosity
+      source_port: viscosity
+      target_port: diffusivity
+      varying_param: eta
+      fixed_parameters: {k: k, T: temperature, a: radius, kappa: kappa}
+      comparison: pointwise_lt
+      direction: decreasing
+      domain_kind: Ioi_zero
+      hypotheses: [{name: hk, expr_kind: pos, target_var: k, discharge: declared_constraint}, {name: hT, expr_kind: pos, target_var: temperature, discharge: port_bound}, {name: ha, expr_kind: pos, target_var: radius, discharge: port_bound}, {name: h1, expr_kind: pos, target_var: viscosity, discharge: port_bound}, {name: h, expr_kind: lt, target_var: viscosity, discharge: parent_discharged}, {name: hkappa, expr_kind: pos, target_var: kappa, discharge: declared_constraint}]
+      theorem_fqn: PolymerAndSoftMatter.StokesEinstein.diffusion_strictAnti_viscosity
+      codomain_kind: Ioi_zero
+      codomain_lemma_fqn: PolymerAndSoftMatter.StokesEinstein.diffusionCoefficient_pos
+  obligations:
+    - obligation_id: diffusion_strictAnti_viscosity
+      theorem_name: catalog_diffusion_strictAnti_viscosity
+      tier: structural
+      kind: monotonicity
+      required_modules: [PolymerAndSoftMatter.StokesEinstein]
+      hint_tactics: [intro k T a kappa hk hT ha hkappa u hu v hv huv, exact Chemlib.PolymerAndSoftMatter.StokesEinstein.diffusion_strictAnti_viscosity hk hT ha hu huv hkappa]
+      lean_statement:
+        node: LeanForall
+        binders:
+          - [k, {node: LeanConst, fqn: Real}]
+          - [T, {node: LeanConst, fqn: Real}]
+          - [a, {node: LeanConst, fqn: Real}]
+          - [kappa, {node: LeanConst, fqn: Real}]
+          - [hk, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: k}}]
+          - [hT, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: T}}]
+          - [ha, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: a}}]
+          - [hkappa, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: kappa}}]
+        body: {node: LeanApp, fn: {node: LeanConst, fqn: StrictAntiOn}, args: [{node: LeanLam, binders: [[eta, {node: LeanConst, fqn: Real}]], body: {node: LeanApp, fn: {node: LeanConst, fqn: Chemlib.PolymerAndSoftMatter.StokesEinstein.diffusionCoefficient}, args: [{node: LeanVar, name: k}, {node: LeanVar, name: T}, {node: LeanVar, name: eta}, {node: LeanVar, name: a}, {node: LeanVar, name: kappa}]}}, {node: LeanApp, fn: {node: LeanConst, fqn: Set.Ioi}, args: [{node: LeanRat, p: 0}]}]}
+
+- morphism_id: flory_huggins
+  label: "Flory–Huggins spinodal stability criterion"
+  domain_tag: polymer_and_soft_matter
+  chemlib_modules: [PolymerAndSoftMatter.FloryHuggins]
+  chemlib_symbols:
+    - PolymerAndSoftMatter.FloryHuggins.fhDeriv2_nonneg_iff
+    - PolymerAndSoftMatter.FloryHuggins.chiSpinodal
+    - PolymerAndSoftMatter.FloryHuggins.mixingFreeEnergyDeriv2
+  inputs:
+    - {name: N, direction: in, quantity_kind: chain_length, dimension: *dim_one, carrier: scalar, bounds: *pos}
+    - {name: chi, direction: in, quantity_kind: mixing_parameter, dimension: *dim_one, carrier: scalar, bounds: *any}
+    - {name: phi, direction: in, quantity_kind: volume_fraction, dimension: *dim_one, carrier: scalar, bounds: *open01}
+  outputs:
+    - {name: curvature, direction: out, quantity_kind: curvature, dimension: *dim_one, carrier: scalar, bounds: *any}
+    - {name: spinodal, direction: out, quantity_kind: spinodal_parameter, dimension: *dim_one, carrier: scalar, bounds: *pos}
+  constraints:
+    - constraint_id: flory_huggins_premises
+      kind: theorem_assumption
+      chemlib_ref: PolymerAndSoftMatter.FloryHuggins.fhDeriv2_nonneg_iff
+      description: "Dimensionless free energy per lattice site. In the physical interior with positive chain length, nonnegative curvature is equivalent to chi at or below the spinodal."
+
+- morphism_id: daughter_peak
+  label: "Time of maximum daughter abundance"
+  domain_tag: nuclear_and_radiochemistry
+  chemlib_modules: [NuclearAndRadiochemistry.DecayChains]
+  chemlib_symbols:
+    - NuclearAndRadiochemistry.DecayChains.daughterPeakTime_pos
+    - NuclearAndRadiochemistry.DecayChains.daughterPeakTime
+  inputs:
+    - {name: l1, direction: in, quantity_kind: decay_constant, dimension: *dim_rate, carrier: scalar, bounds: *pos}
+    - {name: l2, direction: in, quantity_kind: decay_constant, dimension: *dim_rate, carrier: scalar, bounds: *pos}
+    - {name: N10, direction: in, quantity_kind: amount, dimension: *dim_amount, carrier: scalar, bounds: *pos}
+    - {name: N20, direction: in, quantity_kind: amount, dimension: *dim_amount, carrier: scalar, bounds: *zero}
+  outputs:
+    - {name: time, direction: out, quantity_kind: peak_time, dimension: *dim_time, carrier: scalar, bounds: *pos}
+  constraints:
+    - constraint_id: daughter_peak_premises
+      kind: theorem_assumption
+      chemlib_ref: NuclearAndRadiochemistry.DecayChains.daughterPeakTime_pos
+      description: "Closed unbranched two-member decay chain initially containing only parent. Decay constants must be distinct and positive."
+
+- morphism_id: radiocarbon_half_life
+  label: "Age at half the initial radiocarbon activity"
+  domain_tag: nuclear_and_radiochemistry
+  chemlib_modules: [NuclearAndRadiochemistry.RadiocarbonDating]
+  chemlib_symbols:
+    - NuclearAndRadiochemistry.RadiocarbonDating.age_half_life
+    - NuclearAndRadiochemistry.RadiocarbonDating.age
+  inputs:
+    - {name: A0, direction: in, quantity_kind: radiation_activity, dimension: *dim_rate, carrier: scalar, bounds: *pos}
+    - {name: lam, direction: in, quantity_kind: decay_constant, dimension: *dim_rate, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: time, direction: out, quantity_kind: half_life, dimension: *dim_time, carrier: scalar, bounds: *pos}
+  constraints:
+    - constraint_id: radiocarbon_half_life_premises
+      kind: theorem_assumption
+      chemlib_ref: NuclearAndRadiochemistry.RadiocarbonDating.age_half_life
+      description: "Positive initial activity in a closed single-nuclide system. Measurement at A0/2 gives log(2)/lam. Positive lam is required for a positive age."
+
+- morphism_id: dulong_petit
+  label: "Classical molar heat capacity"
+  domain_tag: materials_and_solid_state
+  chemlib_modules: [MaterialsAndSolidState.DulongPetit]
+  chemlib_symbols:
+    - MaterialsAndSolidState.DulongPetit.dulongPetit_molar_heat_capacity
+    - MaterialsAndSolidState.DulongPetit.classicalMolarEnergy
+  inputs:
+    - {name: temperature, direction: in, quantity_kind: temperature, dimension: *dim_temperature, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: capacity, direction: out, quantity_kind: molar_heat_capacity, dimension: *dim_molar_entropy, carrier: scalar, bounds: *pos}
+  constraints:
+    - constraint_id: dulong_petit_premises
+      kind: theorem_assumption
+      chemlib_ref: MaterialsAndSolidState.DulongPetit.dulongPetit_molar_heat_capacity
+      description: "Three classical oscillator directions per atom. Per mole, the derivative of the energy at positive temperature is 3R."
+
+- morphism_id: einstein_heat_capacity
+  label: "Molar Einstein heat capacity below the classical limit"
+  domain_tag: materials_and_solid_state
+  chemlib_modules: [MaterialsAndSolidState.DulongPetit]
+  chemlib_symbols:
+    - MaterialsAndSolidState.DulongPetit.molarEinstein_lt_dulongPetit
+    - MaterialsAndSolidState.DulongPetit.molarEinsteinHeatCapacity
+  inputs:
+    - {name: temperature, direction: in, quantity_kind: temperature, dimension: *dim_temperature, carrier: scalar, bounds: *pos}
+    - {name: theta, direction: in, quantity_kind: characteristic_temperature, dimension: *dim_temperature, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: capacity, direction: out, quantity_kind: molar_heat_capacity, dimension: *dim_molar_entropy, carrier: scalar, bounds: *pos}
+  constraints:
+    - constraint_id: einstein_heat_capacity_premises
+      kind: theorem_assumption
+      chemlib_ref: MaterialsAndSolidState.DulongPetit.molarEinstein_lt_dulongPetit
+      description: "Three equal-frequency oscillators per atom, positive characteristic and absolute temperatures. Molar Einstein heat capacity is strictly less than 3R."
+
+- morphism_id: henderson_hasselbalch
+  label: "Henderson–Hasselbalch activity relation"
+  domain_tag: analytical_chemistry
+  chemlib_modules: [AnalyticalChemistry.AcidBase]
+  chemlib_symbols:
+    - AnalyticalChemistry.AcidBase.hendersonHasselbalch
+    - AnalyticalChemistry.AcidBase.pH
+    - AnalyticalChemistry.AcidBase.pKa
+    - AnalyticalChemistry.AcidBase.alpha1
+  inputs:
+    - {name: Ka, direction: in, quantity_kind: dissociation_constant, dimension: *dim_one, carrier: scalar, bounds: *pos}
+    - {name: h, direction: in, quantity_kind: activity_ratio, dimension: *dim_one, carrier: proton, bounds: *pos}
+  outputs:
+    - {name: pH, direction: out, quantity_kind: pH, dimension: *dim_one, carrier: scalar, bounds: *any}
+  constraints:
+    - constraint_id: henderson_hasselbalch_premises
+      kind: theorem_assumption
+      chemlib_ref: AnalyticalChemistry.AcidBase.hendersonHasselbalch
+      description: "Dimensionless positive acid dissociation constant and proton activity relative to the fixed standard concentration. Monoprotic weak acid, dilute ideal solution."
+
+- morphism_id: adair_binding
+  label: "Fractional occupancy from the Adair binding polynomial"
+  domain_tag: biochemistry
+  chemlib_modules: [Biochemistry.ProteinLigandBindingAdair]
+  chemlib_symbols:
+    - Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy_eq_logDerivative
+    - Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy
+    - Biochemistry.ProteinLigandBindingAdair.bindingPolynomial
+    - Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy_strictMonoOn
+    - Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy_mem_Ioo
+  inputs:
+    - {name: activity, direction: in, quantity_kind: activity_ratio, dimension: *dim_one, carrier: scalar, bounds: *pos}
+    - {name: n, direction: in, quantity_kind: site_count, dimension: *dim_one, carrier: scalar, bounds: *pos}
+    - {name: beta, direction: in, quantity_kind: binding_coefficient, dimension: *dim_one, carrier: site_sequence, bounds: *nonneg}
+  outputs:
+    - {name: coverage, direction: out, quantity_kind: coverage, dimension: *dim_one, carrier: scalar, bounds: *open01}
+  constraints:
+    - constraint_id: adair_binding_premises
+      kind: theorem_assumption
+      chemlib_ref: Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy_eq_logDerivative
+      description: "Positive natural site count n; beta[0] = 1, beta[i] >= 0 through n and beta[n] > 0. Activity is the ligand concentration divided by its reference concentration."
+  monotone_edges:
+    - edge_id: fractionalOccupancy_strictMonoOn
+      source_port: activity
+      target_port: coverage
+      varying_param: x
+      fixed_parameters: {n: n, beta: beta}
+      comparison: fun_strictMonoOn
+      direction: increasing
+      domain_kind: Ioi_zero
+      hypotheses: [{name: h, expr_kind: declared, target_var: beta, discharge: declared_constraint}]
+      theorem_fqn: Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy_strictMonoOn
+      codomain_kind: Ioo_zero_one
+      codomain_lemma_fqn: Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy_mem_Ioo
+  obligations:
+    - obligation_id: fractionalOccupancy_strictMonoOn
+      theorem_name: catalog_fractionalOccupancy_strictMonoOn
+      tier: structural
+      kind: monotonicity
+      required_modules: [Biochemistry.ProteinLigandBindingAdair]
+      hint_tactics: [intro n beta h, exact Chemlib.Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy_strictMonoOn h]
+      lean_statement:
+        node: LeanForall
+        binders:
+          - [n, {node: LeanConst, fqn: Nat}]
+          - [beta, {node: LeanBinOp, op: →, lhs: {node: LeanConst, fqn: Nat}, rhs: {node: LeanConst, fqn: Real}}]
+          - [h, {node: LeanApp, fn: {node: LeanConst, fqn: Chemlib.Biochemistry.ProteinLigandBindingAdair.ModelAssumptions}, args: [{node: LeanVar, name: n}, {node: LeanVar, name: beta}]}]
+        body: {node: LeanApp, fn: {node: LeanConst, fqn: StrictMonoOn}, args: [{node: LeanApp, fn: {node: LeanConst, fqn: Chemlib.Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy}, args: [{node: LeanVar, name: n}, {node: LeanVar, name: beta}]}, {node: LeanApp, fn: {node: LeanConst, fqn: Set.Ioi}, args: [{node: LeanRat, p: 0}]}]}
+
+- morphism_id: hammett
+  label: "Hammett substituent relation for rate ratios"
+  domain_tag: organic_and_inorganic
+  chemlib_modules: [OrganicAndInorganic.HammettEquation]
+  chemlib_symbols:
+    - OrganicAndInorganic.HammettEquation.hammett_relation_of_rates
+    - OrganicAndInorganic.HammettEquation.rateRatio
+  inputs:
+    - {name: rho, direction: in, quantity_kind: reaction_constant, dimension: *dim_one, carrier: scalar, bounds: *any}
+    - {name: sigma, direction: in, quantity_kind: substituent_constant, dimension: *dim_one, carrier: scalar, bounds: *any}
+    - {name: kx, direction: in, quantity_kind: rate_constant, dimension: *dim_rate, carrier: scalar, bounds: *pos}
+    - {name: kh, direction: in, quantity_kind: rate_constant, dimension: *dim_rate, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: log_ratio, direction: out, quantity_kind: log_rate_ratio, dimension: *dim_one, carrier: scalar, bounds: *any}
+  constraints:
+    - constraint_id: hammett_premises
+      kind: theorem_assumption
+      chemlib_ref: OrganicAndInorganic.HammettEquation.hammett_relation_of_rates
+      description: "One reaction series at common temperature, with kx = kh*rateRatio(rho,sigma). The positive rates have the same units."
+
+- morphism_id: co2_forcing
+  label: "Logarithmic carbon dioxide radiative forcing"
+  domain_tag: environmental_and_geochemistry
+  chemlib_modules: [EnvironmentalAndGeochemistry.RadiativeForcing]
+  chemlib_symbols:
+    - EnvironmentalAndGeochemistry.RadiativeForcing.co2_forcing
+    - EnvironmentalAndGeochemistry.RadiativeForcing.forcing
+  inputs:
+    - {name: b, direction: in, quantity_kind: concentration, dimension: *dim_concentration, carrier: carbon_dioxide, bounds: *pos}
+    - {name: c, direction: in, quantity_kind: concentration, dimension: *dim_concentration, carrier: carbon_dioxide, bounds: *pos}
+  outputs:
+    - {name: forcing, direction: out, quantity_kind: radiative_forcing, dimension: *dim_irradiance, carrier: scalar, bounds: *any}
+  constraints:
+    - constraint_id: co2_forcing_premises
+      kind: theorem_assumption
+      chemlib_ref: EnvironmentalAndGeochemistry.RadiativeForcing.co2_forcing
+      description: "Common concentration units. The exponential spectral wing is calibrated so contrast/decay is 5.35 W m⁻²; forcing is this coefficient times log(c/b)."
+
+- morphism_id: rayleigh_energy
+  label: "Ground-state bound from the Rayleigh quotient"
+  domain_tag: quantum_chemistry
+  chemlib_modules: [QuantumChemistry.VariationalPrinciple]
+  chemlib_symbols:
+    - QuantumChemistry.VariationalPrinciple.rayleigh_ge_groundEnergy
+    - QuantumChemistry.VariationalPrinciple.groundEnergy
+    - QuantumChemistry.VariationalPrinciple.rayleigh
+  inputs:
+    - {name: H, direction: in, quantity_kind: hamiltonian, dimension: *dim_energy, carrier: complex_matrix, bounds: *any}
+    - {name: psi, direction: in, quantity_kind: state_vector, dimension: *dim_one, carrier: complex_vector, bounds: *any}
+  outputs:
+    - {name: energy, direction: out, quantity_kind: trial_energy, dimension: *dim_energy, carrier: scalar, bounds: *any}
+    - {name: lower_bound, direction: out, quantity_kind: ground_energy, dimension: *dim_energy, carrier: scalar, bounds: *any}
+  constraints:
+    - constraint_id: rayleigh_energy_premises
+      kind: theorem_assumption
+      chemlib_ref: QuantumChemistry.VariationalPrinciple.rayleigh_ge_groundEnergy
+      description: "Nonempty finite basis, Hermitian H and nonzero trial vector. The Rayleigh quotient is at least the ground-state energy."
+
+- morphism_id: born_work
+  label: "Born electrostatic charging work for a spherical ion"
+  domain_tag: computational_chemistry
+  chemlib_modules: [ComputationalChemistry.ImplicitSolvationContinuum]
+  chemlib_symbols:
+    - ComputationalChemistry.ImplicitSolvationContinuum.born_charging_work
+    - ComputationalChemistry.ImplicitSolvationContinuum.sphericalWork
+  inputs:
+    - {name: q, direction: in, quantity_kind: charge, dimension: *dim_charge, carrier: scalar, bounds: *any}
+    - {name: perm, direction: in, quantity_kind: permittivity, dimension: *dim_permittivity, carrier: scalar, bounds: *pos}
+    - {name: dielectric, direction: in, quantity_kind: relative_permittivity, dimension: *dim_one, carrier: scalar, bounds: *pos}
+    - {name: radius, direction: in, quantity_kind: radius, dimension: *dim_length, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: work, direction: out, quantity_kind: energy, dimension: *dim_energy, carrier: scalar, bounds: *any}
+  constraints:
+    - constraint_id: born_work_premises
+      kind: theorem_assumption
+      chemlib_ref: ComputationalChemistry.ImplicitSolvationContinuum.born_charging_work
+      description: "Linear isotropic continuum with positive cavity radius. perm is the absolute reference permittivity and dielectric the dimensionless relative permittivity."
+
+# Specializations and couplings. Each retains its source declarations and physical interface.
+
+- morphism_id: arrhenius
+  label: "Arrhenius first-order rate for a specified activation barrier"
+  domain_tag: kinetics
+  chemlib_modules: [Kinetics.ArrheniusLaw]
+  chemlib_symbols:
+    - Kinetics.ArrheniusLaw.arrhenius
+    - Kinetics.ArrheniusLaw.arrhenius_pos
+    - Kinetics.ArrheniusLaw.arrhenius_strictMonoOn_of_pos
+  inputs:
+    - {name: temperature, direction: in, quantity_kind: temperature, dimension: *dim_temperature, carrier: scalar, bounds: *pos}
+    - {name: barrier, direction: in, quantity_kind: activation_barrier, dimension: *dim_molar_energy, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: rate, direction: out, quantity_kind: rate_constant, dimension: *dim_rate, carrier: scalar, bounds: *pos}
+  parameters:
+    - {parameter: A, unit: s^-1, basis: assumed, provenance: Kinetics.ArrheniusLaw.arrhenius, lower: 0}
+    - {parameter: R, unit: J/(mol*K), basis: assumed, provenance: Kinetics.ArrheniusLaw.arrhenius, lower: 0}
+  constraints:
+    - constraint_id: arrhenius_premises
+      kind: theorem_assumption
+      chemlib_ref: Kinetics.ArrheniusLaw.arrhenius
+      description: "Positive-barrier activation regime with a temperature-independent prefactor."
+    - {constraint_id: arrhenius_A_lower, kind: affine_le, terms: {A: -1}, rhs: 0, strict: true}
+    - {constraint_id: arrhenius_R_lower, kind: affine_le, terms: {R: -1}, rhs: 0, strict: true}
+  monotone_edges:
+    - edge_id: arrhenius_strictMonoOn_of_pos
+      source_port: temperature
+      target_port: rate
+      varying_param: T
+      fixed_parameters: {A: A, Ea: barrier, R: R}
+      comparison: fun_strictMonoOn
+      direction: increasing
+      domain_kind: Ioi_zero
+      hypotheses: [{name: hA, expr_kind: pos, target_var: A, discharge: declared_constraint}, {name: hEa, expr_kind: pos, target_var: barrier, discharge: port_bound}, {name: hR, expr_kind: pos, target_var: R, discharge: declared_constraint}]
+      theorem_fqn: Kinetics.ArrheniusLaw.arrhenius_strictMonoOn_of_pos
+      codomain_kind: Ioi_zero
+      codomain_lemma_fqn: Kinetics.ArrheniusLaw.arrhenius_pos
+  obligations:
+    - obligation_id: arrhenius_strictMonoOn_of_pos
+      theorem_name: catalog_arrhenius_strictMonoOn_of_pos
+      tier: structural
+      kind: monotonicity
+      required_modules: [Kinetics.ArrheniusLaw]
+      hint_tactics: [intro A Ea R hA hEa hR, exact Chemlib.Kinetics.ArrheniusLaw.arrhenius_strictMonoOn_of_pos hA hEa hR]
+      lean_statement:
+        node: LeanForall
+        binders:
+          - [A, {node: LeanConst, fqn: Real}]
+          - [Ea, {node: LeanConst, fqn: Real}]
+          - [R, {node: LeanConst, fqn: Real}]
+          - [hA, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: A}}]
+          - [hEa, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: Ea}}]
+          - [hR, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: R}}]
+        body: {node: LeanApp, fn: {node: LeanConst, fqn: StrictMonoOn}, args: [{node: LeanApp, fn: {node: LeanConst, fqn: Chemlib.Kinetics.ArrheniusLaw.arrhenius}, args: [{node: LeanVar, name: A}, {node: LeanVar, name: Ea}, {node: LeanVar, name: R}]}, {node: LeanApp, fn: {node: LeanConst, fqn: Set.Ioi}, args: [{node: LeanRat, p: 0}]}]}
+
+- morphism_id: eyring
+  label: "Eyring first-order rate for a specified activation barrier"
+  domain_tag: kinetics
+  chemlib_modules: [Kinetics.TransitionStateTheory]
+  chemlib_symbols:
+    - Kinetics.TransitionStateTheory.eyringRate
+  inputs:
+    - {name: temperature, direction: in, quantity_kind: temperature, dimension: *dim_temperature, carrier: scalar, bounds: *pos}
+    - {name: barrier, direction: in, quantity_kind: activation_barrier, dimension: *dim_molar_energy, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: rate, direction: out, quantity_kind: rate_constant, dimension: *dim_rate, carrier: scalar, bounds: *pos}
+  parameters:
+    - {parameter: trans, unit: '1', basis: assumed, provenance: Kinetics.TransitionStateTheory.eyringRate, lower: 0, upper: 1}
+    - {parameter: kB, unit: J/K, basis: assumed, provenance: Kinetics.TransitionStateTheory.eyringRate, lower: 0}
+    - {parameter: planck, unit: m^2*kg*s^-1, basis: assumed, provenance: Kinetics.TransitionStateTheory.eyringRate, lower: 0}
+    - {parameter: R, unit: J/(mol*K), basis: assumed, provenance: Kinetics.TransitionStateTheory.eyringRate, lower: 0}
+  constraints:
+    - constraint_id: eyring_premises
+      kind: theorem_assumption
+      chemlib_ref: Kinetics.TransitionStateTheory.eyringRate
+      description: "Positive-barrier activation regime. Strictly positive transmission and physical constants make the rate positive, as required for a logarithmic rate ratio against a positive reference."
+    - {constraint_id: eyring_trans_lower, kind: affine_le, terms: {trans: -1}, rhs: 0, strict: true}
+    - {constraint_id: eyring_kB_lower, kind: affine_le, terms: {kB: -1}, rhs: 0, strict: true}
+    - {constraint_id: eyring_planck_lower, kind: affine_le, terms: {planck: -1}, rhs: 0, strict: true}
+    - {constraint_id: eyring_R_lower, kind: affine_le, terms: {R: -1}, rhs: 0, strict: true}
+
+- morphism_id: collins_kimball
+  label: "Steady uptake by a partially absorbing sphere"
+  domain_tag: kinetics
+  chemlib_modules: [Kinetics.DiffusionControlled]
+  chemlib_symbols:
+    - Kinetics.DiffusionControlled.collinsKimball_rate
+    - Kinetics.DiffusionControlled.RadiationBoundary
+    - Kinetics.DiffusionControlled.SteadyExterior
+    - Kinetics.DiffusionControlled.uptakeRate
+  inputs:
+    - {name: diffusivity, direction: in, quantity_kind: diffusivity, dimension: *dim_diffusivity, carrier: scalar, bounds: *pos}
+    - {name: radius, direction: in, quantity_kind: radius, dimension: *dim_length, carrier: scalar, bounds: *pos}
+    - {name: bulk, direction: in, quantity_kind: concentration, dimension: *dim_concentration, carrier: scalar, bounds: *pos}
+    - {name: c, direction: in, quantity_kind: concentration, dimension: *dim_concentration, carrier: radial_profile, bounds: *nonneg}
+    - {name: g, direction: in, quantity_kind: concentration_gradient, dimension: *dim_gradient, carrier: radial_profile, bounds: *any}
+  outputs:
+    - {name: conductance, direction: out, quantity_kind: mass_transfer_conductance, dimension: *dim_conductance, carrier: scalar, bounds: *pos}
+  parameters:
+    - {parameter: kappa, unit: m*s^-1, basis: assumed, provenance: Kinetics.DiffusionControlled.collinsKimball_rate, lower: 0}
+  constraints:
+    - constraint_id: collins_kimball_premises
+      kind: theorem_assumption
+      chemlib_ref: Kinetics.DiffusionControlled.collinsKimball_rate
+      description: "Positive surface reactivity for finite resistance. The radial concentration and gradient satisfy SteadyExterior and the radiation boundary D*g(radius) = kappa*c(radius), with positive radius, D and bulk."
+    - {constraint_id: collins_kimball_kappa_lower, kind: affine_le, terms: {kappa: -1}, rhs: 0, strict: true}
+
+- morphism_id: fick_slab_flux
+  label: "Planar steady flux for an imposed positive concentration drop"
+  domain_tag: chemical_engineering
+  chemlib_modules: [ChemicalEngineering.FickDiffusion]
+  chemlib_symbols:
+    - ChemicalEngineering.FickDiffusion.slabFlux
+    - ChemicalEngineering.FickDiffusion.slabFlux_strictMono_diffusivity
+  inputs:
+    - {name: diffusivity, direction: in, quantity_kind: diffusivity, dimension: *dim_diffusivity, carrier: scalar, bounds: *pos}
+    - {name: thickness, direction: in, quantity_kind: thickness, dimension: *dim_length, carrier: scalar, bounds: *pos}
+    - {name: drop, direction: in, quantity_kind: concentration_drop, dimension: *dim_concentration, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: flux, direction: out, quantity_kind: molar_flux, dimension: *dim_flux, carrier: scalar, bounds: *pos}
+  constraints:
+    - constraint_id: fick_slab_flux_premises
+      kind: theorem_assumption
+      chemlib_ref: ChemicalEngineering.FickDiffusion.slabFlux
+      description: "For positive thickness and drop, slabFlux D L d = D*d/L is strictly increasing in D on the whole real line. Physical diffusion uses the positive subdomain."
+  monotone_edges:
+    - edge_id: slabFlux_strictMono_diffusivity
+      source_port: diffusivity
+      target_port: flux
+      varying_param: D
+      fixed_parameters: {L: thickness, d: drop}
+      comparison: fun_strictMono
+      direction: increasing
+      domain_kind: univ
+      hypotheses: [{name: hL, expr_kind: pos, target_var: thickness, discharge: port_bound}, {name: hd, expr_kind: pos, target_var: drop, discharge: port_bound}]
+      theorem_fqn: ChemicalEngineering.FickDiffusion.slabFlux_strictMono_diffusivity
+  obligations:
+    - obligation_id: slabFlux_strictMono_diffusivity
+      theorem_name: catalog_slabFlux_strictMono_diffusivity
+      tier: structural
+      kind: monotonicity
+      required_modules: [ChemicalEngineering.FickDiffusion]
+      hint_tactics: [intro L d hL hd, exact Chemlib.ChemicalEngineering.FickDiffusion.slabFlux_strictMono_diffusivity hL hd]
+      lean_statement:
+        node: LeanForall
+        binders:
+          - [L, {node: LeanConst, fqn: Real}]
+          - [d, {node: LeanConst, fqn: Real}]
+          - [hL, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: L}}]
+          - [hd, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: d}}]
+        body: {node: LeanApp, fn: {node: LeanConst, fqn: StrictMono}, args: [{node: LeanLam, binders: [[D, {node: LeanConst, fqn: Real}]], body: {node: LeanApp, fn: {node: LeanConst, fqn: Chemlib.ChemicalEngineering.FickDiffusion.slabFlux}, args: [{node: LeanVar, name: D}, {node: LeanVar, name: L}, {node: LeanVar, name: d}]}}]}
+
+- morphism_id: membrane_conductance
+  label: "Planar film conductance"
+  domain_tag: chemical_engineering
+  chemlib_modules: [ChemicalEngineering.FickDiffusion]
+  chemlib_symbols:
+    - ChemicalEngineering.FickDiffusion.slabFlux
+    - ChemicalEngineering.FickDiffusion.filmLaw_of_slab
+  inputs:
+    - {name: diffusivity, direction: in, quantity_kind: diffusivity, dimension: *dim_diffusivity, carrier: scalar, bounds: *pos}
+    - {name: thickness, direction: in, quantity_kind: thickness, dimension: *dim_length, carrier: scalar, bounds: *pos}
+    - {name: area, direction: in, quantity_kind: area, dimension: *dim_area, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: conductance, direction: out, quantity_kind: mass_transfer_conductance, dimension: *dim_conductance, carrier: scalar, bounds: *pos}
+  constraints:
+    - constraint_id: membrane_conductance_premises
+      kind: theorem_assumption
+      chemlib_ref: ChemicalEngineering.FickDiffusion.slabFlux
+      description: "Uniform area and unit partition coefficient. Integrate planar molar flux over area and divide by the concentration drop to obtain D*area/thickness."
+
+- morphism_id: first_order_decay
+  label: "First-order decay of normalized solute activity"
+  domain_tag: kinetics
+  chemlib_modules: [Kinetics.FirstOrderRateLaws]
+  chemlib_symbols:
+    - Kinetics.FirstOrderRateLaws.integrated_rate_law
+    - Kinetics.FirstOrderRateLaws.IsSolution
+    - Kinetics.FirstOrderRateLaws.concentration_strictAnti
+    - Kinetics.FirstOrderRateLaws.concentration_pos
+  inputs:
+    - {name: time, direction: in, quantity_kind: time, dimension: *dim_time, carrier: scalar, bounds: *any}
+    - {name: rate, direction: in, quantity_kind: rate_constant, dimension: *dim_rate, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: activity, direction: out, quantity_kind: activity_ratio, dimension: *dim_one, carrier: scalar, bounds: *pos}
+  parameters:
+    - {parameter: initial_activity, unit: '1', basis: assumed, provenance: Kinetics.FirstOrderRateLaws.integrated_rate_law, lower: 0}
+  constraints:
+    - constraint_id: first_order_decay_premises
+      kind: theorem_assumption
+      chemlib_ref: Kinetics.FirstOrderRateLaws.integrated_rate_law
+      description: "At fixed standard concentration cRef > 0, activity x = c/cRef obeys IsSolution k x with x(0) = initial_activity. The integrated rate law is x(t) = x(0)*exp(-kt) for real t."
+    - {constraint_id: first_order_decay_initial_activity_lower, kind: affine_le, terms: {initial_activity: -1}, rhs: 0, strict: true}
+  monotone_edges:
+    - edge_id: concentration_strictAnti
+      source_port: time
+      target_port: activity
+      varying_param: t
+      fixed_parameters: {k: rate, c: activity}
+      comparison: fun_strictAnti
+      direction: decreasing
+      domain_kind: univ
+      hypotheses: [{name: hc, expr_kind: is_solution, target_var: activity, discharge: declared_constraint}, {name: hk, expr_kind: pos, target_var: rate, discharge: port_bound}, {name: hc0, expr_kind: pos, target_var: initial_activity, discharge: declared_constraint}]
+      theorem_fqn: Kinetics.FirstOrderRateLaws.concentration_strictAnti
+      codomain_kind: Ioi_zero
+      codomain_lemma_fqn: Kinetics.FirstOrderRateLaws.concentration_pos
+  obligations:
+    - obligation_id: concentration_strictAnti
+      theorem_name: catalog_concentration_strictAnti
+      tier: structural
+      kind: monotonicity
+      required_modules: [Kinetics.FirstOrderRateLaws]
+      hint_tactics: [intro k c hc hk hc0, exact Chemlib.Kinetics.FirstOrderRateLaws.concentration_strictAnti hc hk hc0]
+      lean_statement:
+        node: LeanForall
+        binders:
+          - [k, {node: LeanConst, fqn: Real}]
+          - [c, {node: LeanBinOp, op: →, lhs: {node: LeanConst, fqn: Real}, rhs: {node: LeanConst, fqn: Real}}]
+          - [hc, {node: LeanApp, fn: {node: LeanConst, fqn: Chemlib.Kinetics.FirstOrderRateLaws.IsSolution}, args: [{node: LeanVar, name: k}, {node: LeanVar, name: c}]}]
+          - [hk, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: k}}]
+          - [hc0, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanApp, fn: {node: LeanVar, name: c}, args: [{node: LeanRat, p: 0}]}}]
+        body: {node: LeanApp, fn: {node: LeanConst, fqn: StrictAnti}, args: [{node: LeanVar, name: c}]}
+
+- morphism_id: langmuir_activity
+  label: "Single-site Langmuir binding on normalized activity"
+  domain_tag: surface_and_catalysis
+  chemlib_modules: [SurfaceAndCatalysis.LangmuirIsotherm]
+  chemlib_symbols:
+    - SurfaceAndCatalysis.LangmuirIsotherm.coverage
+    - SurfaceAndCatalysis.LangmuirIsotherm.coverage_pos
+    - SurfaceAndCatalysis.LangmuirIsotherm.coverage_lt_one
+    - SurfaceAndCatalysis.LangmuirIsotherm.coverage_strictMonoOn
+  inputs:
+    - {name: activity, direction: in, quantity_kind: activity_ratio, dimension: *dim_one, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: coverage, direction: out, quantity_kind: coverage, dimension: *dim_one, carrier: scalar, bounds: *open01}
+  parameters:
+    - {parameter: K, unit: '1', basis: assumed, provenance: SurfaceAndCatalysis.LangmuirIsotherm.coverage, lower: 0}
+  constraints:
+    - constraint_id: langmuir_activity_premises
+      kind: theorem_assumption
+      chemlib_ref: SurfaceAndCatalysis.LangmuirIsotherm.coverage
+      description: "Use x = p/pRef in the gas or x = c/cRef in dilute solution. K is dimensionless: for gas adsorption it equals pressure affinity times pRef. At x,K > 0, K*x/(1+K*x) lies in (0,1)."
+    - {constraint_id: langmuir_activity_K_lower, kind: affine_le, terms: {K: -1}, rhs: 0, strict: true}
+  monotone_edges:
+    - edge_id: coverage_strictMonoOn
+      source_port: activity
+      target_port: coverage
+      varying_param: p
+      fixed_parameters: {K: K}
+      comparison: fun_strictMonoOn
+      direction: increasing
+      domain_kind: Ioi_zero
+      hypotheses: [{name: hK, expr_kind: pos, target_var: K, discharge: declared_constraint}]
+      theorem_fqn: SurfaceAndCatalysis.LangmuirIsotherm.coverage_strictMonoOn
+      codomain_kind: Ioo_zero_one
+  obligations:
+    - obligation_id: coverage_strictMonoOn
+      theorem_name: catalog_coverage_strictMonoOn
+      tier: structural
+      kind: monotonicity
+      required_modules: [SurfaceAndCatalysis.LangmuirIsotherm]
+      hint_tactics: [intro K hK, exact Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_strictMonoOn hK]
+      lean_statement:
+        node: LeanForall
+        binders:
+          - [K, {node: LeanConst, fqn: Real}]
+          - [hK, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: K}}]
+        body: {node: LeanApp, fn: {node: LeanConst, fqn: StrictMonoOn}, args: [{node: LeanApp, fn: {node: LeanConst, fqn: Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage}, args: [{node: LeanVar, name: K}]}, {node: LeanApp, fn: {node: LeanConst, fqn: Set.Ioi}, args: [{node: LeanRat, p: 0}]}]}
+
+- morphism_id: pfr_conversion
+  label: "Plug-flow residence time at fractional conversion"
+  domain_tag: chemical_engineering
+  chemlib_modules: [ChemicalEngineering.Reactors]
+  chemlib_symbols:
+    - ChemicalEngineering.Reactors.tauPFR_conversion_strictMonoOn
+    - ChemicalEngineering.Reactors.tauPFR
+  inputs:
+    - {name: conversion, direction: in, quantity_kind: coverage, dimension: *dim_one, carrier: scalar, bounds: *open01}
+    - {name: r, direction: in, quantity_kind: normalized_reaction_rate, dimension: *dim_rate, carrier: concentration_profile, bounds: *pos}
+  outputs:
+    - {name: residence_time, direction: out, quantity_kind: residence_time, dimension: *dim_time, carrier: scalar, bounds: *pos}
+  constraints:
+    - constraint_id: pfr_conversion_premises
+      kind: theorem_assumption
+      chemlib_ref: ChemicalEngineering.Reactors.tauPFR_conversion_strictMonoOn
+      description: "Use coverage as the prescribed fractional conversion X. With inlet concentration normalized to one, normalized rate r is positive and continuous on (0,1]. Residence time integrates 1/r from 1-X to 1."
+  monotone_edges:
+    - edge_id: tauPFR_conversion_strictMonoOn
+      source_port: conversion
+      target_port: residence_time
+      varying_param: X
+      fixed_parameters: {r: r}
+      comparison: fun_strictMonoOn
+      direction: increasing
+      domain_kind: Ioo_zero_one
+      hypotheses: [{name: hp, expr_kind: declared, target_var: r, discharge: declared_constraint}, {name: hc, expr_kind: continuous_on, target_var: r, discharge: declared_constraint}]
+      theorem_fqn: ChemicalEngineering.Reactors.tauPFR_conversion_strictMonoOn
+  obligations:
+    - obligation_id: tauPFR_conversion_strictMonoOn
+      theorem_name: catalog_tauPFR_conversion_strictMonoOn
+      tier: structural
+      kind: monotonicity
+      required_modules: [ChemicalEngineering.Reactors]
+      hint_tactics: [intro r hp hc, exact Chemlib.ChemicalEngineering.Reactors.tauPFR_conversion_strictMonoOn hp hc]
+      lean_statement:
+        node: LeanForall
+        binders:
+          - [r, {node: LeanBinOp, op: →, lhs: {node: LeanConst, fqn: Real}, rhs: {node: LeanConst, fqn: Real}}]
+          - [hp, {node: LeanForall, binders: [[x, {node: LeanConst, fqn: Real}]], body: {node: LeanBinOp, op: →, lhs: {node: LeanMemSet, value: {node: LeanVar, name: x}, kind: Ioc, lower: {node: LeanRat, p: 0}, upper: {node: LeanRat, p: 1}}, rhs: {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanApp, fn: {node: LeanVar, name: r}, args: [{node: LeanVar, name: x}]}}}}]
+          - [hc, {node: LeanApp, fn: {node: LeanConst, fqn: ContinuousOn}, args: [{node: LeanVar, name: r}, {node: LeanApp, fn: {node: LeanConst, fqn: Set.Ioc}, args: [{node: LeanRat, p: 0}, {node: LeanRat, p: 1}]}]}]
+        body: {node: LeanApp, fn: {node: LeanConst, fqn: StrictMonoOn}, args: [{node: LeanLam, binders: [[X, {node: LeanConst, fqn: Real}]], body: {node: LeanApp, fn: {node: LeanConst, fqn: Chemlib.ChemicalEngineering.Reactors.tauPFR}, args: [{node: LeanVar, name: r}, {node: LeanBinOp, op: '-', lhs: {node: LeanRat, p: 1}, rhs: {node: LeanVar, name: X}}, {node: LeanRat, p: 1}]}}, {node: LeanApp, fn: {node: LeanConst, fqn: Set.Ioo}, args: [{node: LeanRat, p: 0}, {node: LeanRat, p: 1}]}]}
+
+- morphism_id: adair_2site
+  label: "Two-site Adair binding at fixed half-occupancy activity"
+  domain_tag: biochemistry
+  chemlib_modules: [Biochemistry.ProteinLigandBindingAdair]
+  chemlib_symbols:
+    - Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy
+    - Biochemistry.ProteinLigandBindingAdair.bindingPolynomial
+  inputs:
+    - {name: activity, direction: in, quantity_kind: activity_ratio, dimension: *dim_one, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: coverage, direction: out, quantity_kind: coverage, dimension: *dim_one, carrier: scalar, bounds: *open01}
+  parameters:
+    - {parameter: s, unit: '1', basis: assumed, provenance: Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy, lower: 0}
+    - {parameter: beta1, unit: '1', basis: assumed, provenance: Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy, lower: 0}
+  constraints:
+    - constraint_id: adair_2site_premises
+      kind: theorem_assumption
+      chemlib_ref: Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy
+      description: "Specialize n=2 and beta=(1,beta1,s²) with 0 < beta1 < 2s. At activity 1/s the fractional occupancy equals one half."
+    - {constraint_id: adair_2site_s_lower, kind: affine_le, terms: {s: -1}, rhs: 0, strict: true}
+    - {constraint_id: adair_2site_beta1_lower, kind: affine_le, terms: {beta1: -1}, rhs: 0, strict: true}
+    - {constraint_id: two_site_coefficient, kind: affine_le, terms: {beta1: 1, s: -2}, strict: true}
+
+- morphism_id: adair_1site
+  label: "One-site Adair binding at fixed half-occupancy activity"
+  domain_tag: biochemistry
+  chemlib_modules: [Biochemistry.ProteinLigandBindingAdair]
+  chemlib_symbols:
+    - Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy
+    - Biochemistry.ProteinLigandBindingAdair.independent_fractionalOccupancy
+  inputs:
+    - {name: activity, direction: in, quantity_kind: activity_ratio, dimension: *dim_one, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: coverage, direction: out, quantity_kind: coverage, dimension: *dim_one, carrier: scalar, bounds: *open01}
+  parameters:
+    - {parameter: s, unit: '1', basis: assumed, provenance: Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy, lower: 0}
+  constraints:
+    - constraint_id: adair_1site_premises
+      kind: theorem_assumption
+      chemlib_ref: Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy
+      description: "Specialize n=1 and beta=(1,s). Independent fractional occupancy is s*x/(1+s*x); x=1/s gives half occupancy."
+    - {constraint_id: adair_1site_s_lower, kind: affine_le, terms: {s: -1}, rhs: 0, strict: true}
+
+- morphism_id: perrin_mixture
+  label: "Equal-brightness readout of free and bound reporters"
+  domain_tag: spectroscopy_and_photochemistry
+  chemlib_modules: [SpectroscopyAndPhotochemistry.FluorescenceAnisotropy]
+  chemlib_symbols:
+    - SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.perrin_equation
+  inputs:
+    - {name: coverage, direction: in, quantity_kind: coverage, dimension: *dim_one, carrier: scalar, bounds: *open01}
+    - {name: free, direction: in, quantity_kind: anisotropy, dimension: *dim_one, carrier: scalar, bounds: *r0}
+    - {name: bound, direction: in, quantity_kind: anisotropy, dimension: *dim_one, carrier: scalar, bounds: *r0}
+  outputs:
+    - {name: anisotropy, direction: out, quantity_kind: anisotropy, dimension: *dim_one, carrier: scalar, bounds: *r0}
+  constraints:
+    - constraint_id: perrin_mixture_premises
+      kind: theorem_assumption
+      chemlib_ref: SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.perrin_equation
+      description: "Each state has a Perrin steady-state anisotropy. The additional equal-brightness mixture assumption gives free + coverage*(bound - free), with common limiting anisotropy and lifetime."
+
+- morphism_id: tafel_activation_barrier
+  label: "Effective anodic barrier at fixed applied potential"
+  domain_tag: electrochemistry
+  chemlib_modules: [Electrochemistry.TafelKinetics]
+  chemlib_symbols:
+    - Electrochemistry.TafelKinetics.tafelSlope_eq
+    - Electrochemistry.TafelKinetics.thermalFactor
+  inputs:
+    - {name: applied, direction: in, quantity_kind: applied_potential, dimension: *dim_potential, carrier: scalar, bounds: *any}
+    - {name: equilibrium, direction: in, quantity_kind: equilibrium_potential, dimension: *dim_potential, carrier: scalar, bounds: *any}
+    - {name: temperature, direction: in, quantity_kind: temperature, dimension: *dim_temperature, carrier: scalar, bounds: *pos}
+    - {name: slope, direction: in, quantity_kind: tafel_slope, dimension: *dim_potential, carrier: scalar, bounds: *pos}
+    - {name: intrinsic, direction: in, quantity_kind: activation_barrier, dimension: *dim_molar_energy, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: barrier, direction: out, quantity_kind: activation_barrier, dimension: *dim_molar_energy, carrier: scalar, bounds: *pos}
+  parameters:
+    - {parameter: R, unit: J/(mol*K), basis: assumed, provenance: Electrochemistry.TafelKinetics.tafelSlope_eq, lower: 0}
+  constraints:
+    - constraint_id: tafel_activation_barrier_premises
+      kind: theorem_assumption
+      chemlib_ref: Electrochemistry.TafelKinetics.tafelSlope_eq
+      description: "For a single electron and constant transfer coefficient, b = ln(10)*R*T/(alpha*F). The linear barrier model is intrinsic - ln(10)*R*T*(applied-equilibrium)/b. Restrict the result to the positive-barrier regime."
+    - {constraint_id: tafel_activation_barrier_R_lower, kind: affine_le, terms: {R: -1}, rhs: 0, strict: true}
+
+- morphism_id: tafel_current
+  label: "Net anodic electrode current"
+  domain_tag: electrochemistry
+  chemlib_modules: [Electrochemistry.TafelKinetics]
+  chemlib_symbols:
+    - Electrochemistry.TafelKinetics.netAnodicCurrent
+    - Electrochemistry.TafelKinetics.thermalFactor
+    - Electrochemistry.TafelKinetics.reverse_branch_negligible
+  inputs:
+    - {name: eta, direction: in, quantity_kind: overpotential, dimension: *dim_potential, carrier: scalar, bounds: *any}
+    - {name: temperature, direction: in, quantity_kind: temperature, dimension: *dim_temperature, carrier: scalar, bounds: *pos}
+    - {name: alpha, direction: in, quantity_kind: transfer_coefficient, dimension: *dim_one, carrier: scalar, bounds: *open01}
+  outputs:
+    - {name: current, direction: out, quantity_kind: current, dimension: *dim_current, carrier: scalar, bounds: *any}
+  parameters:
+    - {parameter: i0, unit: A, basis: assumed, provenance: Electrochemistry.TafelKinetics.netAnodicCurrent, lower: 0}
+    - {parameter: R, unit: J/(mol*K), basis: assumed, provenance: Electrochemistry.TafelKinetics.netAnodicCurrent, lower: 0}
+    - {parameter: F, unit: C/mol, basis: assumed, provenance: Electrochemistry.TafelKinetics.netAnodicCurrent, lower: 0}
+  constraints:
+    - constraint_id: tafel_current_premises
+      kind: theorem_assumption
+      chemlib_ref: Electrochemistry.TafelKinetics.netAnodicCurrent
+      description: "Single-electron Butler–Volmer branches with thermal factor F/(R*T), exchange current i0 and eta = applied potential minus equilibrium potential. At large positive eta the reverse branch is negligible."
+    - {constraint_id: tafel_current_i0_lower, kind: affine_le, terms: {i0: -1}, rhs: 0, strict: true}
+    - {constraint_id: tafel_current_R_lower, kind: affine_le, terms: {R: -1}, rhs: 0, strict: true}
+    - {constraint_id: tafel_current_F_lower, kind: affine_le, terms: {F: -1}, rhs: 0, strict: true}
+
+- morphism_id: series_uptake
+  label: "Steady uptake through a film and a spherical sink in series"
+  domain_tag: chemical_engineering
+  chemlib_modules: [ChemicalEngineering.FickDiffusion]
+  chemlib_symbols:
+    - ChemicalEngineering.FickDiffusion.FilmsInSeries
+    - ChemicalEngineering.FickDiffusion.series_flux_eq
+  inputs:
+    - {name: film, direction: in, quantity_kind: mass_transfer_conductance, dimension: *dim_conductance, carrier: scalar, bounds: *pos}
+    - {name: particle, direction: in, quantity_kind: mass_transfer_conductance, dimension: *dim_conductance, carrier: scalar, bounds: *pos}
+    - {name: feed, direction: in, quantity_kind: concentration, dimension: *dim_concentration, carrier: scalar, bounds: *pos}
+  outputs:
+    - {name: uptake, direction: out, quantity_kind: uptake_rate, dimension: *dim_amount_rate, carrier: scalar, bounds: *pos}
+    - {name: interface, direction: out, quantity_kind: concentration, dimension: *dim_concentration, carrier: scalar, bounds: *pos}
+  constraints:
+    - constraint_id: series_uptake_premises
+      kind: theorem_assumption
+      chemlib_ref: ChemicalEngineering.FickDiffusion.FilmsInSeries
+      description: "Two positive volume conductances, a common molar uptake rate and zero sink concentration. The intermediate concentration is fixed by uptake = film*(feed-interface) = particle*interface."

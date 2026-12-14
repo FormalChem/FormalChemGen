@@ -1,95 +1,72 @@
-"""Public models and operations for composable chemical mechanisms."""
-
+"""Lazy public interface to chemical composition, certification and discovery."""
 from importlib import import_module
 
-from .schema import (
-    CheckResult, DiagramArtifacts, Dimension7D, KineticModelSpec, LinearBound, Lineage,
-    MechanismGraph, MechanismNode, Port, ReactionStep, ScreenReport, SimulationResult,
-    SimulationTrajectoryResult, Species, VerificationResult, Wire,
-    DiscoveryCandidate, DiscoveryReport, OERKineticSpec, ReactorKineticSpec,
-    RepairAttemptRecord, RepairReport,
-)
+__version__ = "1.0.0"
 
-__version__ = "0.5.0"
-
-# Keep the immutable models and diagram renderer usable without loading the solvers.
-_OPERATIONS = {
-    "LeanLibraryBackend": "lean_backend",
-    "DEFAULT_V04_BACKEND": "lean_backend",
-    "KNOWN_LOGICAL_MODULES": "lean_backend",
-    "NH3_ALLOWED_LOGICAL_MODULES": "lean_backend",
-    "detect_lean_library_backend": "lean_backend",
-    "import_line": "lean_backend",
-    "qualify_root_namespace": "lean_backend",
-    "extract_logical_module": "lean_backend",
-    "run_discovery": "discover",
-    "run_nh3_discovery": "discover",
-    "nh3_objectives": "discover",
-    "generate_nh3_thermal_candidates": "nh3_thermal_models",
-    "generate_nh3_electro_candidates": "nh3_electro_models",
-    "build_nh3_thermal": "nh3_thermal_models",
-    "build_nh3_electro": "nh3_electro_models",
-    "NH3ThermalKineticSpec": "schema",
-    "NH3ElectroKineticSpec": "schema",
-    "verify_disjointness_lean_witness": "cert_nh3",
-    "run_proof_repair_loop": "repair",
-    "DiagnosticProofRepairer": "repair",
-    "screen_mechanism": "screen",
-    "addition": "mutate",
-    "substitution": "mutate",
-    "crossover": "mutate",
-    "generate_certificate": "certificate",
-    "verify_certificate": "certificate",
-    "render_diagram": "diagram",
-    "simulate_mechanism": "simulate",
-    "polarization_sweep": "simulate",
-    "AssumedConstraint": "schema",
-    "CalibratedParameterSpec": "schema",
-    "EmpiricalCandidateStatus": "schema",
-    "EmpiricalDiscoveryOverlay": "schema",
-    "OPERATING_CONDITION_PARAMS": "schema",
-    "dimension_to_si_unit": "schema",
-    "structural_sha256": "schema",
-    "collect_multiscale_assumptions": "schema",
-    "RatInterval": "intervals",
-    "exp_interval": "intervals",
-    "log_interval": "intervals",
-    "outward_round": "intervals",
-    "parse_rat": "intervals",
-    "format_rat": "intervals",
-    "ParameterIntervalSpec": "uncertainty",
-    "ModelDiscrepancySpec": "uncertainty",
-    "IntervalPrediction": "uncertainty",
-    "predict_interval": "uncertainty",
-    "apply_discrepancy": "uncertainty",
-    "check_interval_encloses_nominal": "uncertainty",
-    "lab_canonical_sha256": "lab_bridge",
-    "validate_lab_contract": "lab_bridge",
-    "validate_lab_bundle": "lab_bridge",
-    "evaluate_empirical_verdict": "lab_bridge",
-    "export_mechanism_ref": "lab_bridge",
-    "export_parameter_intervals": "lab_bridge",
-    "export_model_discrepancy_cert": "lab_bridge",
-    "export_competing_ensemble": "lab_bridge",
-    "apply_falsification_feedback": "lab_bridge",
+_exports = {
+    "canonical": "CanonicalMixin check_lean_ident frozen_items items_view to_fraction",
+    "units": "Dimension7D format_si_unit",
+    "intervals": "Budget BudgetExceeded IntervalWork RatInterval bounded exp_interval exp_rat_bounds "
+                 "format_rat log_interval log_rat_bounds outward_round parse_rat sqrt_interval",
+    "krawczyk": "KrawczykBoxLeaf KrawczykResult solve_krawczyk",
+    "ir": "BridgeLemma CalibratedParameterSpec CheckResult ChemicalMorphism ComposedSystem CompositionOp "
+          "DiscoveryBudget DiscoveryCandidateRecord DiscoveryRun DomainConstraint EmpiricalCandidateStatus "
+          "EmpiricalDiscoveryOverlay EvaluationResult HypothesisRef IntervalPrediction IntervalResidualSpec "
+          "LeanApp LeanBinOp LeanConst LeanDimEq LeanForall LeanLam LeanLet LeanMemSet LeanRat LeanTendstoAtTop "
+          "LeanTerm LeanVar LinearBound ModelDiscrepancySpec MonotoneEdgeSpec ParameterIntervalSpec ProofBundle "
+          "ProofObligation ReactionDecl RepairAttemptRecord RepairReport ScaleLayer SpeciesDecl SystemRef TypedPort "
+          "VerificationResult Wire",
+    "lean_backend": "LeanLibraryBackend detect_lean_library_backend extract_logical_module import_line "
+                    "parent_namespaces qualify_root_namespace",
+    "catalog": "MorphismCatalog load_default_catalog load_yaml from_morphisms",
+    "compose": "seed_system seq par addition substitution crossover ports_compatible derive_monotone_bridges",
+    "diagram": "DiagramArtifacts render_diagram to_json to_dot to_svg",
+    "screen": "ScreenReport screen_system",
+    "lean_kernel": "build_proof_bundle check_proof_source_safety generate_certificate lint_proof_lean "
+                   "preflight_lean_env render_initial_proof_lean render_statement_lean resolve_formalchem_root "
+                   "verify_certificate",
+    "repair": "ProofStrategy LLMClient LLMProofRepairer OfflineTacticProver run_proof_repair_loop",
+    "backends": "ProposerBackend SimulationBackend IntervalEvaluatorBackend ReplayLLMClient RuleBasedProposer "
+                "LLMProposer RegistryEvaluatorBackend",
+    "lab_bridge": "apply_falsification_feedback evaluate_empirical_verdict export_competing_ensemble "
+                  "export_model_discrepancy_cert export_system_ref lab_canonical_sha256 validate_lab_bundle "
+                  "validate_lab_contract",
+    "discover": "run_discovery export_discovery_artifacts StructuralEvaluator",
 }
-
-__all__ = (
-    "__version__", "CheckResult", "DiagramArtifacts", "Dimension7D", "KineticModelSpec",
-    "LinearBound", "Lineage", "MechanismGraph", "MechanismNode", "Port", "ReactionStep",
-    "ScreenReport", "SimulationResult", "SimulationTrajectoryResult", "Species",
-    "VerificationResult", "Wire", "DiscoveryCandidate", "DiscoveryReport", "OERKineticSpec",
-    "ReactorKineticSpec", "RepairAttemptRecord", "RepairReport", *_OPERATIONS,
-)
+_modules = {name: mod for mod, names in _exports.items() for name in names.split()}
+_modules.update(dict.fromkeys("""
+CHECK_CERT_AXIOM_AUDIT CHECK_CERT_COMPILE_FAILED CHECK_CERT_FORBIDDEN_DECL CHECK_CERT_HASH_LOCK
+CHECK_CERT_IMPORT_MISMATCH CHECK_CERT_NOT_PROVED CHECK_CERT_NOT_RUN CHECK_CERT_PREFLIGHT
+CHECK_CERT_PREFLIGHT_FAILED CHECK_CERT_TYPE_BINDING CHECK_CERT_VERIFIED CHECK_EVAL
+CHECK_EVAL_FAILED CHECK_EVAL_NOT_RUN CHECK_EVAL_PASSED CHECK_REPAIR_EXHAUSTED
+CHECK_REPAIR_TAMPER CHECK_REPAIR_TAMPER_REJECTED CHECK_REPAIR_VERIFIED CHECK_SCREEN_FEASIBLE
+CHECK_SCREEN_PARAM_BOUNDS CHECK_SCREEN_PORT_TYPE CHECK_SCREEN_REJECTED
+CHECK_SCREEN_SIMPLEX_STRUCTURE CHECK_SCREEN_STOICHIOMETRY CHECK_SCREEN_Z3_LINEAR_FEASIBILITY
+STATUS_CERT_AXIOM_AUDIT STATUS_CERT_COMPILE_FAILED STATUS_CERT_FORBIDDEN_DECL
+STATUS_CERT_HASH_LOCK STATUS_CERT_IMPORT_MISMATCH STATUS_CERT_NOT_PROVED STATUS_CERT_NOT_RUN
+STATUS_CERT_PREFLIGHT_FAILED STATUS_CERT_TYPE_BINDING STATUS_CERT_VERIFIED STATUS_EVAL_FAILED
+STATUS_EVAL_NOT_RUN STATUS_EVAL_PASSED STATUS_REPAIR_EXHAUSTED STATUS_REPAIR_TAMPER_REJECTED
+STATUS_REPAIR_VERIFIED STATUS_SCREEN_FEASIBLE STATUS_SCREEN_REJECTED
+""".split(), "ir"))
+_modules.update(dict.fromkeys("""
+DIM_ACTION DIM_AMOUNT DIM_AREA DIM_CHARGE DIM_CONCENTRATION DIM_CONDUCTANCE DIM_CURRENT
+DIM_CURRENT_DENSITY DIM_DIFFUSIVITY DIM_ENERGY DIM_ENTROPY DIM_FLUX DIM_LENGTH
+DIM_LUMINOUS_INTENSITY DIM_MASS DIM_MOLAR_CHARGE DIM_MOLAR_ENERGY DIM_MOLAR_ENTROPY DIM_ONE
+DIM_POTENTIAL DIM_PRESSURE DIM_RATE_FIRST_ORDER DIM_RATE_SECOND_ORDER DIM_REACTION_RATE
+DIM_RECIPROCAL_AMOUNT DIM_TEMPERATURE DIM_TIME DIM_VISCOSITY DIM_VOLUME
+""".split(), "units"))
+__all__ = sorted((*_modules, "__version__"))
 
 
 def __getattr__(name):
-    if name not in _OPERATIONS:
-        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    operation = getattr(import_module(f".{_OPERATIONS[name]}", __name__), name)
-    globals()[name] = operation
-    return operation
+    if name in _exports:
+        return import_module("." + name, __name__)
+    if name not in _modules:
+        raise AttributeError(name)
+    value = getattr(import_module("." + _modules[name], __name__), name)
+    globals()[name] = value
+    return value
 
 
 def __dir__():
-    return sorted(set(globals()).union(__all__))
+    return sorted(set(globals()) | set(__all__))
