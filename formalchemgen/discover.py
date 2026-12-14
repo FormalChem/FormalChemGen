@@ -1,250 +1,241 @@
-"""Screen, certify, simulate and rank a family of mechanism graphs."""
+"""Budgeted multi-generation exploration of typed chemical systems."""
+from __future__ import annotations
 
-import math
-import tempfile
 from collections.abc import Callable, Mapping, Sequence
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 from dataclasses import replace
 from fractions import Fraction
-from numbers import Real
+import json
 from pathlib import Path
+import signal
+import subprocess
+import threading
+import tempfile
+from time import monotonic
+from typing import Literal
 
-from .certificate import certificate_modules, generate_certificate, verify_certificate
+from .backends import ProposerBackend, RuleBasedProposer, SimulationBackend
+from .canonical import frozen_items
+from .catalog import MorphismCatalog
 from .diagram import render_diagram
-from .her_models import build_langmuir_tafel_parent, build_volmer_heyrovsky_parent
-from .mutate import (
-    compose_vht_by_addition, compose_vt_by_crossover, mutate_vh_asymmetric_by_substitution,
-    substitution,
-)
-from .oer_models import build_oer_catalyst_variant, build_oer_parent
-from .nh3_electro_models import generate_nh3_electro_candidates
-from .nh3_thermal_models import generate_nh3_thermal_candidates
-from .reactor_models import build_catalytic_reactor_parent, build_reactor_variant
-from .schema import (
-    STATUS_CERT_VERIFIED, STATUS_SCREEN_FEASIBLE, STATUS_SIM_PASSED,
-    DiscoveryCandidate, DiscoveryReport, MechanismGraph, SimulationResult,
-    candidate_artifact_dirname, certificate_module_prefix, spec_parameters,
-)
-from .screen import screen_mechanism
-from .simulate import simulate_mechanism
-
-__all__ = [
-    "ObjectivesFn", "run_discovery", "her_objectives", "oer_objectives", "reactor_objectives",
-    "generate_her_candidates", "generate_oer_candidates", "generate_reactor_candidates",
-    "generate_nh3_thermal_candidates", "generate_nh3_electro_candidates", "nh3_objectives", "run_nh3_discovery",
-]
-
-ObjectivesFn = Callable[[MechanismGraph, SimulationResult], Mapping[str, float]]
+from . import ir
+from .ir import ComposedSystem, DiscoveryBudget, DiscoveryRun, ProofObligation
+from .lean_kernel import _compile_admission, build_proof_bundle, generate_certificate, verify_certificate
+from .repair import ProofStrategy, run_proof_repair_loop
+from .screen import screen_system
 
 
-def generate_her_candidates() -> tuple[MechanismGraph, ...]:
-    vh = build_volmer_heyrovsky_parent()
-    low_drive = substitution(vh, "bv_drive", vh.node_map()["bv_drive"],
-                             param_updates={"eta": Fraction(-1, 20)}, name="VH_LowDrive")
-    # A single H in the gas molecule breaks the Heyrovsky atom balance.
-    invalid = replace(vh, name="VH_Unbalanced", species=tuple(
-        replace(s, composition=(("H", 1),)) if s.name == "H2" else s for s in vh.species
-    ))
-    return (vh, compose_vht_by_addition(vh), mutate_vh_asymmetric_by_substitution(vh),
-            compose_vt_by_crossover(vh, build_langmuir_tafel_parent()), low_drive, vh, invalid)
+class _Stop(Exception):
+    pass
 
 
-def generate_oer_candidates() -> tuple[MechanismGraph, ...]:
-    parent = build_oer_parent()
-    low = build_oer_catalyst_variant(parent, 2, delta_ea=Fraction(-1000),
-                                     e_app=Fraction(5, 4), name="OER_LowDrive")
-    high = build_oer_catalyst_variant(parent, 2, delta_ea=Fraction(-2000),
-                                      alpha_i=Fraction(3, 5), e_app=Fraction(13, 10),
-                                      name="OER_LowBarrier")
-    invalid_spec = replace(parent.kinetic_spec, n_electrons=3)
-    invalid = replace(parent, name="OER_ThreeElectrons", kinetic_spec=invalid_spec,
-                      parameters=spec_parameters(invalid_spec))
-    return parent, low, high, invalid
+class _Limits:
+    def __init__(self, budget):
+        self.deadline = monotonic() + float(budget.max_wall_sec)
+        self.remaining_compiles = budget.max_lean_compiles
 
+    def time_left(self):
+        remaining = self.deadline - monotonic()
+        if remaining <= 0:
+            raise _Stop("wall_clock")
+        return remaining
 
-def generate_reactor_candidates() -> tuple[MechanismGraph, ...]:
-    parent = build_catalytic_reactor_parent()
-    cool = build_reactor_variant(parent, name="Reactor_Cool", param_updates={
-        "T_temp": 430, "n_cstr_stages": 2, "semenov_psi": Fraction(1, 5),
-    })
-    hot = build_reactor_variant(parent, name="Reactor_Hot", param_updates={
-        "T_temp": 470, "n_cstr_stages": 4, "semenov_psi": Fraction(7, 20),
-    })
-    invalid = replace(build_catalytic_reactor_parent(k_a=-1), name="Reactor_NegativeAdsorption")
-    return parent, cool, hot, invalid
-
-
-def her_objectives(graph: MechanismGraph, sim: SimulationResult) -> Mapping[str, float]:
-    return {"abs_current": abs(sim.predicted_current), "abs_eta": abs(float(graph.kinetic_spec.eta))}
-
-
-def oer_objectives(graph: MechanismGraph, sim: SimulationResult) -> Mapping[str, float]:
-    metrics = dict(sim.extra_metrics)
-    return {"oer_current": metrics["current_num"], "overpotential": metrics["overpotential_V"]}
-
-
-def reactor_objectives(graph: MechanismGraph, sim: SimulationResult) -> Mapping[str, float]:
-    metrics = dict(sim.extra_metrics)
-    return {"effective_rate": metrics["k_eff"], "thermal_safety_margin": metrics["thermal_margin"]}
-
-
-def _nh3_metrics(graph):
-    spec = graph.kinetic_spec
-    if spec.family == "nh3_electro":
-        return ("faradaic_efficiency", "nh3_yield_rate")
-    if spec.family != "nh3_thermal":
-        raise ValueError("expected an NH3 graph")
-    if spec.vacancy_pinned or (spec.weak_nitrogen and spec.p_H2 == 0):
-        return ("nier_zero_h2_rate",)
-    return ("tof_nh3",)
-
-
-def nh3_objectives(graph: MechanismGraph, sim: SimulationResult) -> Mapping[str, float]:
-    metrics = dict(sim.extra_metrics)
-    return {k: metrics[k] for k in _nh3_metrics(graph)}
-
-
-def run_nh3_discovery(candidates: Sequence[MechanismGraph], **options) -> dict[str, DiscoveryReport]:
-    """Keep steady synthesis, transient exchange and electrolysis rankings separate."""
-    if not candidates:
-        raise ValueError("Expected at least one candidate")
-    groups = {}
-    for graph in candidates:
-        groups.setdefault(_nh3_metrics(graph), []).append(graph)
-    return {keys[0]: run_discovery(group, objectives_fn=nh3_objectives, maximize_keys=keys, **options)
-            for keys, group in groups.items()}
-
-
-def _objective_items(values):
-    if not isinstance(values, Mapping) or not values:
-        raise ValueError("Expected a nonempty objective mapping")
-    items = []
-    for key, value in values.items():
-        if not isinstance(key, str) or isinstance(value, bool) or not isinstance(value, Real):
-            raise ValueError("Expected objective names and finite real values")
+    @contextmanager
+    def deadline_timer(self):
+        # Never take over a timer owned by the host application. Lean subprocesses
+        # also receive the remaining time directly, including on worker threads.
+        if (not hasattr(signal, "setitimer") or threading.current_thread() is not threading.main_thread()
+                or signal.getitimer(signal.ITIMER_REAL)[0]):
+            yield
+            return
+        def expired(signum, frame):
+            raise _Stop("wall_clock")
+        remaining = self.time_left()
+        previous = signal.signal(signal.SIGALRM, expired)
         try:
-            number = float(value)
-        except OverflowError as exc:
-            raise ValueError(f"Objective {key!r} exceeds the finite float range") from exc
-        if not math.isfinite(number):
-            raise ValueError(f"Objective {key!r} must be finite")
-        items.append((key, number))
-    return tuple(sorted(items))
+            signal.setitimer(signal.ITIMER_REAL, remaining)
+            yield
+        finally:
+            signal.setitimer(signal.ITIMER_REAL, 0)
+            signal.signal(signal.SIGALRM, previous)
+
+    def admit_compile(self):
+        remaining = self.time_left()
+        if not self.remaining_compiles:
+            raise _Stop("max_lean_compiles")
+        self.remaining_compiles -= 1
+        return remaining
 
 
-def _failed_stage(candidate):
-    if candidate.screen_status != STATUS_SCREEN_FEASIBLE:
-        return 0
-    return 1 if candidate.sim_status is None else 2
+class StructuralEvaluator:
+    def evaluate(self, system: ComposedSystem) -> ir.EvaluationResult:
+        return ir.EvaluationResult(ir.STATUS_EVAL_PASSED, objectives={
+            "complexity": len(system.nodes) + len(system.wires),
+            "coverage": len({m.domain_tag for _, m in system.nodes})})
 
 
-def run_discovery(
-    candidates: Sequence[MechanismGraph],
-    *,
-    objectives_fn: ObjectivesFn,
-    maximize_keys: Sequence[str],
-    primary_key: str | None = None,
-    verify_certificates: bool = True,
-    formalchem_root: Path | str | None = None,
-    diagram_dir: Path | str | None = None,
-    cert_dir: Path | str | None = None,
-) -> DiscoveryReport:
-    """Rank passing graphs lexicographically and mark all nondominated objective vectors."""
-    if not candidates:
-        raise ValueError("Expected at least one candidate")
-    family = candidates[0].kinetic_spec.family
-    unique = {}
-    for graph in candidates:
-        if graph.kinetic_spec.family != family:
-            raise ValueError("Discovery candidates must share one kinetic family")
-        unique.setdefault(graph.canonical_sha256(), graph)
+def _certify(system, digest, options, root, strategy, max_attempts, extra_obligations):
+    try:
+        bundle = build_proof_bundle(system, "M" + digest[:12], extra_obligations=extra_obligations)
+        directory = root / digest
+        manifest = generate_certificate(bundle, directory, system_sha256=digest, **options)
+        result = verify_certificate(directory, manifest, bundle, **options)
+        if result.status != ir.STATUS_CERT_VERIFIED and strategy is not None and max_attempts:
+            source = (directory / (bundle.module_prefix + "Proof.lean")).read_text()
+            result = run_proof_repair_loop(bundle, source, strategy, work_dir=directory,
+                                           max_attempts=max_attempts, system_sha256=digest,
+                                           **options).final_verification
+        if result.status == ir.STATUS_CERT_VERIFIED and result.system_sha256 != digest:
+            return ir.STATUS_CERT_HASH_LOCK
+        if result.status == ir.STATUS_CERT_AXIOM_AUDIT and any("sorryAx" in c.message for c in result.checks):
+            return ir.STATUS_CERT_NOT_PROVED
+        return result.status
+    except subprocess.TimeoutExpired:
+        return ir.STATUS_CERT_NOT_RUN
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return ir.STATUS_CERT_PREFLIGHT_FAILED
 
-    pruned = verified = 0
-    eligible, rejected = [], []
-    diagram_evidence = {}
-    all_keys = None
-    with (tempfile.TemporaryDirectory() if cert_dir is None else nullcontext(cert_dir)) as tmp:
-        for digest, graph in unique.items():
-            screen = screen_mechanism(graph)
-            verification = simulation = None
-            objectives = ()
-            if screen.status != STATUS_SCREEN_FEASIBLE:
-                pruned += 1
-            else:
-                if verify_certificates:
-                    directory = Path(tmp) / candidate_artifact_dirname(graph)
-                    prefix = certificate_module_prefix(graph)
-                    manifest = generate_certificate(graph, directory, prefix,
-                                                    formalchem_root=formalchem_root)
-                    verification = verify_certificate(directory, manifest, graph, formalchem_root=formalchem_root,
-                                                      verify_canonical_regeneration=True)
-                    verified += verification.status == STATUS_CERT_VERIFIED
-                    if cert_dir is not None and verification.status == STATUS_CERT_VERIFIED:
-                        # Lean imports require the prefixed filenames. Publish portable
-                        # relative aliases only after kernel verification succeeds.
-                        with tempfile.TemporaryDirectory(dir=directory) as staging:
-                            statement, proof = certificate_modules(graph, prefix)
-                            for alias, target in (("Statement.lean", statement + ".lean"),
-                                                  ("Proof.lean", proof + ".lean"),
-                                                  ("manifest.json", manifest.name)):
-                                link = Path(staging) / alias
-                                link.symlink_to(target)
-                                link.replace(directory / alias)
-                if verification is None or verification.status == STATUS_CERT_VERIFIED:
-                    simulation = simulate_mechanism(graph)
-                    if simulation.status == STATUS_SIM_PASSED:
-                        objectives = _objective_items(objectives_fn(graph, simulation))
-                        keys = tuple(k for k, _ in objectives)
-                        if all_keys is not None and keys != all_keys:
-                            raise ValueError("Passing candidates must share the same objective keys")
-                        all_keys = keys
-                        if diagram_dir is not None:
-                            diagram_evidence[digest] = (screen, verification)
 
-            candidate = DiscoveryCandidate(
-                graph.name, family, graph.lineage.operator, graph.lineage.parents, digest, screen.status,
-                verification.status if verification else None, simulation.status if simulation else None,
-                objectives, False,
-            )
-            (eligible if objectives else rejected).append(candidate)
+def _rank(records, directions):
+    vectors = {}
+    for record in records:
+        if record.eval_status == ir.STATUS_EVAL_PASSED:
+            values = dict(record.objectives)
+            vectors[record.system_sha256] = tuple(-values[key] if direction == "maximize" else values[key]
+                                                  for key, direction in directions)
+    ordered = sorted(vectors, key=lambda key: (vectors[key], key))
+    front = []
+    for key in ordered:
+        score = vectors[key]
+        if not any(vectors[p] != score and all(a <= b for a, b in zip(vectors[p], score))
+                   for p in front):
+            front.append(key)
+    return ordered, tuple(front)
 
-    maximize = set(maximize_keys)
-    if all_keys is None:
-        all_keys = tuple(sorted(maximize))
-        primary_key = primary_key or (maximize_keys[0] if maximize_keys else "")
-    else:
-        if not maximize.issubset(all_keys):
-            raise ValueError("Unknown objective in maximize_keys")
-        if primary_key is None:
-            primary_key = maximize_keys[0] if maximize_keys else all_keys[0]
-        if primary_key not in all_keys:
-            raise ValueError("Unknown primary objective")
 
-    # Orient every coordinate toward minimization. The same vectors serve both
-    # lexicographic ordering and exact componentwise dominance comparisons.
-    order = (primary_key, *(k for k in all_keys if k != primary_key))
-    scores = {}
-    for candidate in eligible:
-        values = dict(candidate.objectives)
-        scores[candidate.graph_sha256] = tuple(-values[k] if k in maximize else values[k] for k in order)
-    eligible.sort(key=lambda c: (scores[c.graph_sha256], c.graph_sha256))
-    frontier = []
-    front_names = []
-    for index, candidate in enumerate(eligible):
-        vector = scores[candidate.graph_sha256]
-        # Any strict dominator sorts earlier and is itself dominated by or on the frontier.
-        if any(p != vector and all(a <= b for a, b in zip(p, vector)) for p in frontier):
-            continue
-        frontier.append(vector)
-        front_names.append(candidate.name)
-        eligible[index] = replace(candidate, pareto_optimal=True)
-        if diagram_dir is not None:
-            graph = unique[candidate.graph_sha256]
-            screen, verification = diagram_evidence[candidate.graph_sha256]
-            render_diagram(graph, screen_report=screen, verification_result=verification,
-                           output_dir=Path(diagram_dir) / candidate_artifact_dirname(graph), stem="diagram")
+def run_discovery(seeds: Sequence[ComposedSystem], catalog: MorphismCatalog, *,
+                  proposer: ProposerBackend | None = None, evaluator: SimulationBackend | None = None,
+                  objective_directions: Mapping[str, Literal["maximize", "minimize"]] |
+                  Sequence[tuple[str, Literal["maximize", "minimize"]]] = (),
+                  budget: DiscoveryBudget = DiscoveryBudget(), formalchem_root: Path | str | None = None,
+                  verify_certificates: bool = True, proof_strategy: ProofStrategy | None = None,
+                  extra_obligations_fn: Callable[[ComposedSystem], Sequence[ProofObligation]] | None = None,
+                  cert_dir: Path | str | None = None, run_id: str = "discovery") -> DiscoveryRun:
+    """Count seed and proposal slots before deduplication, including round zero."""
+    limits = _Limits(budget)
+    proposer = RuleBasedProposer() if proposer is None else proposer
+    items = tuple(objective_directions.items() if isinstance(objective_directions, Mapping) else objective_directions)
+    if evaluator is None:
+        evaluator = StructuralEvaluator()
+        items = items or (("coverage", "maximize"), ("complexity", "minimize"))
+    frozen_items(items)
+    if any(d not in ("maximize", "minimize") for _, d in items):
+        raise ValueError("invalid objective direction")
+    systems, records, topologies = {}, {}, set()
+    eligible_topologies, frontier = set(), ()
+    total = 0
+    reason = "completed"
+    token = _compile_admission.set(limits.admit_compile)
+    try:
+        workspace = tempfile.TemporaryDirectory() if cert_dir is None else nullcontext(cert_dir)
+        with workspace as directory, limits.deadline_timer():
+            for generation in range(budget.max_rounds + 1):
+                limits.time_left()
+                remaining = budget.max_candidates - total
+                if not remaining:
+                    raise _Stop("max_candidates")
+                if verify_certificates and not limits.remaining_compiles:
+                    raise _Stop("max_lean_compiles")
+                batch = seeds if generation == 0 else proposer.propose(
+                    frontier, catalog, frozenset(systems), replace(budget, max_candidates=remaining))
+                fresh = []
+                new_passed = set()
+                for system in batch:
+                    limits.time_left()
+                    if total >= budget.max_candidates:
+                        raise _Stop("max_candidates")
+                    if verify_certificates and not limits.remaining_compiles:
+                        raise _Stop("max_lean_compiles")
+                    total += 1
+                    key = system.canonical_sha256()
+                    if key in systems:
+                        continue
+                    systems[key] = system
+                    topology = system.structural_sha256()
+                    topologies.add(topology)
+                    screen = screen_system(system)
+                    record = ir.DiscoveryCandidateRecord(key, topology, system.lineage, screen.status)
+                    records[key] = record
+                    if screen.status != ir.STATUS_SCREEN_FEASIBLE:
+                        continue
+                    if verify_certificates:
+                        limits.time_left()
+                        extra = extra_obligations_fn(system) if extra_obligations_fn else ()
+                        status = _certify(system, key, dict(formalchem_root=formalchem_root), Path(directory),
+                                          proof_strategy, budget.max_repair_attempts, extra)
+                        records[key] = record = replace(record, cert_status=status)
+                        if status != ir.STATUS_CERT_VERIFIED:
+                            continue
+                    limits.time_left()
+                    try:
+                        result = evaluator.evaluate(system)
+                        if not isinstance(result, ir.EvaluationResult):
+                            raise TypeError("expected EvaluationResult")
+                        if result.status == ir.STATUS_EVAL_PASSED:
+                            values = dict(result.objectives)
+                            if not values or any(type(v) is not Fraction for v in values.values()):
+                                raise ValueError("expected finite rational objectives")
+                            if items and any(k not in values for k, _ in items):
+                                raise ValueError("missing objective")
+                            items = items or tuple((k, "maximize") for k in values)
+                    except (ArithmeticError, TypeError, ValueError, KeyError):
+                        result = ir.EvaluationResult(ir.STATUS_EVAL_FAILED)
+                    limits.time_left()
+                    records[key] = replace(record, eval_status=result.status, objectives=result.objectives)
+                    if result.status == ir.STATUS_EVAL_PASSED:
+                        new_passed.add(key)
+                    if key in new_passed and topology not in eligible_topologies:
+                        eligible_topologies.add(topology)
+                        fresh.append(key)
+                limits.time_left()
+                if total == budget.max_candidates:
+                    raise _Stop("max_candidates")
+                if verify_certificates and not limits.remaining_compiles:
+                    raise _Stop("max_lean_compiles")
+                _, front = _rank(records.values(), items)
+                if not fresh and new_passed.isdisjoint(front):
+                    break
+                fresh.sort(key=lambda h: len(systems[h].nodes))
+                frontier = tuple(systems[k] for k in dict.fromkeys((*fresh, *front)))
+                if not frontier:
+                    break
+                if generation == budget.max_rounds:
+                    reason = "max_rounds"
+    except _Stop as stop:
+        reason = str(stop)
+    finally:
+        _compile_admission.reset(token)
+    ordered, front = _rank(records.values(), items)
+    candidates = tuple(records[k] for k in (*ordered, *sorted(records.keys() - set(ordered))))
+    return DiscoveryRun(run_id, budget, total, len(topologies),
+                        sum(r.screen_status == ir.STATUS_SCREEN_REJECTED for r in candidates),
+                        sum(r.cert_status == ir.STATUS_CERT_VERIFIED for r in candidates),
+                        len(ordered), reason, items, candidates, front)
 
-    rejected.sort(key=lambda c: (_failed_stage(c), c.name, c.graph_sha256))
-    directions = tuple((k, "maximize" if k in maximize else "minimize") for k in all_keys)
-    return DiscoveryReport(family, len(unique), pruned, verified, len(eligible), primary_key,
-                           directions, tuple(eligible + rejected), tuple(front_names))
+
+def export_discovery_artifacts(run: DiscoveryRun, systems_by_sha: Mapping[str, ComposedSystem],
+                               output_dir: Path | str):
+    root = Path(output_dir)
+    systems = [systems_by_sha[key] for key in run.pareto_front]
+    if any(s.canonical_sha256() != key for s, key in zip(systems, run.pareto_front)):
+        raise ValueError("frontier system digest mismatch")
+    root.mkdir(parents=True, exist_ok=True)
+    for system in systems:
+        diagram = render_diagram(system)
+        directory = root / diagram.system_sha256
+        directory.mkdir(exist_ok=True)
+        for ext in ("svg", "dot", "json"):
+            (directory / ("diagram." + ext)).write_text(getattr(diagram, ext + "_text"), encoding="utf-8")
+    path = root / "summary.json"
+    path.write_text(json.dumps(run.to_canonical_dict(), indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return path

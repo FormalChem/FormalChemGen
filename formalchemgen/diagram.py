@@ -1,108 +1,65 @@
-"""Deterministic mechanism diagrams using only the standard library and schema."""
+"""Deterministic typed wiring diagrams with standalone DOT and SVG renderers."""
 
 from __future__ import annotations
 
 import json
 import re
-from dataclasses import asdict, astuple
-from pathlib import Path
+from dataclasses import dataclass
+from hashlib import sha256
 from unicodedata import east_asian_width
 from xml.sax.saxutils import escape
 
-from formalchemgen.schema import (
-    ELECTRIC_POTENTIAL, DiagramArtifacts, Dimension7D, MechanismGraph, MechanismNode,
-    Port, ReactionStep, ScreenReport, VerificationResult,
-)
+from .canonical import CanonicalMixin
+from .ir import ComposedSystem, ReactionDecl
+from .units import format_si_unit as format_dimension
 
-__all__ = ["format_dimension", "to_json", "to_dot", "to_svg", "render_diagram"]
+__all__ = ["DiagramArtifacts", "render_diagram", "to_json", "to_dot", "to_svg"]
 
-_COLORS = {"drive": "#dbeafe", "elementary_step": "#ccf3eb", "network": "#ffebcd"}
-_SYMBOLS = {"vac": "*", "H_ads": "H*", "H_plus": "H⁺", "e_minus": "e⁻", "H2": "H₂"}
+_PALETTE = ("#dbeafe", "#d1eadf", "#fae7cc", "#e8ddf5", "#f9dce2", "#d6edf0", "#f0edcb")
 
 
-def format_dimension(dim: Dimension7D) -> str:
-    """Format exact exponents in schema order, using V for electric potential."""
-    if dim == ELECTRIC_POTENTIAL:
-        return "V"
-    terms = []
-    for unit, exponent in zip(("m", "kg", "s", "A", "K", "mol", "cd"), astuple(dim)):
-        if exponent:
-            terms.append(unit if exponent == 1 else f"{unit}^{exponent}")
-    return "·".join(terms) or "1"
+@dataclass(frozen=True, slots=True)
+class DiagramArtifacts(CanonicalMixin):
+    json_text: str
+    dot_text: str
+    svg_text: str
+    system_sha256: str
 
 
-def _equation(reaction: ReactionStep) -> str:
+def _color(domain):
+    index = int.from_bytes(sha256(domain.encode()).digest()[:4], "big")
+    return _PALETTE[index % len(_PALETTE)]
+
+
+def _equation(reaction: ReactionDecl) -> str:
     def side(entries):
         terms = []
         for name, count in entries:
-            symbol = _SYMBOLS.get(name, name)
-            terms.append(symbol if count == 1 else f"{count} {symbol}")
+            terms.append(name if count == 1 else f"{count} {name}")
         return " + ".join(terms) or "∅"
 
     arrow = " ⇌ " if reaction.reversible else " → "
     return side(reaction.reactants) + arrow + side(reaction.products)
 
 
-def _dimensions(port: Port) -> dict:
-    return {"dimension_text": format_dimension(port.dimension),
-            "dimension_7d": [str(value) for value in astuple(port.dimension)]}
-
-
-def _port_data(port: Port) -> dict:
-    return {"name": port.name, "quantity_kind": port.quantity_kind,
-            "carrier": port.carrier, **_dimensions(port)}
-
-
 def _wire_ports(graph):
-    outputs = {(n.node_id, p.name): p for n in graph.nodes for p in n.outputs}
+    outputs = {(key, p.name): p for key, node in graph.nodes for p in node.outputs}
     for wire in graph.wires:
         yield wire, outputs[wire.source_node, wire.source_port]
 
 
-def to_json(graph: MechanismGraph, *, screen_report: ScreenReport | None = None,
-            verification_result: VerificationResult | None = None) -> str:
-    data = {
-        "name": graph.name, "graph_sha256": graph.canonical_sha256(),
-        "lineage": asdict(graph.lineage), "species": [asdict(s) for s in graph.species],
-        "nodes": [{"node_id": n.node_id, "label": n.label, "kind": n.kind,
-                   "metadata": dict(n.metadata), "inputs": [_port_data(p) for p in n.inputs],
-                   "outputs": [_port_data(p) for p in n.outputs],
-                   "reactions": [{"name": r.name, "equation": _equation(r)} for r in n.reactions]}
-                  for n in graph.nodes],
-        "wires": [{**asdict(w), "quantity_kind": p.quantity_kind, **_dimensions(p)}
-                  for w, p in _wire_ports(graph)],
-    }
-    if screen_report is not None:
-        data["screen_status"] = screen_report.status
-    if verification_result is not None:
-        data["verification_status"] = verification_result.status
+def to_json(graph: ComposedSystem) -> str:
+    data = graph.to_canonical_dict()
+    data["system_sha256"] = graph.canonical_sha256()
     return json.dumps(data, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
 
 
 def _lineage(graph):
-    lineage = graph.lineage
-    label = f"Lineage: {lineage.operator}"
-    if lineage.parents:
-        label += "  ·  " + ", ".join(lineage.parents)
-    return label
+    return f"{graph.lineage.op_kind} · {graph.lineage.summary}"
 
 
-def _badges(screen_report, verification_result):
-    labels = []
-    if screen_report is not None:
-        labels.append(f"Z3 Screen: {screen_report.status}")
-    if verification_result is not None:
-        labels.append(f"Lean v4.36.0 Certificate: {verification_result.status}")
-    return labels
-
-
-def _highlight(graph: MechanismGraph, node: MechanismNode) -> bool:
-    # In the v0.1 operators the drive is substituted and the Tafel branch
-    # is added or transplanted. Lineage does not carry a parent node snapshot.
-    operator = graph.lineage.operator
-    if operator == "substitution":
-        return node.kind == "drive"
-    return operator in ("addition", "crossover") and node.node_id == "tafel_recombination"
+def _badges(graph):
+    return (graph.domain_tag, f"{len(graph.nodes)} nodes", f"{len(graph.wires)} wires")
 
 
 def _port_label(port):
@@ -118,27 +75,26 @@ def _record_text(value):
     return re.sub(r'([{}|<>])', r'\\\1', _quoted(value)[1:-1])
 
 
-def to_dot(graph: MechanismGraph, *, screen_report: ScreenReport | None = None,
-           verification_result: VerificationResult | None = None) -> str:
-    caption = "  ·  ".join([graph.name, _lineage(graph), *_badges(screen_report, verification_result)])
+def to_dot(graph: ComposedSystem) -> str:
+    caption = "  ·  ".join((graph.name, _lineage(graph), *_badges(graph)))
     lines = ["digraph mechanism {", "  rankdir=LR;",
              f"  graph [labelloc=b, label={_quoted(caption)}];",
              '  node [shape=record, style="rounded,filled"];']
     endpoints = {}
-    for node in graph.nodes:
+    for key, node in graph.nodes:
         rows = []
         for side, ports in (("in", node.inputs), ("out", node.outputs)):
             fields = []
             for i, port in enumerate(ports):
                 anchor = f"{side}{i}"
-                endpoints[node.node_id, side, port.name] = f"{_quoted(node.node_id)}:{anchor}"
+                endpoints[key, side, port.name] = f"{_quoted(key)}:{anchor}"
                 fields.append(f"<{anchor}> {_record_text(_port_label(port))}")
             rows.append("{" + "|".join(fields) + "}" if fields else "")
         center = r"\n".join(map(_record_text, [node.label, *map(_equation, node.reactions)]))
         record = "|".join(field for field in (rows[0], center, rows[1]) if field)
-        border = ', color="#aa5616", penwidth=3' if _highlight(graph, node) else ""
-        lines.append(f'  {_quoted(node.node_id)} [label="{{{record}}}", '
-                     f'fillcolor="{_COLORS[node.kind]}"{border}];')
+        border = ', color="#aa5616", penwidth=3' if key in graph.lineage.changed_node_ids else ""
+        lines.append(f'  {_quoted(key)} [label="{{{record}}}", '
+                     f'fillcolor="{_color(node.domain_tag)}"{border}];')
     for wire, port in _wire_ports(graph):
         source = endpoints[wire.source_node, "out", wire.source_port]
         target = endpoints[wire.target_node, "in", wire.target_port]
@@ -149,7 +105,7 @@ def to_dot(graph: MechanismGraph, *, screen_report: ScreenReport | None = None,
 
 def _layers(graph):
     """Peel dependency layers; break feedback cycles in stable node order."""
-    remaining = {n.node_id: set() for n in graph.nodes}
+    remaining = {key: set() for key, _ in graph.nodes}
     for wire in graph.wires:
         remaining[wire.target_node].add(wire.source_node)
     while remaining:
@@ -184,14 +140,13 @@ def _card_size(node):
     return width, height, header
 
 
-def to_svg(graph: MechanismGraph, *, screen_report: ScreenReport | None = None,
-           verification_result: VerificationResult | None = None) -> str:
-    nodes = graph.node_map()
-    badges = _badges(screen_report, verification_result)
+def to_svg(graph: ComposedSystem) -> str:
+    nodes = dict(graph.nodes)
+    badges = _badges(graph)
     wires = [(w, f"{w.carrier} [{format_dimension(p.dimension)}]") for w, p in _wire_ports(graph)]
     gap = max([110, *(_width(label, 12) + 48 for _, label in wires)])
     x = 32
-    top = 124 if badges else 90
+    top = 124
     bottom = top
     columns = {}
     anchors = {}
@@ -204,10 +159,10 @@ def to_svg(graph: MechanismGraph, *, screen_report: ScreenReport | None = None,
             width, height, header = _card_size(node)
             columns[key] = column
             widest = max(widest, width)
-            border = "#ad5316" if _highlight(graph, node) else "#597484"
-            weight = 3 if _highlight(graph, node) else 1
+            border = "#ad5316" if key in graph.lineage.changed_node_ids else "#597484"
+            weight = 3 if key in graph.lineage.changed_node_ids else 1
             cards.append(f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="12" '
-                         f'fill="{_COLORS[node.kind]}" stroke="{border}" stroke-width="{weight}"/>')
+                         f'fill="{_color(node.domain_tag)}" stroke="{border}" stroke-width="{weight}"/>')
             cards.append(_text(x + 14, y + 27, node.label, 16))
             for i, reaction in enumerate(node.reactions):
                 cards.append(_text(x + 14, y + 50 + i * 22, _equation(reaction)))
@@ -263,19 +218,5 @@ def to_svg(graph: MechanismGraph, *, screen_report: ScreenReport | None = None,
     ])
 
 
-def render_diagram(graph: MechanismGraph, *, screen_report: ScreenReport | None = None,
-                   verification_result: VerificationResult | None = None,
-                   output_dir: Path | str | None = None, stem: str | None = None) -> DiagramArtifacts:
-    options = {"screen_report": screen_report, "verification_result": verification_result}
-    artifacts = DiagramArtifacts(to_json(graph, **options), to_dot(graph, **options),
-                                 to_svg(graph, **options))
-    if output_dir is not None:
-        name = graph.name if stem is None else stem
-        if not name or name in (".", "..") or Path(name).name != name:
-            raise ValueError("diagram stem must be a single filename component")
-        directory = Path(output_dir)
-        directory.mkdir(parents=True, exist_ok=True)
-        for suffix, content in (("json", artifacts.json_text), ("dot", artifacts.dot_text),
-                                ("svg", artifacts.svg_text)):
-            (directory / f"{name}.{suffix}").write_text(content, encoding="utf-8")
-    return artifacts
+def render_diagram(system: ComposedSystem) -> DiagramArtifacts:
+    return DiagramArtifacts(to_json(system), to_dot(system), to_svg(system), system.canonical_sha256())

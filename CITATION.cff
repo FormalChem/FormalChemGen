@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use FormalChemGen in your research, please cite it as below."
-title: "FormalChemGen: Compositional Formalization, Mutation, and Verification Engine for Chemistry"
+title: "FormalChemGen: Open Compositional Chemical Discovery, Mutation, and Lean Verification Engine"
 type: software
 authors:
   - family-names: "Hu"
@@ -9,4 +9,5 @@ authors:
   - name: "FormalChem Contributors"
 repository-code: "https://github.com/FormalChem/FormalChemGen"
 license: "Apache-2.0"
-version: "0.5.0"
+version: "1.0.0"
+date-released: "2026-12-14"
