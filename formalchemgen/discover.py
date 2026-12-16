@@ -216,7 +216,9 @@ def run_discovery_with_systems(
                     except (ArithmeticError, TypeError, ValueError, KeyError):
                         result = ir.EvaluationResult(ir.STATUS_EVAL_FAILED)
                     limits.time_left()
-                    records[key] = replace(record, eval_status=result.status, objectives=result.objectives)
+                    records[key] = replace(record, eval_status=result.status, objectives=result.objectives,
+                                           missing_inputs=result.missing_inputs,
+                                           default_fallbacks_used=result.default_fallbacks_used)
                     if result.status == ir.STATUS_EVAL_PASSED:
                         new_passed.add(key)
                     if key in new_passed and topology not in eligible_topologies:

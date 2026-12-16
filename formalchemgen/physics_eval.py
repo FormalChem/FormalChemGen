@@ -10,16 +10,22 @@ from collections import defaultdict, deque
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
+from functools import partial
 import math
 from typing import Any, Literal
 
 from . import ir
 from .canonical import frozen_items
+from .units import DIM_ACTION, DIM_ENTROPY, DIM_MOLAR_CHARGE, DIM_MOLAR_ENTROPY, DIM_RECIPROCAL_AMOUNT
 
 
 DEFAULT_CONSTANTS = {
     "R": 8.314462618, "F": 96485.33212, "k_B": 1.380649e-23,
     "h": 6.62607015e-34, "N_A": 6.02214076e23,
+}
+_CONSTANT_DIMENSIONS = {
+    "R": DIM_MOLAR_ENTROPY, "F": DIM_MOLAR_CHARGE, "k_B": DIM_ENTROPY,
+    "h": DIM_ACTION, "N_A": DIM_RECIPROCAL_AMOUNT,
 }
 DEFAULT_PORT_VALUES = {
     "temperature": 298.15, "viscosity": 1e-3, "radius": 1e-8, "thickness": 1e-5,
@@ -256,25 +262,40 @@ def _input(port, value):
     return (number,) if vector else number
 
 
-def _evaluate_node(node, morphism, kernel, wired, point, assigned):
-    def resolve(name, kind=None):
+def _node_inputs(node, morphism, driven, point, assigned, allow_defaults, missing, fallbacks):
+    """Resolve external inputs separately so an upstream failure cannot hide missing roots."""
+    def resolve(name, port=None):
+        kind = port.quantity_kind if port is not None else None
         key = f"{node}.{name}"
         for values, field in ((point, key), (assigned, key), (assigned, name),
                               (assigned, kind), (point, name), (point, kind)):
             if field is not None and field in values:
                 return values[field]
-        local = (morphism.morphism_id, name)
-        if local in _LOCAL_DEFAULTS:
-            return _LOCAL_DEFAULTS[local]
-        if kind is None:
-            return _PARAMETER_DEFAULTS[name]
-        if name in DEFAULT_PORT_VALUES:
-            return DEFAULT_PORT_VALUES[name]
-        return DEFAULT_PORT_VALUES[kind]
+        # The h port of Henderson–Hasselbalch is a dimensionless proton activity.
+        if name in DEFAULT_CONSTANTS and (port is None or port.dimension == _CONSTANT_DIMENSIONS[name]):
+            return DEFAULT_CONSTANTS[name]
+        if allow_defaults:
+            value = _LOCAL_DEFAULTS.get((morphism.morphism_id, name))
+            if value is None:
+                value = (_PARAMETER_DEFAULTS.get(name) if kind is None else
+                         DEFAULT_PORT_VALUES.get(name, DEFAULT_PORT_VALUES.get(kind)))
+            if value is not None:
+                fallbacks.append((key, kind or name, float(value)))
+                return value
+        if port is None or port.required:
+            missing.append(key)
+        return absent
 
-    inputs = {port.name: _input(port, wired[port.name] if port.name in wired
-                               else resolve(port.name, port.quantity_kind)) for port in morphism.inputs}
-    params = {s.parameter: _checked(s.parameter, resolve(s.parameter), ir.LinearBound(s.lower, s.upper))
+    absent = object()
+    inputs = {p.name: v for p in morphism.inputs if p.name not in driven
+              and (v := resolve(p.name, p)) is not absent}
+    params = {s.parameter: resolve(s.parameter) for s in morphism.parameters}
+    return inputs, params
+
+
+def _evaluate_node(morphism, kernel, raw, parameters):
+    inputs = {p.name: _input(p, raw[p.name]) for p in morphism.inputs if p.name in raw}
+    params = {s.parameter: _checked(s.parameter, parameters[s.parameter], ir.LinearBound(s.lower, s.upper))
               for s in morphism.parameters}
     # Calibration bounds can be closed while the theorem requires strict
     # positivity or a joint inequality, e.g. beta1 < 2*s.
@@ -292,13 +313,19 @@ def _evaluate_node(node, morphism, kernel, wired, point, assigned):
 
 
 def evaluate_system_physics(system: ir.ComposedSystem, operating_point: Mapping[str, float] | None = None,
-                            *, extra_semantics: Mapping[str, Callable] | None = None) -> dict[str, Any]:
+                            *, extra_semantics: Mapping[str, Callable] | None = None,
+                            allow_default_ports: bool = False) -> dict[str, Any]:
     """Evaluate each node once. Only unconsumed outputs enter the two indexes.
 
     Extra kernels override builtins by semantics_ref. Scalar species inputs
     represent one component. Species vectors and Adair coefficients can also
     be supplied as sequences. A missing upstream value blocks its consumers.
+    Only physical constants are implicit. Opting into illustrative defaults
+    records each resolved port or parameter in default_fallbacks_used.
     """
+    if type(allow_default_ports) is not bool:
+        raise ValueError("allow_default_ports must be a boolean")
+    missing_inputs, fallbacks = [], []
     nodes = dict(system.nodes)
     point, assigned = operating_point or {}, dict(system.parameter_values)
     incoming = {node: {} for node in nodes}
@@ -341,15 +368,19 @@ def evaluate_system_physics(system: ir.ComposedSystem, operating_point: Mapping[
             morphism = nodes[node]
             ref = morphism.semantics_ref or f"builtin:{morphism.morphism_id}"
             kernel = (extra_semantics or {}).get(ref, BUILTIN_SEMANTICS.get(ref))
+            before = len(missing_inputs)
+            inputs, params = _node_inputs(node, morphism, incoming[node], point, assigned,
+                                          allow_default_ports, missing_inputs, fallbacks)
             if kernel is None:
                 missing.append(node)
-                continue
-            if any(src not in outputs for src, _ in incoming[node].values()):
+            if len(missing_inputs) > before or any(src not in outputs for src, _ in incoming[node].values()):
                 blocked.append(node)
                 continue
-            wired = {key: outputs[src][port] for key, (src, port) in incoming[node].items()}
+            if kernel is None:
+                continue
+            inputs.update({key: outputs[src][port] for key, (src, port) in incoming[node].items()})
             try:
-                values = _evaluate_node(node, morphism, kernel, wired, point, assigned)
+                values = _evaluate_node(morphism, kernel, inputs, params)
             except (ArithmeticError, ValueError, KeyError, TypeError) as exc:
                 violations.append(f"{node}: {exc}")
                 continue
@@ -361,11 +392,12 @@ def evaluate_system_physics(system: ir.ComposedSystem, operating_point: Mapping[
                     quantities[port.quantity_kind].append(value)
                     names[port.name].append(value)
 
-    status = ("cycle_unsupported" if cycle else "domain_violation" if violations
+    status = ("cycle_unsupported" if cycle else "blocked" if missing_inputs else "domain_violation" if violations
               else "partial" if missing else "ok")
     return {"status": status, "node_outputs": outputs, "terminal_outputs": terminal,
             "by_quantity": dict(quantities), "by_port_name": dict(names),
             "covered_nodes": len(outputs), "total_nodes": len(nodes), "missing_semantics": missing,
+            "missing_inputs": tuple(missing_inputs), "default_fallbacks_used": tuple(fallbacks),
             "blocked_nodes": blocked, "domain_violations": violations}
 
 
@@ -448,10 +480,12 @@ class PhysicsEvaluator:
     """
     def __init__(self, objectives: Sequence[ObjectiveSpec], operating_point: Mapping[str, float] | None = None,
                  *, include_complexity: bool = True, include_coverage: bool = True,
-                 require_all_objectives: bool = False, extra_semantics: Mapping[str, Callable] | None = None):
+                 allow_default_ports: bool = False, require_all_objectives: bool = False,
+                 extra_semantics: Mapping[str, Callable] | None = None):
         self.objectives = tuple(objectives)
         self.operating_point = dict(operating_point or {})
         self.extra_semantics = dict(extra_semantics or {})
+        self.allow_default_ports = allow_default_ports
         self.require_all_objectives = require_all_objectives
         directions = [(spec.key, spec.direction) for spec in self.objectives]
         self._coverage = "domain_coverage" if any(k == "coverage" for k, _ in directions) else "coverage"
@@ -469,10 +503,16 @@ class PhysicsEvaluator:
         return self._directions
 
     def evaluate(self, system: ir.ComposedSystem) -> ir.EvaluationResult:
-        result = evaluate_system_physics(system, self.operating_point, extra_semantics=self.extra_semantics)
+        result = evaluate_system_physics(system, self.operating_point, extra_semantics=self.extra_semantics,
+                                         allow_default_ports=self.allow_default_ports)
+        evaluation = partial(ir.EvaluationResult, missing_inputs=result["missing_inputs"],
+                             default_fallbacks_used=result["default_fallbacks_used"])
+        if result["status"] == "blocked":
+            reason = "Missing inputs: " + ", ".join(result["missing_inputs"])
+            return evaluation("blocked", checks=(ir.CheckResult(ir.CHECK_EVAL, False, reason),))
         if result["status"] == "cycle_unsupported" or result["domain_violations"]:
             reason = "; ".join(result["domain_violations"]) or result["status"]
-            return ir.EvaluationResult(ir.STATUS_EVAL_FAILED, checks=(ir.CheckResult(ir.CHECK_EVAL, False, reason),))
+            return evaluation(ir.STATUS_EVAL_FAILED, checks=(ir.CheckResult(ir.CHECK_EVAL, False, reason),))
 
         values, missing = {}, []
         for spec in self.objectives:
@@ -481,7 +521,7 @@ class PhysicsEvaluator:
                 missing.append(spec.key)
                 values[spec.key] = -_MISSING if spec.direction == "maximize" else _MISSING
             elif not math.isfinite(score):
-                return ir.EvaluationResult(ir.STATUS_EVAL_FAILED)
+                return evaluation(ir.STATUS_EVAL_FAILED)
             else:
                 values[spec.key] = _rational(score)
         values["objective_matched"] = Fraction(len(self.objectives) - len(missing))
@@ -496,6 +536,6 @@ class PhysicsEvaluator:
                 message += " (worst-case ranking bounds)"
             checks = (ir.CheckResult(ir.CHECK_EVAL, False, message),)
             if self.require_all_objectives:
-                return ir.EvaluationResult(ir.STATUS_EVAL_FAILED, checks=checks,
-                                           objectives={"objective_matched": values["objective_matched"]})
-        return ir.EvaluationResult(ir.STATUS_EVAL_PASSED, objectives=values, checks=checks)
+                return evaluation(ir.STATUS_EVAL_FAILED, checks=checks,
+                                  objectives={"objective_matched": values["objective_matched"]})
+        return evaluation(ir.STATUS_EVAL_PASSED, objectives=values, checks=checks)

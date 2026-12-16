@@ -49,9 +49,10 @@ def _finish(system, kind, parents, changed):
 
 def seed_system(name: str, domain_tag: str, nodes: Mapping[str, ChemicalMorphism], wires: Sequence[Wire] = (),
                 *, species=(), parameter_values=(), parameter_bounds=(), system_constraints=(),
-                interval_spec=None) -> ComposedSystem:
+                interval_spec=None, literature_conditions=()) -> ComposedSystem:
     system = ComposedSystem(name, domain_tag, nodes, tuple(wires), species, parameter_values,
-                            parameter_bounds, system_constraints, interval_spec=interval_spec)
+                            parameter_bounds, system_constraints, interval_spec=interval_spec,
+                            literature_conditions=literature_conditions)
     return _finish(system, "seed", (), ())
 
 def _merge(left, right):
@@ -66,6 +67,36 @@ def _records(left, right, attr):
     left, right = tuple(left), tuple(right)
     rows = _merge(((getattr(r, attr), r) for r in left), ((getattr(r, attr), r) for r in right))
     return tuple(rows[k] for k in dict.fromkeys(getattr(r, attr) for r in (*left, *right)))
+
+def _declarations(system):
+    yield "system_constraint", {c.constraint_id: c for c in system.system_constraints}
+    yield "parameter_bound", dict(system.parameter_bounds)
+    yield "parameter_value", dict(system.parameter_values)
+    yield "species", {s.name: s for s in system.species}
+    yield "literature_condition", dict(system.literature_conditions)
+
+
+def _record_losses(result, parent, reason, *, overridden=()):
+    """Compare values as well as names so an overwritten assignment is visible."""
+    current = dict(_declarations(result))
+    drops = list(result.dropped_declarations)
+    overridden_keys = set(overridden)
+    for kind, rows in _declarations(parent):
+        for key, value in rows.items():
+            if kind == "parameter_value" and key in overridden_keys and key in current[kind]:
+                continue
+            if current[kind].get(key) != value:
+                cut = kind == "system_constraint" and reason == "dropped_in_projection"
+                drops.append((kind, key, "cut_across_subgraph" if cut else reason))
+    return replace(result, dropped_declarations=drops)
+
+
+def _sources(left, right):
+    # Conditions have no node ownership in this IR. Keep both sets, rejecting
+    # contradictory descriptions under the same condition ID.
+    return dict(dropped_declarations=left.dropped_declarations + right.dropped_declarations,
+                literature_conditions=_merge(left.literature_conditions, right.literature_conditions))
+
 
 def _rename(system, names):
     if not names:
@@ -119,7 +150,7 @@ def _combine(left, right, kind, name, pairs=()):
                             _merge(left.parameter_values, other.parameter_values),
                             _merge(left.parameter_bounds, other.parameter_bounds),
                             _records(left.system_constraints, other.system_constraints, "constraint_id"),
-                            interval_spec=left.interval_spec or right.interval_spec)
+                            interval_spec=left.interval_spec or right.interval_spec, **_sources(left, other))
     return _finish(system, kind, (left, right), dict(other.nodes))
 
 def seq(left: ComposedSystem, right: ComposedSystem, wire_pairs: Sequence[
@@ -144,9 +175,11 @@ def _mutate(base, key, replacement, new_key, updates, name, kind, parents, **fie
     if key not in dict(base.nodes) or new_key != key and new_key in dict(base.nodes):
         raise ValueError(f"Invalid replacement {key!r} -> {new_key!r}")
     system = replace(base, nodes=dict(base.nodes) | {key: replacement})
-    system = _rename(system, {key: new_key} if key != new_key else {})
+    updates_map = dict(frozen_items(updates))
     system = replace(system, name=name or base.name,
-                     parameter_values=dict(base.parameter_values) | dict(frozen_items(updates)), **fields)
+                     parameter_values=dict(base.parameter_values) | updates_map, **fields)
+    system = _record_losses(system, base, f"removed_in_{kind}", overridden=updates_map.keys())
+    system = _rename(system, {key: new_key} if key != new_key else {})
     result = _finish(system, kind, parents, (new_key,))
     if (base.parameter_values == result.parameter_values and
             replace(base, bridges=result.bridges).structural_sha256() == result.structural_sha256()):
@@ -184,18 +217,20 @@ def substitution(base: ComposedSystem, target_node_id: str, replacement: Chemica
 
 def crossover(left: ComposedSystem, right: ComposedSystem, left_node_id: str, right_node_id: str, *,
               name: str | None = None) -> ComposedSystem:
-    donor = dict(right.nodes).get(right_node_id)
-    if donor is None:
+    if right_node_id not in dict(right.nodes):
         raise ValueError(f"Unknown donor {right_node_id!r}")
-    params = {s.parameter for s in donor.parameters} | {k for r in donor.reactions for k in r.param_names}
-    species = {k for r in donor.reactions for k, _ in (*r.reactants, *r.products)}
-    params.update(k for c in donor.constraints for k, _ in c.terms)
-    if right_node_id != left_node_id:
-        donor = dict(_rename(replace(right, nodes={right_node_id: donor}), {right_node_id: left_node_id}).nodes)[left_node_id]
-    values = [(k, v) for k, v in right.parameter_values if k in params]
-    return _mutate(left, left_node_id, donor, left_node_id, values, name, "crossover", (left, right),
-                   parameter_bounds=dict(left.parameter_bounds) | {k: v for k, v in right.parameter_bounds if k in params},
-                   species=_records(left.species, [s for s in right.species if s.name in species], "name"))
+    inner = _subsystem(right, {right_node_id}, keep_globals=False)
+    graft = _rename(inner, {right_node_id: left_node_id})
+    return _mutate(left, left_node_id, dict(graft.nodes)[left_node_id], left_node_id,
+                   graft.parameter_values, name, "crossover", (left, right),
+                   parameter_bounds=dict(left.parameter_bounds) | dict(graft.parameter_bounds),
+                   system_constraints=_records(left.system_constraints, graft.system_constraints, "constraint_id"),
+                   species=_records(left.species, graft.species, "name"), **_sources(left, graft))
+
+
+# Public spelling used by callers that name the operation after its target.
+substitute_node = substitution
+
 
 def _connected_ids(system, ids, role):
     selected = set(ids)
@@ -248,10 +283,11 @@ def _subsystem(system, keep, *, keep_globals):
     def belongs(n):
         return n not in excluded if keep_globals else n in retained
 
-    return replace(system, nodes=nodes, wires=wires, bridges=(), system_constraints=constraints,
-                   parameter_values=[(k, v) for k, v in system.parameter_values if belongs(k)],
-                   parameter_bounds=[(k, v) for k, v in system.parameter_bounds if belongs(k)],
-                   species=[s for s in system.species if belongs(s.name)])
+    result = replace(system, nodes=nodes, wires=wires, bridges=(), system_constraints=constraints,
+                     parameter_values=[(k, v) for k, v in system.parameter_values if belongs(k)],
+                     parameter_bounds=[(k, v) for k, v in system.parameter_bounds if belongs(k)],
+                     species=[s for s in system.species if belongs(s.name)])
+    return _record_losses(result, system, "dropped_in_projection")
 
 
 def _match_boundary(port_name, candidates):
@@ -310,7 +346,8 @@ def subgraph_crossover(recipient: ComposedSystem, donor: ComposedSystem,
                      species=_records(outer.species, graft.species, "name"),
                      parameter_values=_merge(outer.parameter_values, graft.parameter_values),
                      parameter_bounds=_merge(outer.parameter_bounds, graft.parameter_bounds),
-                     system_constraints=_records(outer.system_constraints, graft.system_constraints, "constraint_id"))
+                     system_constraints=_records(outer.system_constraints, graft.system_constraints, "constraint_id"),
+                     **_sources(outer, graft))
     result = _finish(system, "crossover", (recipient, donor), dict(graft.nodes))
     if (result.parameter_values == recipient.parameter_values and
             result.structural_sha256() == recipient.structural_sha256()):

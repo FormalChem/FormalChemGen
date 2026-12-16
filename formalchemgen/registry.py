@@ -239,7 +239,7 @@ def publish_system(
     simulation_report: Mapping[str, Any] | None = None,
     expected_provenance: Mapping[str, Any] | None = None,
     formalchem_root: Path | str | None = None, title: str | None = None,
-    allow_unverified: bool = False, overwrite: bool = False,
+    allow_unverified: bool = False, overwrite: bool = False, default_fallbacks=(),
 ) -> Path:
     """Publish a screened composition. Explicitly skipped verification records not_run."""
     root = Path(registry_root)
@@ -259,6 +259,8 @@ def publish_system(
 
         files, summary = _prepare_files(system, cert_dir, bundle, simulation_report,
                                         expected_provenance, formalchem_root, allow_unverified)
+        if default_fallbacks:
+            summary["default_fallbacks"] = lab_bridge._fallback_strings(default_fallbacks)
         manifest = dict(schema=_MANIFEST, name=name, **summary,
                         files={key: sha256(data).hexdigest() for key, data in files.items()})
         rows = [e for e in entries if e["name"] != name]
@@ -355,7 +357,9 @@ def replay_registry_certificate(registry_root: Path | str, name: str, *,
         return _verify(entry / "certificate", bundle, system, formalchem_root)
 
 
-def export_registry_lab_sidecar(registry_root: Path | str, name: str, output_path: Path | str) -> Path:
+def export_registry_lab_sidecar(registry_root: Path | str, name: str, output_path: Path | str, *,
+                                default_fallbacks=(), unmodeled_gaps=(), material_ids=None,
+                                domain_validator=None) -> Path:
     root, output = Path(registry_root), Path(output_path)
     with _registry_lock(root, write=False):
         system, manifest, bundle = _load(_entry_path(root, name))
@@ -366,8 +370,10 @@ def export_registry_lab_sidecar(registry_root: Path | str, name: str, output_pat
                            obligations=bundle.obligations if bundle else (),
                            screen_status=ir.STATUS_SCREEN_FEASIBLE, cert_status=manifest["cert_status"],
                            producer_version=__version__)
-        record = lab_bridge.export_system_ref(ref)
-        lab_bridge.validate_lab_contract(record)
+        fallbacks = [*manifest.get("default_fallbacks", ()), *lab_bridge._fallback_strings(default_fallbacks)]
+        record = lab_bridge.export_system_ref(ref, system=system, default_fallbacks=fallbacks,
+                                              unmodeled_gaps=unmodeled_gaps, material_ids=material_ids,
+                                              domain_validator=domain_validator)
         target = output.parent.resolve() / output.name
         # APFS may preserve different spellings of the same registry root.
         for parent in target.parents:

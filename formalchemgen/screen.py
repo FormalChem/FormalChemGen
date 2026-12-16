@@ -1,6 +1,7 @@
 """Structural conservation checks and an exact rational QF_LRA relaxation."""
 from collections import defaultdict
 from dataclasses import dataclass
+import re
 
 import z3
 
@@ -21,11 +22,16 @@ class ScreenReport(CanonicalMixin):
     system_sha256: str
 
 
+_CARRIER_COMP = re.compile(r"^[a-z][a-z0-9_]*@[a-z][a-z0-9_.-]*$")
+
+
 def _ports(system):
     ports, driven = {}, set()
     for node, morphism in system.nodes:
         for side, group in (("in", morphism.inputs), ("out", morphism.outputs)):
             for port in group:
+                if "@" in port.carrier and _CARRIER_COMP.fullmatch(port.carrier) is None:
+                    raise ValueError(f"Invalid compartment carrier {port.carrier!r} on {(node, side, port.name)}")
                 key = (node, side, port.name)
                 if key in ports or side != port.direction:
                     raise ValueError(f"Ambiguous or misdirected port {key}")
@@ -114,14 +120,38 @@ def _parameters(system):
     return "Assigned parameters satisfy declared bounds"
 
 
-def _linear(system, ports):
+def _constraint_keys(system, ports):
+    """Resolve every term before encoding, including non-linear theorem annotations."""
+    aliases, bare_ports = defaultdict(set), defaultdict(set)
+    scalars = ({s.name for s in system.species} | dict(system.parameter_bounds).keys()
+               | {p.parameter for _, m in system.nodes for p in m.parameters})
+    for key in ports:
+        node, side, name = key
+        bare_ports[name].add(key)
+        for alias in (f"{node}.{side}.{name}", f"{node}.{name}"):
+            aliases[alias].add(key)
+
+    def resolve(node, name, constraint_id):
+        local = {k for k in ((node, "in", name), (node, "out", name)) if k in ports}
+        keys = local or aliases.get(name)
+        if not keys and name in scalars:
+            return (name,)
+        keys = keys or bare_ports.get(name)
+        if not keys:
+            raise ValueError(f"{constraint_id}: undeclared variable {name!r} in {node!r}")
+        if len(keys) > 1:
+            raise ValueError(f"{constraint_id}: ambiguous port reference {name!r} in {node!r}")
+        return next(iter(keys))
+
+    return [(node, c, [(resolve(node, name, c.constraint_id), w) for name, w in c.terms])
+            for node, c in _constraints(system)]
+
+
+def _linear(system, ports, constraints):
     """Track each source declaration as one assumption, including both sides of a bound."""
     solver = z3.SolverFor("QF_LRA")
     solver.set("smt.core.minimize", True)
     labels, symbols = {}, {}
-    aliases, bare_ports = defaultdict(set), defaultdict(set)
-    scalar_names = ({s.name for s in system.species} | dict(system.parameter_bounds).keys()
-                    | dict(system.parameter_values).keys())
 
     def var(key):
         if key not in symbols:
@@ -144,40 +174,38 @@ def _linear(system, ports):
         if parts:
             track(label, z3.And(*parts))
 
+    port_aliases = defaultdict(set)
+    for key in ports:
+        node, side, pname = key
+        for alias in (f"{node}.{side}.{pname}", f"{node}.{pname}"):
+            port_aliases[alias].add(key)
+
+    def param_key(name):
+        matches = port_aliases.get(name)
+        if matches:
+            if len(matches) > 1:
+                raise ValueError(f"Ambiguous port parameter alias {name!r}")
+            return next(iter(matches))
+        return (name,)
+
     for key, port in ports.items():
-        node, side, name = key
-        bare_ports[name].add(key)
-        for alias in (f"{node}.{side}.{name}", f"{node}.{name}"):
-            aliases[alias].add(key)
         bound(f"port:{key!r}", var(key), port.bounds)
     for i, w in enumerate(system.wires):
         track(f"wire:{i}", var((w.source_node, "out", w.source_port))
               == var((w.target_node, "in", w.target_port)))
     for name, limits in system.parameter_bounds:
-        bound(f"parameter:{name}", var((name,)), limits)
+        bound(f"parameter:{name}", var(param_key(name)), limits)
     for name, value in system.parameter_values:
-        track(f"value:{name}", var((name,)) == value)
+        track(f"value:{name}", var(param_key(name)) == value)
     for node, morphism in system.nodes:
         for spec in morphism.parameters:
-            scalar_names.add(spec.parameter)
             bound(f"calibration:{(node, spec.parameter)!r}", var((spec.parameter,)),
                   LinearBound(spec.lower, spec.upper))
 
-    def resolve(node, name):
-        # Local ports precede qualified endpoints. At system scope a declared
-        # scalar precedes a unique bare port. Other names denote shared scalars.
-        local = {k for k in ((node, "in", name), (node, "out", name)) if k in ports}
-        keys = local or aliases.get(name, set())
-        if node is None and not keys and name not in scalar_names:
-            keys = bare_ports.get(name, set())
-        if len(keys) > 1:
-            raise ValueError(f"Ambiguous port reference {name!r} in {node!r}")
-        return var(next(iter(keys), (name,)))
-
-    for node, c in _constraints(system):
+    for node, c, resolved in constraints:
         if c.kind not in ("affine_le", "affine_eq", "simplex_pool"):
             continue
-        terms = [(resolve(node, name), w) for name, w in c.terms]
+        terms = [(var(key), w) for key, w in resolved]
         lhs = sum((x * w for x, w in terms), z3.RealVal(0))
         if c.kind == "affine_le":
             expr = lhs < c.rhs if c.strict else lhs <= c.rhs
@@ -213,11 +241,21 @@ def screen_system(system: ComposedSystem) -> ScreenReport:
         ports.update(_ports(system))
         return "Wires have compatible signatures and each input has at most one driver"
 
+    constraints = []
+
+    def validate_parameters():
+        message = _parameters(system)
+        if checks[0].passed:
+            constraints.extend(_constraint_keys(system, ports))
+        return message
+
     def feasibility():
         nonlocal core
         if not checks[0].passed:
             raise ValueError("Invalid port graph prevents encoding wire equalities")
-        core = _linear(system, ports)
+        if not checks[-1].passed:
+            raise ValueError("Invalid declarations prevent linear encoding")
+        core = _linear(system, ports, constraints)
         if core:
             raise ValueError(f"Inconsistent declarations: {core}")
         return "Exact rational linear relaxation is feasible"
@@ -225,7 +263,7 @@ def screen_system(system: ComposedSystem) -> ScreenReport:
     run(CHECK_SCREEN_PORT_TYPE, validate_ports)
     run(CHECK_SCREEN_STOICHIOMETRY, lambda: _stoichiometry(system))
     run(CHECK_SCREEN_SIMPLEX_STRUCTURE, lambda: _simplexes(system))
-    run(CHECK_SCREEN_PARAM_BOUNDS, lambda: _parameters(system))
+    run(CHECK_SCREEN_PARAM_BOUNDS, validate_parameters)
     run(CHECK_SCREEN_Z3_LINEAR_FEASIBILITY, feasibility)
     failure = next((c.check_id for c in checks if not c.passed), None)
     return ScreenReport(STATUS_SCREEN_REJECTED if failure else STATUS_SCREEN_FEASIBLE,

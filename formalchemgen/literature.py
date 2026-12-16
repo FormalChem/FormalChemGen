@@ -127,6 +127,8 @@ def verify_evidence_quotes(reference: Mapping[str, Any],
                 errors.append(f"{label} duplicate id {key!r}")
             else:
                 seen.add(key)
+            if section == "conditions" and not _nonblank(row.get("content")):
+                errors.append(f"{label} requires condition content")
             refs = row.get("evidence")
             if not isinstance(refs, list) or not refs:
                 errors.append(f"{label}.evidence must be a nonempty list")
@@ -364,6 +366,10 @@ def compose_from_papers(client: LLMClient, papers: Sequence[Path | str], goal: s
                     rounds_used=rounds, cert_dir=None, system_path=None, bundle_path=None,
                     work_dir=str(root), diagnostics=[], all_nodes_in_catalog=False)
 
+    def bind_conditions(system, reference):
+        return replace(system, literature_conditions=[(row["id"], row["content"])
+                                                      for row in reference["conditions"]])
+
     def assess(system, result, *, replay):
         digest = system.canonical_sha256()
         registered = bool(system.nodes) and all(catalog.get(m.morphism_id) == m for _, m in system.nodes)
@@ -405,11 +411,14 @@ def compose_from_papers(client: LLMClient, papers: Sequence[Path | str], goal: s
                     raise ValueError("cached system_sha256 mismatch")
                 if system.lineage.parent_hashes != parent_hashes:
                     raise ValueError("cached parent hashes differ")
-                if candidate_path.exists() and system != build_system_from_extraction(
-                        _read(candidate_path), catalog, parent_hashes=parent_hashes):
-                    raise ValueError("cached system differs from catalog extraction")
+                reference = _read(reference_path)
+                errors = verify_evidence_quotes(reference, sources)
+                extracted = (build_system_from_extraction(_read(candidate_path), catalog, parent_hashes=parent_hashes)
+                             if candidate_path.exists() else system)
+                if system != bind_conditions(extracted, reference):
+                    raise ValueError("cached system differs from verified extraction")
                 cached = initial(saved["rounds_used"], saved["prompt_sha256"])
-                cached["evidence_errors"] = verify_evidence_quotes(_read(reference_path), sources)
+                cached["evidence_errors"] = errors
                 assess(system, cached, replay=True)
         except (OSError, KeyError, TypeError, ValueError, RecursionError):
             # Missing, stale or malformed artifacts are a cache miss.
@@ -459,6 +468,7 @@ def compose_from_papers(client: LLMClient, papers: Sequence[Path | str], goal: s
                 candidate = request(stage, _COMPOSITION, reference=reference, catalog=_catalog_prompt(catalog))
                 _save(candidate_path, candidate)
                 system = build_system_from_extraction(candidate, catalog, parent_hashes=parent_hashes)
+                system = bind_conditions(system, reference)
                 _save(system_path, ir.system_to_dict(system))
                 rendered = diagram.render_diagram(system)
                 for ext in ("json", "dot", "svg"):

@@ -218,6 +218,7 @@ def supervise_discovery(seeds, catalog, output_dir, *, proposer=None, evaluator=
     for key, system in systems.items():
         _save(root / "systems" / f"{key}.json", ir.system_to_dict(system))
     published = []
+    fallbacks = {r.system_sha256: r.default_fallbacks_used for r in run.candidates}
     for key in run.pareto_front:
         if not verify_certificates:
             continue
@@ -227,5 +228,6 @@ def supervise_discovery(seeds, catalog, output_dir, *, proposer=None, evaluator=
         if registry_root is not None:
             published.append(str(registry.publish_system(
                 registry_root, f"{publish_prefix}-{key[:12]}", systems[key], cert_dir=certs / key,
-                bundle=bundle, formalchem_root=formalchem_root, overwrite=overwrite_registry)))
+                bundle=bundle, formalchem_root=formalchem_root, overwrite=overwrite_registry,
+                default_fallbacks=fallbacks[key])))
     return dict(run.to_canonical_dict(), ok=bool(run.pareto_front), summary_path=str(summary), published=published)
