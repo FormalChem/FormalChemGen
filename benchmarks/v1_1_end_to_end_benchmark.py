@@ -229,7 +229,9 @@ def directed_discovery(work, root):
                                                       "junction": law("series_uptake")},
                            [f.Wire("sink", "conductance", "junction", "particle", "scalar")])
     perfect = f.substitution(finite, "sink", law("smoluchowski"))
-    physics = f.PhysicsEvaluator([f.parse_objective_spec("junction.uptake:maximize")])
+    physics = f.PhysicsEvaluator([f.parse_objective_spec("junction.uptake:maximize")],
+                                 dict(diffusivity=1e-9, radius=1e-8, bulk=1, c=1, g=1e5,
+                                      kappa=1e-3, film=1e-12, feed=1))
     run = f.run_discovery([finite], capture, evaluator=physics, objective_directions=physics.objective_directions(),
                           budget=f.DiscoveryBudget(max_rounds=1), verify_certificates=False)
     uptake = {r.system_sha256: dict(r.objectives)["junction.uptake"] for r in run.candidates}
@@ -295,14 +297,16 @@ def directed_discovery(work, root):
                         entry_wires=[["decay", "activity", "lang", "activity"]])
             return json.dumps([dict(plan, nodes="adair_binding"), dict(plan, entry_wires=[False]), plan])
 
-    physics = f.PhysicsEvaluator([f.parse_objective_spec("log_activity:minimize")])
+    physics = f.PhysicsEvaluator([f.parse_objective_spec("log_activity:minimize")], allow_default_ports=True)
     run = f.run_discovery([decay, lang], catalog, proposer=f.LLMProposer(Planner(), catalog, goal=goal),
                           evaluator=physics, objective_directions=physics.objective_directions(),
                           budget=f.DiscoveryBudget(max_rounds=2), verify_certificates=False)
     first, second = prompts
     rejected, = [r for r in run.candidates if r.screen_status == f.STATUS_SCREEN_REJECTED]
     feedback, = second["feedback_history"]
-    score = dict(physics.evaluate(donor).objectives)["log_activity"]
+    evaluated = physics.evaluate(donor)
+    check(evaluated.default_fallbacks_used, "missing physical input provenance")
+    score = dict(evaluated.objectives)["log_activity"]
     check(first["goal"] == second["goal"] == goal and "feedback_history" not in first
           and dict(second["objective_directions"])["log_activity"] == "minimize"
           and second["frontier_metrics"][donor.canonical_sha256()]["log_activity"] == str(score)
@@ -441,7 +445,8 @@ def cli(work, root, registry, system):
     yield "CLI registry substitution and simulation with explicit plan, tolerance and verified quotes"
 
     point = work / "point.json"
-    save(point, dict(film=1e-21, particle=1e-12, feed=2))
+    save(point, dict(film=1e-21, particle=1e-12, feed=2, diffusivity=1e-9,
+                     radius=1e-8, bulk=1, c=1, g=1e5, kappa=1e-3))
     search = run("discover", "--seed", "series_uptake", "--objective", "uptake:maximize",
                  "--objective", "complexity:minimize", "--point", point, "--rounds", 1, "--max-candidates", 2,
                  "--out", work / "ranked", *common, *lean)

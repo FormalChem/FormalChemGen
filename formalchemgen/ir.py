@@ -11,7 +11,7 @@ import re
 from types import UnionType
 from typing import Annotated, Any, Literal, Protocol, TypeVar, get_args, get_origin, get_type_hints
 
-from .canonical import CanonicalMixin, check_lean_ident, freeze_as, frozen_items
+from .canonical import CanonicalMixin, _canonical, check_lean_ident, freeze_as, frozen_items
 from .intervals import Budget, RatInterval
 from .units import Dimension7D
 
@@ -327,6 +327,16 @@ class ComposedSystem(_Record):
     lineage: CompositionOp = CompositionOp("seed", (), (), "initial")
     interval_spec: IntervalResidualSpec | None = None
     bridges: tuple[BridgeLemma, ...] = ()
+    dropped_declarations: tuple[tuple[str, str, str], ...] = ()
+    literature_conditions: _Items[str] = ()
+
+    def to_canonical_dict(self):
+        data = _Record.to_canonical_dict(self)
+        for key in ("dropped_declarations", "literature_conditions"):
+            if not data[key]:
+                del data[key]
+        return data
+
     def structural_sha256(self):
         wires = tuple(sorted(self.wires, key=Wire.canonical_json))
         return replace(self, name="", lineage=CompositionOp("seed", (), (), ""),
@@ -385,9 +395,26 @@ class IntervalPrediction(_Record):
             raise ValueError("total bounds must enclose the model interval")
         if min(self.delta_bound, self.parameter_box_width, self.discrepancy_width_increment) < 0:
             raise ValueError("negative discrepancy or width")
-EvaluationResult = _schema("EvaluationResult",
+
+class _Evaluation(_Record):
+    __slots__ = ()
+
+    def to_canonical_dict(self):
+        # Keep binary64 diagnostics out of the exact IR number encoding.
+        data = {k: _canonical(getattr(self, k)) for k in _types(type(self))
+                if k not in ("missing_inputs", "default_fallbacks_used")}
+        if self.missing_inputs:
+            data["missing_inputs"] = list(self.missing_inputs)
+        if self.default_fallbacks_used:
+            data["default_fallbacks_used"] = [[k, kind, repr(v)] for k, kind, v in self.default_fallbacks_used]
+        return data
+
+
+_diagnostics = dict(missing_inputs=(_Strings, ()),
+                    default_fallbacks_used=(tuple[tuple[str, str, float], ...], ()))
+EvaluationResult = _schema("EvaluationResult", _Evaluation,
     status=str, checks=(tuple[CheckResult, ...], ()), objectives=(_Items[Fraction], ()),
-    predictions=(tuple[IntervalPrediction, ...], ()))
+    predictions=(tuple[IntervalPrediction, ...], ()), **_diagnostics)
 
 @_record
 class DiscoveryBudget(_Record):
@@ -402,10 +429,10 @@ class DiscoveryBudget(_Record):
                self.max_repair_attempts, self.max_wall_sec) < 0:
             raise ValueError("negative discovery budget")
 
-DiscoveryCandidateRecord = _schema("DiscoveryCandidateRecord",
+DiscoveryCandidateRecord = _schema("DiscoveryCandidateRecord", _Evaluation,
     system_sha256=str, structural_sha256=str, lineage=CompositionOp, screen_status=str,
     cert_status=(str, STATUS_CERT_NOT_RUN), eval_status=(str, STATUS_EVAL_NOT_RUN),
-    objectives=(_Items[Fraction], ()))
+    objectives=(_Items[Fraction], ()), **_diagnostics)
 DiscoveryRun = _schema("DiscoveryRun",
     run_id=str, budget=DiscoveryBudget, total_proposed=int, unique_topologies=int,
     pruned_by_screen=int, cert_verified_count=int, evaluated_count=int,
@@ -513,6 +540,9 @@ def _decode_record(cls, value):
         raise ValueError(f"expected a {cls.__name__} object")
     fields = _types(cls)
     data = dict(value)
+    if cls is ComposedSystem:
+        data.setdefault("dropped_declarations", [])
+        data.setdefault("literature_conditions", [])
     if cls is ProofObligation:
         if "statement_name" in data and data.pop("statement_name") != f"{data.get('theorem_name')}_stmt":
             raise ValueError("inconsistent statement_name")

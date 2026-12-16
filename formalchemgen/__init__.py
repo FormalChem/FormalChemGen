@@ -20,7 +20,7 @@ _exports = {
     "lean_backend": "LeanLibraryBackend detect_lean_library_backend extract_logical_module import_line "
                     "parent_namespaces qualify_root_namespace",
     "catalog": "MorphismCatalog load_default_catalog load_yaml from_morphisms",
-    "compose": "seed_system seq par addition substitution crossover subgraph_crossover ports_compatible "
+    "compose": "seed_system seq par addition substitution substitute_node crossover subgraph_crossover ports_compatible "
                "derive_monotone_bridges",
     "physics_eval": "BUILTIN_SEMANTICS DEFAULT_CONSTANTS DEFAULT_PORT_VALUES ObjectiveSpec parse_objective_spec "
                     "evaluate_system_physics PhysicsEvaluator",
@@ -34,7 +34,7 @@ _exports = {
                 "LLMProposer RegistryEvaluatorBackend",
     "lab_bridge": "apply_falsification_feedback evaluate_empirical_verdict export_competing_ensemble "
                   "export_model_discrepancy_cert export_system_ref lab_canonical_sha256 validate_lab_bundle "
-                  "validate_lab_contract",
+                  "validate_lab_contract ingest_discovery_feedback_v2",
     "discover": "run_discovery run_discovery_with_systems export_discovery_artifacts StructuralEvaluator",
     "llm_clients": "OpenAICompatibleClient AnthropicClient CachedLLMClient create_llm_client_from_env llm_env_status",
     "literature": "load_paper_source verify_evidence_quotes LiteratureQuoteVerifier build_system_from_extraction "

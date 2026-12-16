@@ -64,7 +64,7 @@ def catalog_suite(root):
     yield "dimension mismatch, dual driver and empty mutation rejected"
     constraints = tuple(f.DomainConstraint(key, "affine_le", {"z": c}, r) for key, c, r in
                         (("lower", -1, -2), ("upper", 1, 1), ("redundant", 1, 4)))
-    report = f.screen_system(replace(a, system_constraints=constraints))
+    report = f.screen_system(replace(a, system_constraints=constraints, parameter_bounds={"z": f.LinearBound()}))
     check(set(report.unsat_core) == {"lower", "upper"}, report)
     yield "minimal QF_LRA conflict"
     diagram = f.render_diagram(sub)
