@@ -45,6 +45,7 @@ bounds:
 morphisms:
 
 - morphism_id: chemical_equilibrium
+  semantics_ref: builtin:chemical_equilibrium
   label: "Reaction Gibbs energy, activity quotient and equilibrium constant"
   domain_tag: thermodynamics
   chemlib_modules: [Thermodynamics.ChemicalEquilibrium]
@@ -73,6 +74,7 @@ morphisms:
     - {constraint_id: chemical_equilibrium_R_lower, kind: affine_le, terms: {R: -1}, rhs: 0, strict: true}
 
 - morphism_id: van_t_hoff
+  semantics_ref: builtin:van_t_hoff
   label: "Temperature derivatives of the equilibrium constant"
   domain_tag: thermodynamics
   chemlib_modules: [Thermodynamics.VanTHoffEquation]
@@ -96,6 +98,7 @@ morphisms:
     - {constraint_id: van_t_hoff_R_lower, kind: affine_le, terms: {R: -1}, rhs: 0, strict: true}
 
 - morphism_id: clausius_clapeyron
+  semantics_ref: builtin:clausius_clapeyron
   label: "Clausius–Clapeyron log-pressure derivatives"
   domain_tag: thermodynamics
   chemlib_modules: [Thermodynamics.ClapeyronEquation]
@@ -120,6 +123,7 @@ morphisms:
     - {constraint_id: clausius_clapeyron_pRef_lower, kind: affine_le, terms: {pRef: -1}, rhs: 0, strict: true}
 
 - morphism_id: raoult
+  semantics_ref: builtin:raoult
   label: "Partial pressure in an ideal equilibrium mixture"
   domain_tag: thermodynamics
   chemlib_modules: [Thermodynamics.IdealSolutionMixing]
@@ -146,6 +150,7 @@ morphisms:
     - {constraint_id: raoult_R_lower, kind: affine_le, terms: {R: -1}, rhs: 0, strict: true}
 
 - morphism_id: arrhenius_temperature_derivative
+  semantics_ref: builtin:arrhenius_temperature_derivative
   label: "Temperature derivative of a first-order Arrhenius rate"
   domain_tag: kinetics
   chemlib_modules: [Kinetics.ArrheniusLaw]
@@ -224,6 +229,7 @@ morphisms:
     - {constraint_id: tst_surface_rate_R_lower, kind: affine_le, terms: {R: -1}, rhs: 0, strict: true}
 
 - morphism_id: smoluchowski
+  semantics_ref: builtin:smoluchowski
   label: "Diffusion-limited capture by a perfectly absorbing sphere"
   domain_tag: kinetics
   chemlib_modules: [Kinetics.DiffusionControlled]
@@ -246,6 +252,7 @@ morphisms:
       description: "Positive radius and bulk concentration. On the exterior, g is the radial derivative of c, the derivative of r²g vanishes, and c tends to bulk. The absorbing boundary is c(radius) = 0."
 
 - morphism_id: nernst
+  semantics_ref: builtin:nernst
   label: "Reversible cell potential as a function of the activity quotient"
   domain_tag: electrochemistry
   chemlib_modules: [Electrochemistry.NernstEquation]
@@ -301,6 +308,7 @@ morphisms:
         body: {node: LeanApp, fn: {node: LeanConst, fqn: StrictAntiOn}, args: [{node: LeanApp, fn: {node: LeanConst, fqn: Chemlib.Electrochemistry.NernstEquation.nernst}, args: [{node: LeanVar, name: E0}, {node: LeanVar, name: R}, {node: LeanVar, name: T}, {node: LeanVar, name: n}, {node: LeanVar, name: F}]}, {node: LeanApp, fn: {node: LeanConst, fqn: Set.Ioi}, args: [{node: LeanRat, p: 0}]}]}
 
 - morphism_id: tafel_slope
+  semantics_ref: builtin:tafel_slope
   label: "Tafel slope per current decade"
   domain_tag: electrochemistry
   chemlib_modules: [Electrochemistry.TafelKinetics]
@@ -354,6 +362,7 @@ morphisms:
         body: {node: LeanApp, fn: {node: LeanConst, fqn: StrictMonoOn}, args: [{node: LeanLam, binders: [[T, {node: LeanConst, fqn: Real}]], body: {node: LeanApp, fn: {node: LeanConst, fqn: Chemlib.Electrochemistry.TafelKinetics.tafelSlope}, args: [{node: LeanVar, name: alpha}, {node: LeanApp, fn: {node: LeanConst, fqn: Chemlib.Electrochemistry.TafelKinetics.thermalFactor}, args: [{node: LeanVar, name: F}, {node: LeanVar, name: R}, {node: LeanVar, name: T}]}]}}, {node: LeanApp, fn: {node: LeanConst, fqn: Set.Ioi}, args: [{node: LeanRat, p: 0}]}]}
 
 - morphism_id: marcus_barrier
+  semantics_ref: builtin:marcus_barrier
   label: "Equal-curvature Marcus activation barrier"
   domain_tag: electrochemistry
   chemlib_modules: [Electrochemistry.Marcus]
@@ -378,6 +387,7 @@ morphisms:
     - {constraint_id: marcus_barrier_k_lower, kind: affine_le, terms: {k: -1}, rhs: 0, strict: true}
 
 - morphism_id: debye_huckel
+  semantics_ref: builtin:debye_huckel
   label: "Debye–Hückel mean ionic activity coefficient"
   domain_tag: electrochemistry
   chemlib_modules: [Electrochemistry.DebyeHuckelActivity]
@@ -403,6 +413,7 @@ morphisms:
       description: "Electroneutrality np*zp + nm*zm = 0 and both single-ion limiting laws log(g_i) = -A*z_i²*sqrt(I). Dilute continuum electrolyte with point ions."
 
 - morphism_id: langmuir_pressure
+  semantics_ref: builtin:langmuir_pressure
   label: "Single-site adsorption at a specified partial pressure"
   domain_tag: surface_and_catalysis
   chemlib_modules: [SurfaceAndCatalysis.LangmuirIsotherm]
@@ -410,6 +421,9 @@ morphisms:
     - SurfaceAndCatalysis.LangmuirIsotherm.coverage_eq_of_site_balance
     - SurfaceAndCatalysis.LangmuirIsotherm.coverage
     - SurfaceAndCatalysis.LangmuirIsotherm.langmuirK
+    - SurfaceAndCatalysis.LangmuirIsotherm.coverage_pos
+    - SurfaceAndCatalysis.LangmuirIsotherm.coverage_lt_one
+    - SurfaceAndCatalysis.LangmuirIsotherm.coverage_strictMonoOn
   inputs:
     - {name: p, direction: in, quantity_kind: partial_pressure, dimension: *dim_pressure, carrier: scalar, bounds: *pos}
     - {name: ka, direction: in, quantity_kind: adsorption_rate, dimension: *dim_adsorption, carrier: scalar, bounds: *pos}
@@ -424,6 +438,32 @@ morphisms:
       chemlib_ref: SurfaceAndCatalysis.LangmuirIsotherm.coverage_eq_of_site_balance
       description: "At equilibrium theta + thetaV = 1 and ka*p*thetaV = kd*theta, with kd nonzero. K = ka/kd has units of inverse pressure."
     - {constraint_id: site_balance, kind: affine_eq, terms: {coverage: 1, thetaV: 1}, rhs: 1}
+  monotone_edges:
+    - edge_id: coverage_strictMonoOn
+      source_port: p
+      target_port: coverage
+      varying_param: p
+      fixed_parameters: {K: K}
+      comparison: fun_strictMonoOn
+      direction: increasing
+      domain_kind: Ioi_zero
+      hypotheses:
+        - {name: hK, expr_kind: pos, target_var: K, discharge: port_bound}
+      theorem_fqn: SurfaceAndCatalysis.LangmuirIsotherm.coverage_strictMonoOn
+      codomain_kind: Ioo_zero_one
+  obligations:
+    - obligation_id: coverage_strictMonoOn
+      theorem_name: catalog_coverage_strictMonoOn
+      tier: structural
+      kind: monotonicity
+      required_modules: [SurfaceAndCatalysis.LangmuirIsotherm]
+      hint_tactics: [intro K hK, exact Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage_strictMonoOn hK]
+      lean_statement:
+        node: LeanForall
+        binders:
+          - [K, {node: LeanConst, fqn: Real}]
+          - [hK, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: K}}]
+        body: {node: LeanApp, fn: {node: LeanConst, fqn: StrictMonoOn}, args: [{node: LeanApp, fn: {node: LeanConst, fqn: Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage}, args: [{node: LeanVar, name: K}]}, {node: LeanApp, fn: {node: LeanConst, fqn: Set.Ioi}, args: [{node: LeanRat, p: 0}]}]}
 
 - morphism_id: surface_apparent_energy
   label: "Apparent activation energy with Langmuir adsorption"
@@ -453,6 +493,7 @@ morphisms:
     - {constraint_id: surface_apparent_energy_R_lower, kind: affine_le, terms: {R: -1}, rhs: 0, strict: true}
 
 - morphism_id: fowler_guggenheim
+  semantics_ref: builtin:fowler_guggenheim
   label: "Fowler–Guggenheim log activity and monotonicity criterion"
   domain_tag: surface_and_catalysis
   chemlib_modules: [SurfaceAndCatalysis.FowlerGuggenheim]
@@ -478,10 +519,37 @@ morphisms:
       comparison: fun_strictMonoOn
       direction: increasing
       domain_kind: Ioo_zero_one
-      hypotheses: []
+      hypotheses:
+        - name: ha
+          expr_kind: declared
+          target_var: a
+          discharge: declared_constraint
+          lean_prop: &fowler_threshold {node: LeanBinOp, op: ≤, lhs: {node: LeanRat, p: -4}, rhs: {node: LeanVar, name: a}}
       theorem_fqn: SurfaceAndCatalysis.FowlerGuggenheim.strictMonoOn_iff
-      chainable: false
-      not_chainable_reason: iff_characterization
+  obligations:
+    - obligation_id: strictMonoOn_iff
+      theorem_name: catalog_fowler_strictMonoOn
+      tier: structural
+      kind: derived_monotonicity
+      required_modules: [SurfaceAndCatalysis.FowlerGuggenheim]
+      hint_tactics:
+        - intro a ha
+        - exact (Chemlib.SurfaceAndCatalysis.FowlerGuggenheim.strictMonoOn_iff a).mpr ha
+      lean_statement:
+        node: LeanForall
+        binders:
+          - [a, {node: LeanConst, fqn: Real}]
+          - [ha, *fowler_threshold]
+        body:
+          node: LeanApp
+          fn: {node: LeanConst, fqn: StrictMonoOn}
+          args:
+            - node: LeanApp
+              fn: {node: LeanConst, fqn: Chemlib.SurfaceAndCatalysis.FowlerGuggenheim.logActivity}
+              args: [{node: LeanVar, name: a}]
+            - node: LeanApp
+              fn: {node: LeanConst, fqn: Set.Ioo}
+              args: [{node: LeanRat, p: 0}, {node: LeanRat, p: 1}]
 
 - morphism_id: fick_film_law
   label: "Steady Fick flux through a planar film"
@@ -533,6 +601,7 @@ morphisms:
     - {constraint_id: henry_pRef_lower, kind: affine_le, terms: {pRef: -1}, rhs: 0, strict: true}
 
 - morphism_id: exchanger_lmtd
+  semantics_ref: builtin:exchanger_lmtd
   label: "Countercurrent heat-exchanger duty"
   domain_tag: chemical_engineering
   chemlib_modules: [ChemicalEngineering.HeatExchangerLMTD]
@@ -602,6 +671,7 @@ morphisms:
       description: "Photoselection with no rotational relaxation. For any dipole angle in radians, r0 = (3 cos²(beta) - 1)/5."
 
 - morphism_id: perrin
+  semantics_ref: builtin:perrin
   label: "Perrin steady-state fluorescence anisotropy"
   domain_tag: spectroscopy_and_photochemistry
   chemlib_modules: [SpectroscopyAndPhotochemistry.FluorescenceAnisotropy]
@@ -609,6 +679,10 @@ morphisms:
     - SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.perrin_equation
     - SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.steadyState
     - SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.decay
+    - SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.correlationTime
+    - SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.rotorAnisotropy
+    - SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.rotor_perrin
+    - SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.lifetime_strictAntiOn
   inputs:
     - {name: r0, direction: in, quantity_kind: anisotropy, dimension: *dim_one, carrier: scalar, bounds: *r0}
     - {name: tau, direction: in, quantity_kind: lifetime, dimension: *dim_time, carrier: scalar, bounds: *pos}
@@ -623,6 +697,46 @@ morphisms:
       chemlib_ref: SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.perrin_equation
       description: "Single exponential intensity and anisotropy decays with a common positive intensity scale (chosen here in cd), lifetime tau and rotational correlation time theta. The intensity scale cancels."
     - {constraint_id: perrin_I0_lower, kind: affine_le, terms: {I0: -1}, rhs: 0, strict: true}
+    - constraint_id: rotor_model
+      kind: theorem_assumption
+      chemlib_ref: SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.lifetime_strictAntiOn
+      description: "Lifetime monotonicity requires positive r0, viscosity eta, volume V and temperature T, with theta = correlationTime M eta V T."
+  monotone_edges:
+    - edge_id: lifetime_strictAntiOn
+      source_port: tau
+      target_port: anisotropy
+      varying_param: tau
+      fixed_parameters: {M: rotor_model, r0: r0, eta: eta, V: V, T: T}
+      comparison: fun_strictAntiOn
+      direction: decreasing
+      domain_kind: Ioi_zero
+      hypotheses:
+        - {name: hr0, expr_kind: pos, target_var: r0, discharge: declared_constraint}
+        - {name: heta, expr_kind: pos, target_var: eta, discharge: declared_constraint}
+        - {name: hV, expr_kind: pos, target_var: V, discharge: declared_constraint}
+        - {name: hT, expr_kind: pos, target_var: T, discharge: declared_constraint}
+        - {name: model, expr_kind: declared, target_var: M, discharge: declared_constraint}
+      theorem_fqn: SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.lifetime_strictAntiOn
+  obligations:
+    - obligation_id: lifetime_strictAntiOn
+      theorem_name: catalog_lifetime_strictAntiOn
+      tier: structural
+      kind: monotonicity
+      required_modules: [SpectroscopyAndPhotochemistry.FluorescenceAnisotropy]
+      hint_tactics: [intro M r0 eta V T hr0 heta hV hT, exact Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.lifetime_strictAntiOn M hr0 heta hV hT]
+      lean_statement:
+        node: LeanForall
+        binders:
+          - [M, {node: LeanConst, fqn: Chemlib.SpectroscopyAndPhotochemistry.EinsteinCoefficients.ModelAssumptions}]
+          - [r0, {node: LeanConst, fqn: Real}]
+          - [eta, {node: LeanConst, fqn: Real}]
+          - [V, {node: LeanConst, fqn: Real}]
+          - [T, {node: LeanConst, fqn: Real}]
+          - [hr0, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: r0}}]
+          - [heta, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: eta}}]
+          - [hV, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: V}}]
+          - [hT, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: T}}]
+        body: {node: LeanApp, fn: {node: LeanConst, fqn: StrictAntiOn}, args: [{node: LeanLam, binders: [[tau, {node: LeanConst, fqn: Real}]], body: {node: LeanApp, fn: {node: LeanConst, fqn: Chemlib.SpectroscopyAndPhotochemistry.FluorescenceAnisotropy.rotorAnisotropy}, args: [{node: LeanVar, name: M}, {node: LeanVar, name: r0}, {node: LeanVar, name: tau}, {node: LeanVar, name: eta}, {node: LeanVar, name: V}, {node: LeanVar, name: T}]}}, {node: LeanApp, fn: {node: LeanConst, fqn: Set.Ioi}, args: [{node: LeanRat, p: 0}]}]}
 
 - morphism_id: rotational_spacing
   label: "Energy spacing of adjacent rigid-rotor lines"
@@ -685,6 +799,7 @@ morphisms:
       description: "A natural number n of unbiased independent steps of length a, with step time tau > 0. Elapsed time is n*tau and D = a²/(2*tau)."
 
 - morphism_id: stokes_einstein
+  semantics_ref: builtin:stokes_einstein
   label: "Translational diffusion of a no-slip sphere"
   domain_tag: polymer_and_soft_matter
   chemlib_modules: [PolymerAndSoftMatter.StokesEinstein]
@@ -784,6 +899,7 @@ morphisms:
       description: "Closed unbranched two-member decay chain initially containing only parent. Decay constants must be distinct and positive."
 
 - morphism_id: radiocarbon_half_life
+  semantics_ref: builtin:radiocarbon_half_life
   label: "Age at half the initial radiocarbon activity"
   domain_tag: nuclear_and_radiochemistry
   chemlib_modules: [NuclearAndRadiochemistry.RadiocarbonDating]
@@ -802,6 +918,7 @@ morphisms:
       description: "Positive initial activity in a closed single-nuclide system. Measurement at A0/2 gives log(2)/lam. Positive lam is required for a positive age."
 
 - morphism_id: dulong_petit
+  semantics_ref: builtin:dulong_petit
   label: "Classical molar heat capacity"
   domain_tag: materials_and_solid_state
   chemlib_modules: [MaterialsAndSolidState.DulongPetit]
@@ -819,6 +936,7 @@ morphisms:
       description: "Three classical oscillator directions per atom. Per mole, the derivative of the energy at positive temperature is 3R."
 
 - morphism_id: einstein_heat_capacity
+  semantics_ref: builtin:einstein_heat_capacity
   label: "Molar Einstein heat capacity below the classical limit"
   domain_tag: materials_and_solid_state
   chemlib_modules: [MaterialsAndSolidState.DulongPetit]
@@ -837,6 +955,7 @@ morphisms:
       description: "Three equal-frequency oscillators per atom, positive characteristic and absolute temperatures. Molar Einstein heat capacity is strictly less than 3R."
 
 - morphism_id: henderson_hasselbalch
+  semantics_ref: builtin:henderson_hasselbalch
   label: "Henderson–Hasselbalch activity relation"
   domain_tag: analytical_chemistry
   chemlib_modules: [AnalyticalChemistry.AcidBase]
@@ -857,6 +976,7 @@ morphisms:
       description: "Dimensionless positive acid dissociation constant and proton activity relative to the fixed standard concentration. Monoprotic weak acid, dilute ideal solution."
 
 - morphism_id: adair_binding
+  semantics_ref: builtin:adair_binding
   label: "Fractional occupancy from the Adair binding polynomial"
   domain_tag: biochemistry
   chemlib_modules: [Biochemistry.ProteinLigandBindingAdair]
@@ -906,12 +1026,17 @@ morphisms:
         body: {node: LeanApp, fn: {node: LeanConst, fqn: StrictMonoOn}, args: [{node: LeanApp, fn: {node: LeanConst, fqn: Chemlib.Biochemistry.ProteinLigandBindingAdair.fractionalOccupancy}, args: [{node: LeanVar, name: n}, {node: LeanVar, name: beta}]}, {node: LeanApp, fn: {node: LeanConst, fqn: Set.Ioi}, args: [{node: LeanRat, p: 0}]}]}
 
 - morphism_id: hammett
+  semantics_ref: builtin:hammett
   label: "Hammett substituent relation for rate ratios"
   domain_tag: organic_and_inorganic
   chemlib_modules: [OrganicAndInorganic.HammettEquation]
   chemlib_symbols:
     - OrganicAndInorganic.HammettEquation.hammett_relation_of_rates
     - OrganicAndInorganic.HammettEquation.rateRatio
+    - OrganicAndInorganic.HammettEquation.log10
+    - OrganicAndInorganic.HammettEquation.rateRatio_pos
+    - OrganicAndInorganic.HammettEquation.rateRatio_strictMono
+    - OrganicAndInorganic.HammettEquation.rateRatio_strictAnti
   inputs:
     - {name: rho, direction: in, quantity_kind: reaction_constant, dimension: *dim_one, carrier: scalar, bounds: *any}
     - {name: sigma, direction: in, quantity_kind: substituent_constant, dimension: *dim_one, carrier: scalar, bounds: *any}
@@ -924,14 +1049,105 @@ morphisms:
       kind: theorem_assumption
       chemlib_ref: OrganicAndInorganic.HammettEquation.hammett_relation_of_rates
       description: "One reaction series at common temperature, with kx = kh*rateRatio(rho,sigma). The positive rates have the same units."
+  monotone_edges:
+    - edge_id: rateRatio_strictMono
+      source_port: sigma
+      target_port: log_ratio
+      varying_param: sigma
+      fixed_parameters: {rho: rho}
+      comparison: fun_strictMono
+      direction: increasing
+      domain_kind: univ
+      hypotheses:
+        - name: hrho
+          expr_kind: declared
+          target_var: rho
+          discharge: declared_constraint
+          lean_prop: {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: rho}}
+      theorem_fqn: OrganicAndInorganic.HammettEquation.rateRatio_strictMono
+    - edge_id: rateRatio_strictAnti
+      source_port: sigma
+      target_port: log_ratio
+      varying_param: sigma
+      fixed_parameters: {rho: rho}
+      comparison: fun_strictAnti
+      direction: decreasing
+      domain_kind: univ
+      hypotheses:
+        - name: hrho
+          expr_kind: declared
+          target_var: rho
+          discharge: declared_constraint
+          lean_prop: {node: LeanBinOp, op: <, lhs: {node: LeanVar, name: rho}, rhs: {node: LeanRat, p: 0}}
+      theorem_fqn: OrganicAndInorganic.HammettEquation.rateRatio_strictAnti
+  obligations:
+    - obligation_id: rateRatio_strictMono
+      theorem_name: catalog_log_rateRatio_strictMono
+      tier: structural
+      kind: derived_monotonicity
+      required_modules: [OrganicAndInorganic.HammettEquation]
+      hint_tactics:
+        - intro rho hrho a b hab
+        - apply div_lt_div_of_pos_right _ (Real.log_pos (by norm_num))
+        - apply Real.log_lt_log (Chemlib.OrganicAndInorganic.HammettEquation.rateRatio_pos rho a)
+        - exact Chemlib.OrganicAndInorganic.HammettEquation.rateRatio_strictMono rho hrho hab
+      lean_statement:
+        node: LeanForall
+        binders:
+          - [rho, {node: LeanConst, fqn: Real}]
+          - [hrho, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: rho}}]
+        body:
+          node: LeanApp
+          fn: {node: LeanConst, fqn: StrictMono}
+          args:
+            - node: LeanLam
+              binders: [[sigma, {node: LeanConst, fqn: Real}]]
+              body:
+                node: LeanApp
+                fn: {node: LeanConst, fqn: Chemlib.OrganicAndInorganic.HammettEquation.log10}
+                args:
+                  - node: LeanApp
+                    fn: {node: LeanConst, fqn: Chemlib.OrganicAndInorganic.HammettEquation.rateRatio}
+                    args: [{node: LeanVar, name: rho}, {node: LeanVar, name: sigma}]
+    - obligation_id: rateRatio_strictAnti
+      theorem_name: catalog_log_rateRatio_strictAnti
+      tier: structural
+      kind: derived_monotonicity
+      required_modules: [OrganicAndInorganic.HammettEquation]
+      hint_tactics:
+        - intro rho hrho a b hab
+        - apply div_lt_div_of_pos_right _ (Real.log_pos (by norm_num))
+        - apply Real.log_lt_log (Chemlib.OrganicAndInorganic.HammettEquation.rateRatio_pos rho b)
+        - exact Chemlib.OrganicAndInorganic.HammettEquation.rateRatio_strictAnti rho hrho hab
+      lean_statement:
+        node: LeanForall
+        binders:
+          - [rho, {node: LeanConst, fqn: Real}]
+          - [hrho, {node: LeanBinOp, op: <, lhs: {node: LeanVar, name: rho}, rhs: {node: LeanRat, p: 0}}]
+        body:
+          node: LeanApp
+          fn: {node: LeanConst, fqn: StrictAnti}
+          args:
+            - node: LeanLam
+              binders: [[sigma, {node: LeanConst, fqn: Real}]]
+              body:
+                node: LeanApp
+                fn: {node: LeanConst, fqn: Chemlib.OrganicAndInorganic.HammettEquation.log10}
+                args:
+                  - node: LeanApp
+                    fn: {node: LeanConst, fqn: Chemlib.OrganicAndInorganic.HammettEquation.rateRatio}
+                    args: [{node: LeanVar, name: rho}, {node: LeanVar, name: sigma}]
 
 - morphism_id: co2_forcing
+  semantics_ref: builtin:co2_forcing
   label: "Logarithmic carbon dioxide radiative forcing"
   domain_tag: environmental_and_geochemistry
   chemlib_modules: [EnvironmentalAndGeochemistry.RadiativeForcing]
   chemlib_symbols:
     - EnvironmentalAndGeochemistry.RadiativeForcing.co2_forcing
     - EnvironmentalAndGeochemistry.RadiativeForcing.forcing
+    - EnvironmentalAndGeochemistry.RadiativeForcing.ModelAssumptions
+    - EnvironmentalAndGeochemistry.RadiativeForcing.forcing_strictMono
   inputs:
     - {name: b, direction: in, quantity_kind: concentration, dimension: *dim_concentration, carrier: carbon_dioxide, bounds: *pos}
     - {name: c, direction: in, quantity_kind: concentration, dimension: *dim_concentration, carrier: carbon_dioxide, bounds: *pos}
@@ -942,6 +1158,33 @@ morphisms:
       kind: theorem_assumption
       chemlib_ref: EnvironmentalAndGeochemistry.RadiativeForcing.co2_forcing
       description: "Common concentration units. The exponential spectral wing is calibrated so contrast/decay is 5.35 W m⁻²; forcing is this coefficient times log(c/b)."
+  monotone_edges:
+    - edge_id: forcing_strictMono
+      source_port: c
+      target_port: forcing
+      varying_param: c
+      fixed_parameters: {M: co2_forcing_premises, b: b}
+      comparison: fun_strictMonoOn
+      direction: increasing
+      domain_kind: Ioi_zero
+      hypotheses:
+        - {name: hb, expr_kind: pos, target_var: b, discharge: port_bound}
+        - {name: model, expr_kind: declared, target_var: M, discharge: declared_constraint}
+      theorem_fqn: EnvironmentalAndGeochemistry.RadiativeForcing.forcing_strictMono
+  obligations:
+    - obligation_id: forcing_strictMono
+      theorem_name: catalog_forcing_strictMono
+      tier: structural
+      kind: monotonicity
+      required_modules: [EnvironmentalAndGeochemistry.RadiativeForcing]
+      hint_tactics: [intro M b hb, exact Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing_strictMono M hb]
+      lean_statement:
+        node: LeanForall
+        binders:
+          - [M, {node: LeanConst, fqn: Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing.ModelAssumptions}]
+          - [b, {node: LeanConst, fqn: Real}]
+          - [hb, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: b}}]
+        body: {node: LeanApp, fn: {node: LeanConst, fqn: StrictMonoOn}, args: [{node: LeanApp, fn: {node: LeanConst, fqn: Chemlib.EnvironmentalAndGeochemistry.RadiativeForcing.forcing}, args: [{node: LeanVar, name: M}, {node: LeanVar, name: b}]}, {node: LeanApp, fn: {node: LeanConst, fqn: Set.Ioi}, args: [{node: LeanRat, p: 0}]}]}
 
 - morphism_id: rayleigh_energy
   label: "Ground-state bound from the Rayleigh quotient"
@@ -986,6 +1229,7 @@ morphisms:
 # Specializations and couplings. Each retains its source declarations and physical interface.
 
 - morphism_id: arrhenius
+  semantics_ref: builtin:arrhenius
   label: "Arrhenius first-order rate for a specified activation barrier"
   domain_tag: kinetics
   chemlib_modules: [Kinetics.ArrheniusLaw]
@@ -1040,6 +1284,7 @@ morphisms:
         body: {node: LeanApp, fn: {node: LeanConst, fqn: StrictMonoOn}, args: [{node: LeanApp, fn: {node: LeanConst, fqn: Chemlib.Kinetics.ArrheniusLaw.arrhenius}, args: [{node: LeanVar, name: A}, {node: LeanVar, name: Ea}, {node: LeanVar, name: R}]}, {node: LeanApp, fn: {node: LeanConst, fqn: Set.Ioi}, args: [{node: LeanRat, p: 0}]}]}
 
 - morphism_id: eyring
+  semantics_ref: builtin:eyring
   label: "Eyring first-order rate for a specified activation barrier"
   domain_tag: kinetics
   chemlib_modules: [Kinetics.TransitionStateTheory]
@@ -1066,6 +1311,7 @@ morphisms:
     - {constraint_id: eyring_R_lower, kind: affine_le, terms: {R: -1}, rhs: 0, strict: true}
 
 - morphism_id: collins_kimball
+  semantics_ref: builtin:collins_kimball
   label: "Steady uptake by a partially absorbing sphere"
   domain_tag: kinetics
   chemlib_modules: [Kinetics.DiffusionControlled]
@@ -1092,12 +1338,15 @@ morphisms:
     - {constraint_id: collins_kimball_kappa_lower, kind: affine_le, terms: {kappa: -1}, rhs: 0, strict: true}
 
 - morphism_id: fick_slab_flux
+  semantics_ref: builtin:fick_slab_flux
   label: "Planar steady flux for an imposed positive concentration drop"
   domain_tag: chemical_engineering
   chemlib_modules: [ChemicalEngineering.FickDiffusion]
   chemlib_symbols:
     - ChemicalEngineering.FickDiffusion.slabFlux
     - ChemicalEngineering.FickDiffusion.slabFlux_strictMono_diffusivity
+    - ChemicalEngineering.FickDiffusion.slabFlux_strictAntiOn_thickness
+    - ChemicalEngineering.FickDiffusion.slabFlux_strictMono_drop
   inputs:
     - {name: diffusivity, direction: in, quantity_kind: diffusivity, dimension: *dim_diffusivity, carrier: scalar, bounds: *pos}
     - {name: thickness, direction: in, quantity_kind: thickness, dimension: *dim_length, carrier: scalar, bounds: *pos}
@@ -1120,6 +1369,30 @@ morphisms:
       domain_kind: univ
       hypotheses: [{name: hL, expr_kind: pos, target_var: thickness, discharge: port_bound}, {name: hd, expr_kind: pos, target_var: drop, discharge: port_bound}]
       theorem_fqn: ChemicalEngineering.FickDiffusion.slabFlux_strictMono_diffusivity
+    - edge_id: slabFlux_strictAntiOn_thickness
+      source_port: thickness
+      target_port: flux
+      varying_param: L
+      fixed_parameters: {D: diffusivity, d: drop}
+      comparison: fun_strictAntiOn
+      direction: decreasing
+      domain_kind: Ioi_zero
+      hypotheses:
+        - {name: hD, expr_kind: pos, target_var: diffusivity, discharge: port_bound}
+        - {name: hd, expr_kind: pos, target_var: drop, discharge: port_bound}
+      theorem_fqn: ChemicalEngineering.FickDiffusion.slabFlux_strictAntiOn_thickness
+    - edge_id: slabFlux_strictMono_drop
+      source_port: drop
+      target_port: flux
+      varying_param: d
+      fixed_parameters: {D: diffusivity, L: thickness}
+      comparison: fun_strictMono
+      direction: increasing
+      domain_kind: univ
+      hypotheses:
+        - {name: hD, expr_kind: pos, target_var: diffusivity, discharge: port_bound}
+        - {name: hL, expr_kind: pos, target_var: thickness, discharge: port_bound}
+      theorem_fqn: ChemicalEngineering.FickDiffusion.slabFlux_strictMono_drop
   obligations:
     - obligation_id: slabFlux_strictMono_diffusivity
       theorem_name: catalog_slabFlux_strictMono_diffusivity
@@ -1135,8 +1408,37 @@ morphisms:
           - [hL, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: L}}]
           - [hd, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: d}}]
         body: {node: LeanApp, fn: {node: LeanConst, fqn: StrictMono}, args: [{node: LeanLam, binders: [[D, {node: LeanConst, fqn: Real}]], body: {node: LeanApp, fn: {node: LeanConst, fqn: Chemlib.ChemicalEngineering.FickDiffusion.slabFlux}, args: [{node: LeanVar, name: D}, {node: LeanVar, name: L}, {node: LeanVar, name: d}]}}]}
+    - obligation_id: slabFlux_strictAntiOn_thickness
+      theorem_name: catalog_slabFlux_strictAntiOn_thickness
+      tier: structural
+      kind: monotonicity
+      required_modules: [ChemicalEngineering.FickDiffusion]
+      hint_tactics: [intro D d hD hd, exact Chemlib.ChemicalEngineering.FickDiffusion.slabFlux_strictAntiOn_thickness hD hd]
+      lean_statement:
+        node: LeanForall
+        binders:
+          - [D, {node: LeanConst, fqn: Real}]
+          - [d, {node: LeanConst, fqn: Real}]
+          - [hD, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: D}}]
+          - [hd, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: d}}]
+        body: {node: LeanApp, fn: {node: LeanConst, fqn: StrictAntiOn}, args: [{node: LeanLam, binders: [[L, {node: LeanConst, fqn: Real}]], body: {node: LeanApp, fn: {node: LeanConst, fqn: Chemlib.ChemicalEngineering.FickDiffusion.slabFlux}, args: [{node: LeanVar, name: D}, {node: LeanVar, name: L}, {node: LeanVar, name: d}]}}, {node: LeanApp, fn: {node: LeanConst, fqn: Set.Ioi}, args: [{node: LeanRat, p: 0}]}]}
+    - obligation_id: slabFlux_strictMono_drop
+      theorem_name: catalog_slabFlux_strictMono_drop
+      tier: structural
+      kind: monotonicity
+      required_modules: [ChemicalEngineering.FickDiffusion]
+      hint_tactics: [intro D L hD hL, exact Chemlib.ChemicalEngineering.FickDiffusion.slabFlux_strictMono_drop hD hL]
+      lean_statement:
+        node: LeanForall
+        binders:
+          - [D, {node: LeanConst, fqn: Real}]
+          - [L, {node: LeanConst, fqn: Real}]
+          - [hD, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: D}}]
+          - [hL, {node: LeanBinOp, op: <, lhs: {node: LeanRat, p: 0}, rhs: {node: LeanVar, name: L}}]
+        body: {node: LeanApp, fn: {node: LeanConst, fqn: StrictMono}, args: [{node: LeanApp, fn: {node: LeanConst, fqn: Chemlib.ChemicalEngineering.FickDiffusion.slabFlux}, args: [{node: LeanVar, name: D}, {node: LeanVar, name: L}]}]}
 
 - morphism_id: membrane_conductance
+  semantics_ref: builtin:membrane_conductance
   label: "Planar film conductance"
   domain_tag: chemical_engineering
   chemlib_modules: [ChemicalEngineering.FickDiffusion]
@@ -1156,6 +1458,7 @@ morphisms:
       description: "Uniform area and unit partition coefficient. Integrate planar molar flux over area and divide by the concentration drop to obtain D*area/thickness."
 
 - morphism_id: first_order_decay
+  semantics_ref: builtin:first_order_decay
   label: "First-order decay of normalized solute activity"
   domain_tag: kinetics
   chemlib_modules: [Kinetics.FirstOrderRateLaws]
@@ -1208,6 +1511,7 @@ morphisms:
         body: {node: LeanApp, fn: {node: LeanConst, fqn: StrictAnti}, args: [{node: LeanVar, name: c}]}
 
 - morphism_id: langmuir_activity
+  semantics_ref: builtin:langmuir_activity
   label: "Single-site Langmuir binding on normalized activity"
   domain_tag: surface_and_catalysis
   chemlib_modules: [SurfaceAndCatalysis.LangmuirIsotherm]
@@ -1255,6 +1559,7 @@ morphisms:
         body: {node: LeanApp, fn: {node: LeanConst, fqn: StrictMonoOn}, args: [{node: LeanApp, fn: {node: LeanConst, fqn: Chemlib.SurfaceAndCatalysis.LangmuirIsotherm.coverage}, args: [{node: LeanVar, name: K}]}, {node: LeanApp, fn: {node: LeanConst, fqn: Set.Ioi}, args: [{node: LeanRat, p: 0}]}]}
 
 - morphism_id: pfr_conversion
+  semantics_ref: builtin:pfr_conversion
   label: "Plug-flow residence time at fractional conversion"
   domain_tag: chemical_engineering
   chemlib_modules: [ChemicalEngineering.Reactors]
@@ -1298,6 +1603,7 @@ morphisms:
         body: {node: LeanApp, fn: {node: LeanConst, fqn: StrictMonoOn}, args: [{node: LeanLam, binders: [[X, {node: LeanConst, fqn: Real}]], body: {node: LeanApp, fn: {node: LeanConst, fqn: Chemlib.ChemicalEngineering.Reactors.tauPFR}, args: [{node: LeanVar, name: r}, {node: LeanBinOp, op: '-', lhs: {node: LeanRat, p: 1}, rhs: {node: LeanVar, name: X}}, {node: LeanRat, p: 1}]}}, {node: LeanApp, fn: {node: LeanConst, fqn: Set.Ioo}, args: [{node: LeanRat, p: 0}, {node: LeanRat, p: 1}]}]}
 
 - morphism_id: adair_2site
+  semantics_ref: builtin:adair_2site
   label: "Two-site Adair binding at fixed half-occupancy activity"
   domain_tag: biochemistry
   chemlib_modules: [Biochemistry.ProteinLigandBindingAdair]
@@ -1321,6 +1627,7 @@ morphisms:
     - {constraint_id: two_site_coefficient, kind: affine_le, terms: {beta1: 1, s: -2}, strict: true}
 
 - morphism_id: adair_1site
+  semantics_ref: builtin:adair_1site
   label: "One-site Adair binding at fixed half-occupancy activity"
   domain_tag: biochemistry
   chemlib_modules: [Biochemistry.ProteinLigandBindingAdair]
@@ -1341,6 +1648,7 @@ morphisms:
     - {constraint_id: adair_1site_s_lower, kind: affine_le, terms: {s: -1}, rhs: 0, strict: true}
 
 - morphism_id: perrin_mixture
+  semantics_ref: builtin:perrin_mixture
   label: "Equal-brightness readout of free and bound reporters"
   domain_tag: spectroscopy_and_photochemistry
   chemlib_modules: [SpectroscopyAndPhotochemistry.FluorescenceAnisotropy]
@@ -1359,6 +1667,7 @@ morphisms:
       description: "Each state has a Perrin steady-state anisotropy. The additional equal-brightness mixture assumption gives free + coverage*(bound - free), with common limiting anisotropy and lifetime."
 
 - morphism_id: tafel_activation_barrier
+  semantics_ref: builtin:tafel_activation_barrier
   label: "Effective anodic barrier at fixed applied potential"
   domain_tag: electrochemistry
   chemlib_modules: [Electrochemistry.TafelKinetics]
@@ -1383,6 +1692,7 @@ morphisms:
     - {constraint_id: tafel_activation_barrier_R_lower, kind: affine_le, terms: {R: -1}, rhs: 0, strict: true}
 
 - morphism_id: tafel_current
+  semantics_ref: builtin:tafel_current
   label: "Net anodic electrode current"
   domain_tag: electrochemistry
   chemlib_modules: [Electrochemistry.TafelKinetics]
@@ -1410,6 +1720,7 @@ morphisms:
     - {constraint_id: tafel_current_F_lower, kind: affine_le, terms: {F: -1}, rhs: 0, strict: true}
 
 - morphism_id: series_uptake
+  semantics_ref: builtin:series_uptake
   label: "Steady uptake through a film and a spherical sink in series"
   domain_tag: chemical_engineering
   chemlib_modules: [ChemicalEngineering.FickDiffusion]

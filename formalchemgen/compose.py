@@ -8,7 +8,7 @@ from dataclasses import replace
 
 from .canonical import frozen_items
 from .ir import (BridgeLemma, ChemicalMorphism, ComposedSystem, CompositionOp, LeanApp, LeanBinOp,
-                 LeanConst, LeanForall, LeanLam, LeanLet, LeanRat, LeanVar, TypedPort, Wire)
+                 LeanConst, LeanForall, LeanLam, LeanLet, LeanRat, LeanVar, LinearBound, TypedPort, Wire)
 
 
 def ports_compatible(src: TypedPort, dst: TypedPort) -> bool:
@@ -81,7 +81,7 @@ def _rename(system, names):
                                   target_node=names.get(w.target_node, w.target_node)) for w in system.wires],
                    system_constraints=constraints(system.system_constraints))
 
-def _combine(left, right, kind, name, pairs=()):
+def _collision_names(left, right):
     reserved = dict(left.nodes).keys() | dict(right.nodes).keys()
     names = {}
     for key in sorted(dict(left.nodes).keys() & dict(right.nodes).keys()):
@@ -90,6 +90,10 @@ def _combine(left, right, kind, name, pairs=()):
             i += 1
         names[key] = f"{key}_{i}"
         reserved.add(names[key])
+    return names
+
+def _combine(left, right, kind, name, pairs=()):
+    names = _collision_names(left, right)
     other = _rename(right, names)
     outputs, inputs = _ports(left.nodes, "out"), _ports(other.nodes, "in")
     if pairs is None:
@@ -150,10 +154,32 @@ def _mutate(base, key, replacement, new_key, updates, name, kind, parents, **fie
     return result
 
 
+def _interface(node, inputs, outputs):
+    return {(p.direction, p.name, p.dimension, p.quantity_kind, p.carrier)
+            for ports, names in ((node.inputs, inputs), (node.outputs, outputs))
+            for p in ports if names is None or p.name in names}
+
+def _wired_ports(system, node_id):
+    return ({w.target_port for w in system.wires if w.target_node == node_id},
+            {w.source_port for w in system.wires if w.source_node == node_id})
+
 def substitution(base: ComposedSystem, target_node_id: str, replacement: ChemicalMorphism, *,
                  new_node_id: str | None = None, param_updates=(), name: str | None = None) -> ComposedSystem:
+    """Preserve wired types even on self-loops. _finish validates bounds against the resulting peers."""
+    original = dict(base.nodes).get(target_node_id)
+    used = _wired_ports(base, target_node_id)
+    if original is None or not _interface(original, *used) <= _interface(replacement, *used):
+        raise ValueError(f"Invalid replacement interface for {target_node_id!r}")
+    # _mutate preserves assignments. Keep their calibration bounds if their last owner disappears.
+    bounds = dict(base.parameter_bounds)
+    assigned = dict(base.parameter_values).keys()
+    declared = {p.parameter for k, m in base.nodes if k != target_node_id for p in m.parameters}
+    declared.update(p.parameter for p in replacement.parameters)
+    for p in original.parameters:
+        if p.parameter in assigned and p.parameter not in declared:
+            bounds.setdefault(p.parameter, LinearBound(p.lower, p.upper))
     return _mutate(base, target_node_id, replacement, new_node_id or target_node_id, param_updates,
-                   name, "substitution", (base,))
+                   name, "substitution", (base,), parameter_bounds=bounds)
 
 
 def crossover(left: ComposedSystem, right: ComposedSystem, left_node_id: str, right_node_id: str, *,
@@ -170,6 +196,127 @@ def crossover(left: ComposedSystem, right: ComposedSystem, left_node_id: str, ri
     return _mutate(left, left_node_id, donor, left_node_id, values, name, "crossover", (left, right),
                    parameter_bounds=dict(left.parameter_bounds) | {k: v for k, v in right.parameter_bounds if k in params},
                    species=_records(left.species, [s for s in right.species if s.name in species], "name"))
+
+def _connected_ids(system, ids, role):
+    selected = set(ids)
+    if not selected or len(selected) != len(ids) or not selected <= dict(system.nodes).keys():
+        raise ValueError(f"Invalid {role} node selection")
+    neighbors = defaultdict(set)
+    for w in system.wires:
+        if w.source_node in selected and w.target_node in selected:
+            neighbors[w.source_node].add(w.target_node)
+            neighbors[w.target_node].add(w.source_node)
+    pending, seen = [ids[0]], set()
+    while pending:
+        key = pending.pop()
+        if key not in seen:
+            seen.add(key)
+            pending.extend(neighbors[key] - seen)
+    if seen != selected:
+        raise ValueError(f"Disconnected {role} subgraph")
+    return selected
+
+
+def _subsystem(system, keep, *, keep_globals):
+    """Project declarations onto the retained nodes, excluding constraints across the cut."""
+    nodes = [(k, m) for k, m in system.nodes if k in keep]
+    wires = [w for w in system.wires if w.source_node in keep and w.target_node in keep]
+    scalars = (dict(system.parameter_values).keys() | dict(system.parameter_bounds).keys()
+               | {s.name for s in system.species} | {p.parameter for _, m in system.nodes for p in m.parameters})
+    retained, removed = set(), set()
+    for key, node in system.nodes:
+        refs = retained if key in keep else removed
+        refs.update(p.parameter for p in node.parameters)
+        for r in node.reactions:
+            refs.update(r.param_names)
+            refs.update(n for n, _ in (*r.reactants, *r.products))
+        ports = (*node.inputs, *node.outputs)
+        local = {p.name for p in ports}
+        refs.update(local - scalars)
+        for p in ports:
+            refs.update((f"{key}.{p.name}", f"{key}.{p.direction}.{p.name}"))
+        refs.update(n for c in node.constraints for n, _ in c.terms if n not in local)
+
+    excluded = removed - retained
+    constraints = []
+    for c in system.system_constraints:
+        terms = {n for n, _ in c.terms}
+        if not terms & excluded and (keep_globals or terms & retained or len(nodes) == len(system.nodes)):
+            constraints.append(c)
+    retained.update(n for c in constraints for n, _ in c.terms)
+
+    def belongs(n):
+        return n not in excluded if keep_globals else n in retained
+
+    return replace(system, nodes=nodes, wires=wires, bridges=(), system_constraints=constraints,
+                   parameter_values=[(k, v) for k, v in system.parameter_values if belongs(k)],
+                   parameter_bounds=[(k, v) for k, v in system.parameter_bounds if belongs(k)],
+                   species=[s for s in system.species if belongs(s.name)])
+
+
+def _match_boundary(port_name, candidates):
+    matches = list(candidates)
+    preferred = [endpoint for endpoint in matches if endpoint[1] == port_name]
+    choices = preferred or matches
+    if len(choices) != 1:
+        raise ValueError(f"Expected one compatible boundary port for {port_name!r}, got {choices}")
+    return choices[0]
+
+
+def subgraph_crossover(recipient: ComposedSystem, donor: ComposedSystem,
+                       recipient_node_ids: Sequence[str], donor_node_ids: Sequence[str], *,
+                       entry_wires: Sequence[tuple[tuple[str, str], tuple[str, str]]] | None = None,
+                       exit_wires: Sequence[tuple[tuple[str, str], tuple[str, str]]] | None = None,
+                       name: str | None = None) -> ComposedSystem:
+    """Replace a connected induced subgraph. Explicit pairs use each parent's original node IDs."""
+    cut = _connected_ids(recipient, recipient_node_ids, "recipient")
+    selected = _connected_ids(donor, donor_node_ids, "donor")
+    outer = _subsystem(recipient, dict(recipient.nodes).keys() - cut, keep_globals=True)
+    inner = _subsystem(donor, selected, keep_globals=False)
+    names = _collision_names(outer, inner)
+    outer_out, outer_in = _validate_wires(outer)
+    inner_out, inner_in = _validate_wires(inner)
+    driven = {(w.target_node, w.target_port) for w in inner.wires}
+    graft = _rename(inner, names)
+    wires = [*outer.wires, *graft.wires]
+
+    if entry_wires is None:
+        entry_wires = []
+        for w in recipient.wires:
+            if w.source_node not in cut and w.target_node in cut:
+                src = (w.source_node, w.source_port)
+                dst = _match_boundary(w.target_port, (b for b, p in inner_in.items()
+                                      if b not in driven and ports_compatible(outer_out[src], p)))
+                entry_wires.append((src, dst))
+    if exit_wires is None:
+        exit_wires = []
+        for w in recipient.wires:
+            if w.source_node in cut and w.target_node not in cut:
+                dst = (w.target_node, w.target_port)
+                src = _match_boundary(w.source_port, (a for a, p in inner_out.items()
+                                      if ports_compatible(p, outer_in[dst])))
+                exit_wires.append((src, dst))
+
+    for src, dst in entry_wires:
+        if src not in outer_out or dst not in inner_in:
+            raise ValueError(f"Invalid entry {src} -> {dst}")
+        wires.append(Wire(*src, names.get(dst[0], dst[0]), dst[1], outer_out[src].carrier))
+    for src, dst in exit_wires:
+        if src not in inner_out or dst not in outer_in:
+            raise ValueError(f"Invalid exit {src} -> {dst}")
+        wires.append(Wire(names.get(src[0], src[0]), src[1], *dst, inner_out[src].carrier))
+
+    system = replace(outer, name=name or recipient.name, nodes=(*outer.nodes, *graft.nodes), wires=wires,
+                     species=_records(outer.species, graft.species, "name"),
+                     parameter_values=_merge(outer.parameter_values, graft.parameter_values),
+                     parameter_bounds=_merge(outer.parameter_bounds, graft.parameter_bounds),
+                     system_constraints=_records(outer.system_constraints, graft.system_constraints, "constraint_id"))
+    result = _finish(system, "crossover", (recipient, donor), dict(graft.nodes))
+    if (result.parameter_values == recipient.parameter_values and
+            result.structural_sha256() == recipient.structural_sha256()):
+        raise ValueError("Empty subgraph_crossover")
+    return result
+
 
 def _accepts(output, edge):
     if edge.domain_kind == "rat_interval":
@@ -211,9 +358,9 @@ def _binding(node, edge, i, binders):
             term = term.body
         if isinstance(term, LeanApp) and isinstance(term.fn, LeanConst) and term.fn.fqn in (
                 "StrictMono", "StrictAnti", "StrictMonoOn", "StrictAntiOn"):
-            return instantiate(term.args[0])
+            return instantiate(term.args[0]), o
         raise ValueError(f"Expected a monotonicity obligation for {edge.edge_id}")
-    return None
+    return None, None
 
 def _qualified(symbol, modules):
     return "Chemlib." + symbol if any(symbol.startswith(m + ".") for m in modules) else symbol
@@ -231,7 +378,8 @@ def _bridge(path, nodes, index):
     for i, (node, edge) in enumerate(path):
         scope = _domain(edge.domain_kind, edge.domain_bounds)
         morphism = nodes[node]
-        concrete = _binding(morphism, edge, i, binders)
+        start = len(binders)
+        concrete, obligation = _binding(morphism, edge, i, binders)
         fn = concrete or LeanVar(f"f{i}")
         if not concrete:
             binders.append((fn.name, LeanBinOp("→", real, real)))
@@ -243,7 +391,12 @@ def _bridge(path, nodes, index):
             theorem = _qualified(edge.theorem_fqn, morphism.chemlib_modules)
             comparison = "intro a ha b hb hab" if on else "intro a b hab"
             tactic = f"solve_by_elim [{theorem}]"
-            if edge.comparison == "pointwise_lt" or restricted and not edge.comparison.endswith("On"):
+            if obligation.kind == "derived_monotonicity":
+                # A transformed output (e.g. log10 of a ratio) needs the full structural proof.
+                proof = "; ".join(obligation.hint_tactics)
+                steps.append(f"have derived{i} : {obligation.lean_statement.render()} := by {proof}")
+                tactic = f"exact derived{i} " + " ".join(k for k, _ in binders[start:])
+            elif edge.comparison == "pointwise_lt" or restricted and not edge.comparison.endswith("On"):
                 tactic = f"{comparison}; apply {theorem} <;> assumption"
             steps.append(f"have law{i} : {law.render()} := by {tactic}")
         else:
