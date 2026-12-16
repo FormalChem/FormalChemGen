@@ -1,82 +1,64 @@
 # FormalChemGen
 
-**FormalChemGen** is an open-ended chemical compositional generation, structured mutation, Lean `v4.36.0` compositional certificate verification, dual-mode proof repair, exact rational & Krawczyk interval propagation, and multi-generation automated discovery engine built on [**FormalChem/chemlib (`v0.5.0`)**](https://github.com/FormalChem/chemlib)—maintaining a strict zero-overlap boundary with `FormalChem/chemlib`, [**FormalChem/FormalChem**](https://github.com/FormalChem/FormalChem), and `FormalChemLab`.
+**FormalChemGen** is an open compositional engine for chemical systems: it composes typed chemical laws into executable systems, certifies them in Lean `v4.36.0`, evaluates them physically, composes new models from literature, simulates them against independently held targets, and searches a design space with verified-only Pareto ranking. It is built on [**FormalChem/chemlib (`v0.5.0`)**](https://github.com/FormalChem/chemlib) and keeps a strict zero-overlap boundary with `FormalChem/chemlib`, [**FormalChem/FormalChem**](https://github.com/FormalChem/FormalChem), and `FormalChemLab`.
 
-> **Status (`v1.0.0` — Open Compositional Discovery Architecture):** `v1.0.0` retires the five hardcoded mechanism-family modules from `v0.1`–`v0.5` (preserved in full under the [`v0.5.0`](https://github.com/FormalChem/FormalChemGen/tree/v0.5.0) archive tag) and converges the entire engine into **5 acyclic layers and 16 Python modules (3,725 lines, a 62.4% reduction from 9,901 lines in `v0.5.0`)**. It discovers all **136 compiled `chemlib@v0.5.0` modules** without invoking `lake`, ships a declarative **50-morphism cross-disciplinary catalog** spanning **16 `chemlib` subdomains** and **36 modules**, synthesizes arbitrary-length Lean `v4.36.0` monotonicity bridge certificates alongside exact 7D SI dimensional and stoichiometric checks, supports pluggable rule-based and LLM proposers/repairers under strict sandbox isolation, provides a general $n$-dimensional pure-`Fraction` Krawczyk solver with Neumann sensitivities, and interoperates with `FormalChemLab` via the open `system_ref@2` contract (with read-only backward compatibility for historical `mechanism_ref@1` sidecars).
+> **Status (`v1.1.0` — Directed Discovery & End-to-End Workflows):** `v1.1.0` is a backward-compatible minor release over the `v1.0.0` open compositional architecture. The package now spans **6 acyclic layers and 25 modules (7,430 lines)** with **252** lazy public exports, and adds: a lossless strict JSON codec for systems and proof bundles; directed physical evaluation with **43** built-in chemical kernels and objective-driven ranking; connected multi-node **subgraph crossover** and port-superset substitution; literature composition with **page-level quote verification**; sandboxed simulation with frozen criteria, held-out points and explicit trust levels; a content-addressed composition **registry** with deterministic replay; and a bounded **supervisor** that revises a model across rounds without ever executing model-supplied instructions. All `v1.0.0` public names, digests, and sidecar contracts are unchanged.
 
 ---
 
-## Paradigm Shift in `v1.0.0`
+## What `v1.1.0` Adds
 
-Aligned with the open-ended compositional discovery model of [**lamm-mit/FormalGen**](https://github.com/lamm-mit/FormalGen), `FormalChemGen v1.0.0` separates **domain knowledge** (compiled Lean `chemlib` theorems and declarative YAML morphism catalogs) from **domain-agnostic discovery and verification**:
-
-- **Five-Layer, 16-Module Acyclic Core (`3,725` lines):** Zero circular imports and zero domain-specific branches in composition, screening, kernel certification, repair, or discovery (`formalchemgen/`). Legacy five-family domain modules remain permanently accessible at git tag `v0.5.0`.
-- **Zero-`lake` Discovery of All 136 `chemlib@v0.5.0` Modules (`lean_backend.py`):** Scans precompiled `.olean` trees read-only via `O_NOFOLLOW` traversal across three layouts—standalone `chemlib`, split-repo `.lake/packages/chemlib`, and legacy `v0.4` `ChemPaperLib`—while reading `lakefile.toml` to exclude auxiliary roots (such as `LintAll`), preventing full-path leaf-name collisions (e.g., dual `ArrheniusLaw` and `DetailedBalance` modules), rejecting cross-directory `.olean` conflicts, and anchoring a per-module SHA-256 digest (`imported_module_olean_sha256`) for every imported module in `certificate_manifest.json`.
-- **Declarative Cross-Disciplinary Morphism Catalog (`catalog.py`, `catalogs/chemlib_v05_core.yaml`):** Encodes **50 typed chemical morphisms** (**36 primary laws + 14 connectors and specializations**) across **16 `chemlib` subdomains** and **36 compiled modules**, indexed inversely by `(Dimension7D, quantity_kind)` (with optional `carrier` filtering) so `seq`, `par`, `addition`, `substitution`, and `crossover` compose laws across disciplines with zero domain-hardcoded rules.
-- **Two-Tier Compositional Lean `v4.36.0` Certificates & Dual-Mode Sandboxed Repair (`lean_kernel.py`, `repair.py`):**
-  - **Tier 1 (`structural`):** Automatically synthesizes 7D SI wire dimensional equalities (`Foundations.Units`), optional exact integer element/site/charge conservation (`Foundations.Stoichiometry.ElementBalanced` when species and reactions are declared), and arbitrary-length `BridgeLemma` monotonicity chains (`StrictMono`/`StrictAnti`/`StrictMonoOn`/`StrictAntiOn`) with zero `sorry`, standard axioms only (`propext`, `Classical.choice`, `Quot.sound`), and zero `weak.linter.mathlibStandardSet` warnings on generated `Proof.lean`.
-  - **Tier 2 (`emergent_auto` / `emergent_ref`):** Explicitly distinguishes algebraic obligations discharged automatically via `hint_tactics` or `OfflineTacticProver` (**Tier 2a**, `emergent_auto`) from deeper analysis obligations proved via `statement_sha256`-locked reference proofs or a pluggable `LLMProofRepairer` (**Tier 2b**, `emergent_ref`). Any unproved obligation is recorded honestly as `not_proved` and is strictly excluded from the verified Pareto front.
-- **Three Cross-Subdomain Discovery Benchmarks & Anti-Degeneration Verification (`benchmarks/v1_cross_domain_discovery_benchmark.py`):**
-  1. **Membrane–Particle Series Transport & Viscosity Anomaly (`transport`):** Composes Stokes–Einstein diffusion, membrane conductance, Smoluchowski / Collins–Kimball particle uptake, and series uptake resistance across polymer/soft matter, chemical engineering, and kinetics.
-  2. **Electrode Kinetics Fixed-Potential Temperature Derivative & $\ln Q$ Cancellation (`electrode`):** Composes chemical equilibrium, Nernst potential, Tafel slope, Tafel activation barrier, and Eyring / Arrhenius rate laws across thermodynamics, electrochemistry, and kinetics.
-  3. **Ligand-Binding Fluorescence Anisotropy Crossing (`binding`):** Composes first-order ligand decay, Adair 1-site / 2-site binding occupancy, and Perrin mixture fluorescence anisotropy across kinetics, biochemistry, and spectroscopy/photochemistry.
-  - **Anti-Degeneration Guarantee:** All six target cross-domain topologies (each spanning $\ge 3$ subdomains) are reconstructed automatically from seeds and the declarative catalog by the domain-branch-free `RuleBasedProposer`—verified by exact `structural_sha256` match—before passing Lean `v4.36.0` certification, zero-warning linting, exact rational Krawczyk bounds, and independent SciPy numerical checks.
-- **General $n$-D Krawczyk Intervals & Open `system_ref@2` Lab Bridge (`intervals.py`, `krawczyk.py`, `lab_bridge.py`):** Pure-`Fraction` outward-rounded interval arithmetic (`RatInterval`, `sqrt_interval`, relative-scaled negative-exponent `exp_rat_bounds`, `log_rat_bounds`) under shared `Budget` limits, general $n$-dimensional Krawczyk unique-root enclosures with Neumann-series implicit sensitivities, open `system_ref@2` sidecars with read-only historical `mechanism_ref@1` compatibility, verbatim non-normalized external rational digests, and read-only empirical falsification overlays (`certificates_untouched=True`).
+- **Lossless IR Codecs (`ir.py`):** `system_to_dict` / `system_from_dict` and `bundle_to_dict` / `bundle_from_dict` round-trip `ComposedSystem` and `ProofBundle` through schema-tagged JSON envelopes with exact rational preservation, strict field-set equality, bounded nesting (64 levels, 10,000 entries per container, 65,536-byte strings), and rejection of floats or unknown `LeanTerm` nodes.
+- **Directed Physical Evaluation (`physics_eval.py`):** 43 built-in kernels bound through catalog `semantics_ref` entries, evaluated once per node in topological order over a DAG, with SI-unit operating points, declared-bound checks, terminal-output indexing, and `ObjectiveSpec` / `parse_objective_spec` / `PhysicsEvaluator` ranking that drives discovery toward physical objectives rather than structure alone.
+- **Subgraph Crossover (`compose.py`):** `subgraph_crossover` replaces a connected induced subgraph of a recipient with a connected subgraph of a donor, rewires boundaries by exact port compatibility (or explicit `SRC:OUT->DST:IN` pairs given in the parents' own node IDs), projects declarations across the cut, and rejects empty grafts.
+- **Port-Superset Substitution (`catalog.py`):** `compatible_substitutions_for_system` matches only the ports a node actually uses, including every wire incident to the node under fan-out, so a richer law can replace a simpler one wherever the interface admits it.
+- **Literature Composition (`literature.py`):** PDF and text ingestion (page-split for PDFs), evidence verification that each printed quote appears verbatim on its cited page, non-printed bases requiring explicit law/assumptions/applicability fields, and incremental re-verification of extracted systems inside the running process.
+- **Simulation Trust Levels (`simulation.py`):** Judging criteria are frozen from the plan before any code runs, a second held-out design point defeats constant-response hardcoding, generated Python runs only under the macOS Seatbelt profile plus `RLIMIT_*` caps, and results carry explicit trust levels (`verified`, `resumed_rejudged`, `untrusted_process_only`, `tampered`) with publication restricted to `verified`.
+- **Composition Registry (`registry.py`):** Screened, immutable entries with `flock`-guarded publication, case-insensitive name collision rejection, in-process certificate re-verification against a freshly rebuilt bundle, `replay_registry_certificate` as a trust anchor, and `export_registry_lab_sidecar` for `FormalChemLab`.
+- **Bounded Supervision (`supervisor.py`):** `simulation_loop` re-composes only on a numerical mismatch, stops on repeated semantic feedback (a `WorkflowFeedback.progress_sha256` already seen), and treats model output as a routing hint — never as an action to execute.
+- **One Workflow Facade (`workflow.py`, `cli.py`):** Every Python entry point is reachable from eight subcommands with a uniform `--json` machine mode, exit codes `0`/`1`/`2`, and no hidden defaults.
 
 ---
 
 ## Architecture & Ecosystem Layering
 
-FormalChemGen maintains a strict zero-overlap separation across the FormalChem ecosystem (pinned to Lean `v4.36.0`; see [docs/architecture_v1.0.md](docs/architecture_v1.0.md), [GOVERNANCE.md](GOVERNANCE.md), and [DECISION_MAKING.md](DECISION_MAKING.md)):
+FormalChemGen maintains a strict zero-overlap separation across the FormalChem ecosystem (pinned to Lean `v4.36.0`; see [docs/architecture_v1.1.md](docs/architecture_v1.1.md), [GOVERNANCE.md](GOVERNANCE.md), [DECISION_MAKING.md](DECISION_MAKING.md)):
 
-- **[`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) (`v0.5.0`, Core Lean 4 Mathematical Chemistry Library):** Owns reusable, kernel-verified mathematical chemistry foundations across 16 subdomains (`136` compiled `.olean` modules in `Chemlib` core, plus optional `ChemlibAlpha` incubation) with zero Python, SMT, or numerical solver dependencies. Consumed strictly **read-only** without invoking `lake`.
-- **[`FormalChem/FormalChem`](https://github.com/FormalChem/FormalChem) (Lean 4 Paper Suite & Legacy `v0.4` Baseline):** Hosts paper-specific Lean formalizations built on `chemlib` and the historical `v0.4` `ChemPaperLib` layout.
-- **`FormalChemGen` (`v1.0.0`, Python Open Discovery, Certification & Interval Engine):** Consumes prebuilt `.olean` artifacts read-only to represent typed chemical systems, compose and mutate them from declarative catalogs, screen linear and conservation constraints with Z3 `QF_LRA`, synthesize and audit compositional Lean `v4.36.0` certificates, repair proofs in a byte-locked sandbox, compute exact rational / Krawczyk enclosures, render deterministic wiring diagrams, and run budgeted multi-generation discovery.
-- **`FormalChemLab` (Experimental Data, Falsification & Safety Companion):** Interoperates strictly via immutable content-addressed JSON sidecars (`system_ref@2`, historical `mechanism_ref@1`, `parameter_interval@1`, `observable_observation@1`, `model_discrepancy_cert@1`, `discrimination_task@1`, `discrimination_result@1`) with zero runtime import coupling.
+- **[`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) (`v0.5.0`, Core Lean 4 Mathematical Chemistry Library):** Owns reusable, kernel-verified mathematical chemistry foundations across 16 subdomains (`≥136` compiled `.olean` modules in `Chemlib` core, plus optional `ChemlibAlpha` incubation) with zero Python, SMT, or numerical solver dependencies. Consumed strictly **read-only** without invoking `lake`.
+- **[`FormalChem/FormalChem`](https://github.com/FormalChem/FormalChem) (Lean 4 Paper Suite & Legacy `v0.4` Baseline):** Hosts paper-specific Lean formalizations built on `chemlib` and the historical `v0.4` `ChemPaperLib` layout. Detected read-only through the split-repo and legacy layouts.
+- **`FormalChemGen` (`v1.1.0`, Python Composition, Certification & Discovery Engine):** Composes, screens, certifies, evaluates, simulates, publishes, and searches typed chemical systems from declarative catalogs.
+- **`FormalChemLab` (Experimental Data & Falsification Companion):** Interoperates strictly through immutable content-addressed JSON sidecars (`system_ref@2`, historical `mechanism_ref@1`, `parameter_interval@1`, `observable_observation@1`, `model_discrepancy_cert@1`, `discrimination_task@1`, `discrimination_result@1`) with zero runtime import coupling.
 
 ```text
+Layer 5 — Workflow Facade, CLI & Supervision
+  supervisor.py · workflow.py · cli.py · __main__.py · __init__.py
+       │
+Layer 4 — Discovery, Literature, Simulation & Registry
+  discover.py (directed ranking) · literature.py (page-verified quotes)
+  simulation.py (frozen criteria, held-out points, sandbox) · registry.py (flock, replay)
+       │
+Layer 3 — Kernel, Repair, Proposers, Labs & Physics
+  lean_kernel.py · repair.py · backends.py · lab_bridge.py
+  llm_clients.py (chat/responses/Anthropic + content-addressed cache) · physics_eval.py (43 kernels)
+       │
+Layer 2 — Catalog, Composition, Diagrams & Screening
+  catalog.py (50 morphisms, 16 subdomains, 36 modules) · compose.py (subgraph_crossover)
+  diagram.py · screen.py (Z3 QF_LRA)
+       │
+Layer 1 — Open Chemical IR
+  ir.py (strict codecs, 11-node LeanTerm AST, WorkflowFeedback, QuoteVerifier)
+       │
 Layer 0 — Primitives & Read-Only Library Discovery
   canonical.py · units.py · intervals.py · krawczyk.py · lean_backend.py
-       │
-Layer 1 — Open Chemical IR & Closed 11-Node Lean AST
-  ir.py  (TypedPort, ChemicalMorphism, ComposedSystem, MonotoneEdgeSpec,
-          BridgeLemma, 11-node LeanTerm AST, ProofBundle, DiscoveryBudget, DiscoveryRun)
-       │
-Layer 2 — Declarative Catalog, Composition, Visualization & Screening
-  catalog.py (+ catalogs/chemlib_v05_core.yaml: 50 morphisms, 16 subdomains, 36 modules)
-  compose.py (seq, par, addition, substitution, crossover, derive_monotone_bridges)
-  screen.py  (7D SI ports, optional E·S = 0, simplex_pool, Z3 QF_LRA minimal unsat core)
-  diagram.py (deterministic canonical JSON, Graphviz DOT, pure-Python native SVG)
-       │
-Layer 3 — Lean v4.36.0 Kernel Security, Sandboxed Repair, Backends & Lab Bridge
-  lean_kernel.py (AST render, lexical safety guard, per-module .olean SHA-256,
-                  isolated compile, Expr.const type binding, CollectAxioms, mathlibStandardSet lint)
-  repair.py      (memory byte lock, O_NOFOLLOW, atomic replace, OfflineTacticProver, LLMProofRepairer)
-  backends.py    (RuleBasedProposer, LLMProposer, ReplayLLMClient, RegistryEvaluatorBackend)
-  lab_bridge.py  (system_ref@2 + historical @1, OED separation, read-only EmpiricalDiscoveryOverlay)
-       │
-Layer 4 — Budgeted Multi-Generation Discovery & Lazy Package Facade
-  discover.py (dedup → Z3 screen → Lean verify/repair → evaluate → verified-only Pareto front)
-  __init__.py (PEP 562 lazy public exports)
 ```
 
-For full technical details, see **[docs/architecture_v1.0.md](docs/architecture_v1.0.md)**. Earlier specifications ([docs/architecture_v0.3.md](docs/architecture_v0.3.md), [docs/architecture_v0.2.md](docs/architecture_v0.2.md), [docs/architecture_v0.1.md](docs/architecture_v0.1.md)) are retained strictly as historical archive references for the `v0.1`–`v0.5.0` codebase.
+Every internal dependency flows strictly downward across these six layers; the import graph is acyclic. Catalogue facts: **50 morphisms** (36 primary laws + 14 connectors and specializations) over **16 subdomains** and **36 compiled modules**, **17** chainable monotonicity edges, **36** `semantics_ref` bindings resolved against **43** built-in kernels.
 
 ---
 
-## Quick Start
+## 5-Minute Getting Started & CLI Guide
 
-### Prerequisites
-
-- **Python** `>= 3.11`
-- A local, prebuilt checkout of [**FormalChem/chemlib (`v0.5.0`)**](https://github.com/FormalChem/chemlib) compiled on Lean `v4.36.0` (with `.lake/build/lib/lean/Chemlib.olean` and all 136 compiled modules). `FormalChemGen` resolves the library root in the following precedence order without ever running `lake`:
-  1. Explicit `--formalchem-root <PATH>` CLI flag (or `formalchem_root=` keyword argument);
-  2. `export CHEMLIB_ROOT=/path/to/chemlib`;
-  3. `export FORMALCHEM_ROOT=/path/to/FormalChem` (supports both split-repo `.lake/packages/chemlib/.lake/build/lib/lean/Chemlib.olean` and legacy `v0.4` `.lake/build/lib/lean/ChemPaperLib.olean`);
-  4. Adjacent sibling checkout `../chemlib` (when `Chemlib.olean` is present), falling back to `../FormalChem`.
-- The Lean `v4.36.0` executable installed via `elan` (or configured explicitly via `LEAN_BIN`).
-
-### Installation
+### 1. Install
 
 ```bash
 git clone https://github.com/FormalChem/FormalChemGen.git
@@ -86,78 +68,176 @@ source .venv/bin/activate
 pip install -e .
 ```
 
-### Run the `v1.0.0` Open Discovery CLI Demo
+Optional extras: `pip install -e '.[cantera]'` adds Cantera so `doctor` can report it alongside the built-in solvers; Cantera is never required for certification or for the benchmarks.
 
-`examples/v1_open_discovery/run_v1_discovery.py` evolves typed cross-domain extensions from a `nernst` seed over two generations, certifies accepted candidates in Lean `v4.36.0`, and exports deterministic `summary.json` plus `diagram.{svg,dot,json}` artifacts for every Pareto-optimal system:
+Point the engine at a prebuilt `chemlib@v0.5.0` checkout (Lean `v4.36.0` toolchain via `elan`). Resolution order is `--formalchem-root`, then `CHEMLIB_ROOT`, then `FORMALCHEM_ROOT`, then an adjacent sibling checkout:
 
 ```bash
 export CHEMLIB_ROOT=/path/to/chemlib
-
-# Full end-to-end discovery with Lean v4.36.0 certificate verification
-# CLI flags: --output-dir <DIR> (required), --formalchem-root <PATH>, --skip-certificates, --json
-python examples/v1_open_discovery/run_v1_discovery.py --output-dir ./v1_demo_out
-
-# Emit canonical DiscoveryRun JSON directly to stdout
-python examples/v1_open_discovery/run_v1_discovery.py --output-dir ./v1_demo_out --json
-
-# Explicit library root override or fast structural-only run without Lean compilation
-python examples/v1_open_discovery/run_v1_discovery.py --output-dir ./v1_demo_out --formalchem-root /path/to/chemlib
-python examples/v1_open_discovery/run_v1_discovery.py --output-dir ./v1_demo_out --skip-certificates
 ```
 
-### Run All Five `v1.0.0` Verification Benchmarks
+### 2. Check the environment
 
-All five benchmark scripts share the uniform CLI interface `--formalchem-root <PATH>` and `--json`:
+```bash
+formalchemgen doctor
+formalchemgen doctor --json
+```
+
+`doctor` probes each dependency independently and never aborts on the first failure: Python ≥ 3.11, the Lean toolchain, the `chemlib` module scan, `z3`, `scipy`, optional `cantera`, optional `pdftotext` (PDF literature), optional `/usr/bin/sandbox-exec` (macOS Seatbelt), and whether an LLM credential is visible. Only Python, Lean, `chemlib`, `z3`, and `scipy` are required.
+
+### 3. Run the worked example (no API key)
+
+`examples/v1_1_worked_example/run_worked_example.py` drives the complete path — literature composition, numeric feedback, registry publication, certified mutation, replay, Lab sidecar export, and diagram rendering — against a bundled text paper and a deterministic offline fixture:
+
+```bash
+python examples/v1_1_worked_example/run_worked_example.py --output-dir ./worked
+python examples/v1_1_worked_example/run_worked_example.py --output-dir ./worked --json
+python examples/v1_1_worked_example/run_worked_example.py --output-dir ./worked --formalchem-root /path/to/chemlib
+```
+
+Add `--llm` to swap the fixture for a configured online provider. Use a fresh output directory per run.
+
+### 4. Discover toward a physical objective
+
+Give discovery a measurable objective and an operating point; ranking then uses physical outputs instead of structural proxies:
+
+```bash
+cat > point.json <<'JSON'
+{"film": 1e-21, "particle": 1e-12, "feed": 2}
+JSON
+
+formalchemgen discover \
+  --seed series_uptake \
+  --objective uptake:maximize \
+  --objective complexity:minimize \
+  --point point.json \
+  --rounds 1 --max-candidates 2 \
+  --registry ./registry \
+  --out ./discovery
+```
+
+Objectives are `quantity:maximize`, `quantity:minimize`, `port:maximize`, `node.port:maximize`, or `node.port:target=<number>`; `uptake` and `complexity`/`coverage` may be combined freely. `--registry` publishes every certified Pareto entry as `discovered-<digest>`. Add `--llm --goal "..."` to let a model propose mutations; proposals are constrained to registered catalog morphisms and validated before any compilation.
+
+### 5. Mutate or graft verified registry entries
+
+Every certificate-verified entry published to a registry (for example `./worked/registry` from Step 3 or `./registry` from Step 4; inspect available names with `formalchemgen registry list --registry ./worked/registry`) can serve as a verified parent for single-parent mutation or two-parent subgraph grafting:
+
+```bash
+# Single-parent substitution on the entry published by Step 3 (./worked/registry)
+formalchemgen mutate \
+  --registry ./worked/registry \
+  --parents finite \
+  --op substitution \
+  --node sink \
+  --morphism smoluchowski \
+  --out ./mutated
+
+# Two-parent connected subgraph graft (replace <recipient> and <donor> with two verified registry names)
+formalchemgen mutate \
+  --registry ./registry \
+  --parents <recipient> <donor> \
+  --op subgraph_crossover \
+  --nodes <node_a,node_b> \
+  --donor-nodes <donor_a,donor_b> \
+  --out ./graft
+```
+
+Add `--entry-wire SRC:OUT->DST:IN` / `--exit-wire SRC:OUT->DST:IN` to fix a boundary that is not uniquely determined by port compatibility, `--simulate` to judge the child numerically before publication, and `--publish-name <name>` to write a certified child back to the registry.
+
+### 6. Compose from papers and simulate
+
+```bash
+export OPENAI_API_KEY=...        # or ANTHROPIC_API_KEY, or --provider anthropic explicitly
+export FORMALCHEMGEN_LLM_MODEL=...   # optional override
+
+cat > expected.json <<'JSON'
+{"interface": 3, "uptake": 6}
+JSON
+
+formalchemgen compose \
+  --papers examples/v1_1_worked_example/sample_transport_paper.txt \
+  --goal "Model membrane and sphere uptake; connect diffusivity to film and particle branches through series conductance." \
+  --rounds 3 \
+  --simulate --expected expected.json --expected-source user_supplied \
+  --registry ./registry --name finite \
+  --out ./study
+```
+
+PDFs are accepted directly when `pdftotext` is on `PATH`; every printed quote is checked against its cited page. Online calls are cached under `--calls-dir` (default `<out>/calls`) as content-addressed receipts keyed by provider, model, stage, and prompt version; cached replay is deterministic and makes no network calls.
+
+> **Keep the call cache private.** Receipts contain prompts and model completions, which include paper text and your goal statement. Do not commit `--calls-dir` contents to a public repository, and do not point it at a shared directory.
+
+Without `--simulate`, `compose` stops after composition and certification. With `--simulate`, a numerical mismatch triggers at most `--rounds` re-compositions; repeated semantic feedback stops the loop instead of consuming the remaining budget.
+
+### 7. Command reference
+
+Installed as `formalchemgen` (or `python -m formalchemgen`). Every subcommand accepts `--json`; exit codes are `0` (ok), `1` (business failure, with an `error`/`stop_reason`), and `2` (argument or parse error).
+
+| Command | Purpose | Principal flags |
+| --- | --- | --- |
+| `doctor` | Probe Lean, `chemlib`, numeric stack, optional tools and credentials | `--formalchem-root` |
+| `catalog list` | List morphisms, optionally by subdomain | `--catalog`, `--domain` |
+| `catalog show ID` | Inspect one morphism's ports, edges and obligations | `--catalog` |
+| `discover` | Multi-generation discovery over seed morphisms | `--seed` (repeatable), `--domain`, `--goal`, `--objective` (repeatable), `--point`, `--rounds`, `--max-candidates`, `--max-lean-compiles`, `--publish-prefix`, `--llm`, `--provider`, `--model`, `--base-url`, `--calls-dir`, `--registry`, `--overwrite-registry`, `--skip-certificates` |
+| `compose` | Compose a system from papers, optionally simulate and publish | `--papers`, `--goal`, `--rounds`, `--name` (`--publish-name`), `--simulate`, `--plan`, `--expected`, `--expected-source`, `--allow-untrusted-code`, `--allow-process-only`, `--rtol`, `--mesh-rtol`, `--timeout`, `--registry`, `--overwrite-registry`, `--provider`, `--model`, `--base-url`, `--calls-dir`, `--skip-certificates` |
+| `mutate` | Mutate verified registry entries | `--parents`, `--op addition\|substitution\|crossover\|subgraph_crossover`, `--morphism`, `--node`, `--donor-node`, `--nodes`, `--donor-nodes`, `--entry-wire`, `--exit-wire`, `--wire`, `--simulate`, `--allow-untrusted-code`, `--allow-process-only`, `--publish-name`, `--registry` (required), `--overwrite-registry`, `--skip-certificates`, `--out` (required) |
+| `simulate` | Judge a saved system against targets | `--system` (required), `--out` (required), `--plan`, `--expected`, `--expected-source`, `--allow-untrusted-code`, `--allow-process-only`, `--rtol`, `--mesh-rtol`, `--timeout`, `--llm`, `--provider`, `--model`, `--base-url`, `--calls-dir` |
+| `draw` | Render deterministic SVG, DOT and canonical JSON diagrams | `--system` (required), `--out` (required) |
+| `registry list` | List published entries | `--registry` (required) |
+| `registry publish` | Publish a system and its certificate | `--registry`, `--name`, `--system`, `--cert-dir`, `--bundle`, `--allow-unverified`, `--overwrite`, `--formalchem-root` |
+| `registry replay` | Recompile a stored certificate as a trust anchor | `--registry`, `--name`, `--formalchem-root` |
+| `registry export-lab` | Export a `system_ref@2` sidecar for `FormalChemLab` | `--registry`, `--name`, `--out` (required) |
+
+`discover`, `compose`, `mutate`, `simulate`, `draw`, and `registry export-lab` require `--out`; `discover`, `compose`, and `mutate` also accept `--formalchem-root` and `--catalog` (and `doctor`, `registry publish`, and `registry replay` accept `--formalchem-root`). All paths are ordinary filesystem paths; nothing is written outside `--out`, `--registry`, and the temporary directories used for Lean builds.
+
+---
+
+## Safety & Trust Levels
+
+| Level | How it is reached | What it may authorize |
+| --- | --- | --- |
+| **Lean verified** | Certificate generated and audited in a fresh temporary directory; every declaration free of `sorry`, `axiom`, `opaque`; axioms within `{propext, Classical.choice, Quot.sound}`; 0 lint warnings | Registry publication; Pareto admission |
+| **`not_proved`** | An obligation survives repair with `sorryAx` in its audit | Nothing; excluded from the verified front |
+| **`verified` simulation** | Built-in runner, or generated Python under the Seatbelt profile with `RLIMIT_FSIZE`/`RLIMIT_CPU`/`RLIMIT_NOFILE` caps and a second held-out point | Publication alongside a verified certificate |
+| **`resumed_rejudged`** | Cached results re-judged against a matching fingerprint and script digest | Reporting only; publication requires a fresh run |
+| **`untrusted_process_only`** | Generated Python with `--allow-process-only` and no OS sandbox | Reporting only; publication is refused |
+| **`tampered` / `verifier_tamper`** | Judge directory, results, or script changed mid-run | Nothing; the loop stops |
+
+- **Frozen criteria.** Tolerances, readouts, and target keys are fixed from the plan before any generated code executes; stale `results.json` is invalidated first.
+- **Provenance is explicit.** `--expected-source` is `user_supplied`, `model_formula` (targets computed from declared expressions at two points), or `reference_quote` (targets tied to page-verified paper quotes, stored in `judge/expected_provenance.json`).
+- **No silent publication.** Registry entries require a `verified` certificate and, when a report is attached, a `verified` simulation; `--allow-unverified` records `cert_status: not_run` instead of implying verification.
+- **No source self-modification.** The supervisor routes stages, records decisions in `supervisor/actions.json`, and never executes model-supplied instructions; re-composition goes back through the same typed pipeline.
+
+---
+
+## Verification Benchmarks
+
+Six self-contained suites; each accepts `--formalchem-root <PATH>` and `--json`, prints its checkpoint list, and exits non-zero on the first failure. Together they report **91** checkpoints: **56** across the five `v1_*` suites and **35** in the `v1.1` end-to-end suite.
 
 ```bash
 export CHEMLIB_ROOT=/path/to/chemlib
 
-# 1. Kernel security, lexical guards, per-module .olean drift, symlink rejection & offline tactic repair
+# 1. Certificate integrity, lexical guards, per-module .olean drift, symlink rejection, tactic repair
 python benchmarks/v1_kernel_security_benchmark.py
 
-# 2. 136-module discovery, 3 layouts + conflict rejection, 50-morphism catalog, composition,
-#    Z3 QF_LRA minimal unsat core, deterministic diagrams & 3 multi-hop monotonicity bridge chains
+# 2. ≥136-module discovery across three layouts, conflict rejection, catalog, composition, Z3 core, bridges
 python benchmarks/v1_catalog_compose_screen_benchmark.py
 
-# 3. Pure-Fraction sqrt/exp/log & budgets, 1D/2D/3D Krawczyk + Neumann sensitivities,
-#    system_ref@2 & historical @1 contracts, OED separation & read-only empirical overlays
+# 3. Exact rational enclosures, 1D–3D Krawczyk with Neumann sensitivities, sidecars, OED, overlays
 python benchmarks/v1_lab_interval_benchmark.py
 
-# 4. Anti-degeneration open discovery of 6 cross-domain topologies across transport, electrode &
-#    binding studies, Lean v4.36.0 certification with 0 lint warnings & Krawczyk/SciPy checks
+# 4. Anti-degeneration discovery of six cross-domain topologies with Lean certification and SciPy checks
 python benchmarks/v1_cross_domain_discovery_benchmark.py
 
-# 5. Deterministic offline replay of LLMProposer, LLMProofRepairer, not_proved Pareto exclusion
-#    and mid-repair statement tamper rejection
+# 5. Deterministic offline replay of proposers, repair, not_proved exclusion and statement tampering
 python benchmarks/v1_llm_replay_benchmark.py
 
-# Any benchmark accepts --formalchem-root <PATH> and --json, e.g.:
-python benchmarks/v1_kernel_security_benchmark.py --formalchem-root /path/to/chemlib --json
+# 6. v1.1 end to end: codecs, LLM transports, page-verified quotes, sandbox, registry, directed discovery,
+#    literature composition, supervisor rounds and every CLI subcommand
+python benchmarks/v1_1_end_to_end_benchmark.py
 ```
 
----
-
-## Governance, Roadmaps & Adversarial Review
-
-FormalChemGen operates under an open research governance model with explicit stability tiers and short-circuit adversarial review checklists:
-
-- **[GOVERNANCE.md](GOVERNANCE.md):** Ecosystem zero-overlap boundaries, equal-track public PR workflow, `v0.5.0 → v1.0.0` Major Tier A contract migration map, and module stability tiers.
-- **[DECISION_MAKING.md](DECISION_MAKING.md):** Tiered approval rules (routine fixes, RFCs, and no-silent-edit hard-boundary changes) enforcing [AI-POLICY.md](AI-POLICY.md).
-- **[AI-POLICY.md](AI-POLICY.md):** Mandatory separation between candidate generation, formal Lean verification, and empirical validation—including untrusted LLM input isolation, memory byte locks, and standard-axiom enforcement.
-- **[review/rubrics/](review/rubrics/README.md):** Short-circuit multi-angle adversarial review checklists covering [certificate soundness & kernel security](review/rubrics/01-certificate-soundness.md), [physical, dimensional & compositional fidelity](review/rubrics/02-physical-kinetic-fidelity.md), [exact rational intervals, Krawczyk & empirical verdicts](review/rubrics/03-interval-and-discrepancy.md), and [public hygiene & reproducibility](review/rubrics/04-public-hygiene-and-reproducibility.md).
-- **[roadmap/](roadmap/README.md):** Thematic roadmaps covering the completed [`chemlib@v0.5.0` migration](roadmap/chemlib-v05-migration.md), [monoidal diagram rewriting & sparse Farkas proofs](roadmap/monoidal-diagram-rewriting.md), and [multiscale `FormalChemLab` OED integration](roadmap/multiscale-oed-bridge.md).
-- **[CONTRIBUTING.md](CONTRIBUTING.md):** Contributor scope, `v1.0.0` benchmark checklist, and rubric entry points.
-
----
-
-## Verification Boundaries & Trust Model
-
-- **Closed AST & Zero Untrusted Proof Directives:** Generated `Statement.lean` files are rendered strictly from the 11-node frozen `LeanTerm` AST with construction-time identifier validation (`check_lean_ident`). Both `Statement.lean` and `Proof.lean` pass `check_proof_source_safety`, which strips comments, reverse-checks imports against the manifest bundle, and rejects `macro`, `elab`, `syntax`, `unsafe`, `native_decide`, `axiom`, `opaque`, metaprogramming commands, and non-whitelisted `set_option` directives (allowing only `set_option maxHeartbeats <N> in`).
-- **Two-Tier Certificate Honesty (`structural` vs. `emergent_auto` / `emergent_ref`):** Tier 1 structural obligations (7D SI wire dimensions, optional `ElementBalanced` stoichiometry, and `BridgeLemma` monotonicity chains) are synthesized and proved directly from `ComposedSystem`. Tier 2 obligations are separated into `emergent_auto` (algebraic tactics) and `emergent_ref` (`statement_sha256`-locked reference proofs or `LLMProofRepairer`). Unproved obligations report `not_proved` and never enter `DiscoveryRun.pareto_front`.
-- **Per-Module `.olean` Provenance & Standard Axioms Only:** Every accepted certificate compiles in a fresh `tempfile.TemporaryDirectory`, checks exact module ownership and `Expr.const` type binding, audits **every** declaration in both `Statement` and `Proof` modules via `CollectAxioms` against `{propext, Classical.choice, Quot.sound}`, and verifies exact SHA-256 hashes for the core sentinel, optional `ChemlibAlpha.olean`, `lake-manifest.json`, and every imported module `.olean` (`imported_module_olean_sha256`).
-- **Z3 `QF_LRA` Screen Is Necessary, Not Sufficient:** `screen_system` enforces typed port alignment, single-driver wires, optional integer $E \cdot S = 0$ conservation, conserved `simplex_pool` invariants, parameter bounds, and exact rational linear feasibility (returning a minimal `unsat_core` on conflict), not global nonlinear dynamical validity.
-- **Exact Rational Intervals $\neq$ Lean Kernel Proof:** `export_model_discrepancy_cert` defaults `checker_backend="python_interval"` to `proof_status="not_run"` and rejects `proof_status="verified"` without a Lean checker backend and an existing `.lean` certificate file.
-- **Statistical Coverage $\neq$ Hard-Bound Falsification & Read-Only Overlays:** Disjointness against `expanded_uncertainty` or `standard_uncertainty` yields `inconsistent_at_coverage` and is never promoted to `falsified_hard_bound`. `apply_falsification_feedback` returns a read-only `EmpiricalDiscoveryOverlay` (`certificates_untouched=True`) without mutating any Lean certificate or `DiscoveryRun`.
+Suites 1, 2, 4, 5, and 6 compile Lean certificates against the supplied library; suite 3 is pure Python arithmetic and runs without Lean.
 
 ---
 
@@ -167,71 +247,99 @@ FormalChemGen operates under an open research governance model with explicit sta
 FormalChemGen/
 ├── README.md
 ├── LICENSE                                  # Apache-2.0
-├── GOVERNANCE.md                            # Ecosystem boundaries, v1.0.0 Tier A migration & stability tiers
+├── GOVERNANCE.md                            # Boundaries, stability tiers, release rules
 ├── DECISION_MAKING.md                       # Tiered approvals & AI-POLICY enforcement
-├── AI-POLICY.md                             # Untrusted LLM isolation, byte locks & verifier integrity
-├── CONTRIBUTING.md                          # Contributor workflow & v1.0.0 benchmark checklist
-├── CITATION.cff                             # v1.0.0 citation metadata
-├── pyproject.toml                           # Python >=3.11 package metadata (v1.0.0)
-├── formalchemgen/                           # 5 layers, 16 acyclic modules (3,725 lines)
-│   ├── __init__.py                          # PEP 562 lazy public exports (v1.0.0)
-│   ├── canonical.py                         # Exact Fraction coercion, Lean ident guard & canonical JSON/SHA-256
-│   ├── units.py                             # 7D SI Dimension7D algebra, 29 SI constants & Lean rendering
-│   ├── intervals.py                         # Pure-Fraction RatInterval, Budget, sqrt/exp/log outward enclosures
-│   ├── krawczyk.py                          # General n-D Krawczyk unique-root enclosures & Neumann sensitivities
-│   ├── lean_backend.py                      # Read-only zero-lake 3-layout .olean scanner & per-module SHA-256
-│   ├── ir.py                                # Open chemical IR, 11-node LeanTerm AST, ProofBundle & DiscoveryRun
-│   ├── catalog.py                           # Safe YAML loader, inverted port index & backend validation
+├── AI-POLICY.md                             # Untrusted input isolation & verifier integrity
+├── CONTRIBUTING.md                          # Contributor workflow & pre-submission checklist
+├── CITATION.cff                             # v1.1.0 citation metadata
+├── pyproject.toml                           # Python >=3.11 metadata (v1.1.0), extras: [cantera]
+├── formalchemgen/                           # 6 layers, 25 modules (7,430 lines)
+│   ├── __init__.py                          # PEP 562 lazy public exports (252 names)
+│   ├── __main__.py                          # python -m formalchemgen
+│   ├── canonical.py                         # Fraction coercion, Lean ident guard, canonical JSON/SHA-256
+│   ├── units.py                             # 7D SI dimension algebra and Lean rendering
+│   ├── intervals.py                         # Pure-Fraction RatInterval, Budget, sqrt/exp/log enclosures
+│   ├── krawczyk.py                          # General n-D Krawczyk enclosures and Neumann sensitivities
+│   ├── lean_backend.py                      # Read-only zero-lake .olean scanner with per-module SHA-256
+│   ├── ir.py                                # Open IR, 11-node LeanTerm AST, strict codecs, feedback records
+│   ├── catalog.py                           # Safe YAML loader, port indices, substitution matching
 │   ├── catalogs/
-│   │   └── chemlib_v05_core.yaml            # 50 typed chemical morphisms across 16 chemlib subdomains & 36 modules
-│   ├── compose.py                           # seq, par, addition, substitution, crossover & BridgeLemma synthesis
-│   ├── diagram.py                           # Deterministic canonical JSON, Graphviz DOT & pure-Python SVG
-│   ├── screen.py                            # 7D SI ports, optional E·S = 0, simplex_pool & Z3 QF_LRA unsat core
-│   ├── lean_kernel.py                       # Statement/Proof render, lexical guard, isolated compile, audit & lint
-│   ├── repair.py                            # Memory-locked proof-repair sandbox, OfflineTacticProver & LLMProofRepairer
-│   ├── backends.py                          # RuleBasedProposer, LLMProposer, ReplayLLMClient & RegistryEvaluatorBackend
-│   ├── lab_bridge.py                        # system_ref@2 + historical @1 validation, OED & EmpiricalDiscoveryOverlay
-│   └── discover.py                          # Budgeted multi-generation discovery, Pareto ranking & artifact export
+│   │   └── chemlib_v05_core.yaml            # 50 morphisms, 16 subdomains, 36 modules, 17 chainable edges
+│   ├── compose.py                           # seq, par, addition, substitution, crossover, subgraph_crossover
+│   ├── diagram.py                           # Deterministic canonical JSON, DOT and pure-Python SVG
+│   ├── screen.py                            # Typed ports, E·S = 0, simplex pools, Z3 QF_LRA core
+│   ├── lean_kernel.py                       # Statement/proof rendering, lexical guard, audit and lint
+│   ├── repair.py                            # Byte-locked repair sandbox, offline and LLM strategies
+│   ├── backends.py                          # Rule- and model-based proposers, replay, registered evaluation
+│   ├── lab_bridge.py                        # system_ref@2 validation, OED, read-only empirical overlays
+│   ├── llm_clients.py                       # OpenAI chat/responses, Anthropic, content-addressed cache
+│   ├── physics_eval.py                      # 43 built-in kernels, topological propagation, objectives
+│   ├── discover.py                          # Multi-generation discovery and verified-only Pareto ranking
+│   ├── literature.py                        # PDF/text ingestion, page-level quote verification, composition
+│   ├── simulation.py                        # Frozen criteria, held-out points, sandboxed execution
+│   ├── registry.py                          # flock-guarded publications, replay, Lab sidecar export
+│   ├── supervisor.py                        # Bounded revision loop and supervised discovery
+│   ├── workflow.py                          # Unified Python facade behind every subcommand
+│   └── cli.py                               # argparse front end for the eight subcommands
 ├── benchmarks/
-│   ├── v1_kernel_security_benchmark.py      # Certificate integrity, lexical guards, .olean drift & tactic repair
-│   ├── v1_catalog_compose_screen_benchmark.py # 136-module scan, catalog, composition, Z3 core & 3 bridge chains
-│   ├── v1_lab_interval_benchmark.py         # Rational enclosures, 1D-3D Krawczyk, system_ref@2/@1, OED & overlays
-│   ├── v1_cross_domain_discovery_benchmark.py # Anti-degeneration 6-topology discovery, Lean certs & SciPy checks
-│   └── v1_llm_replay_benchmark.py           # Offline LLMProposer/LLMProofRepairer replay, not_proved & tamper tests
+│   ├── v1_kernel_security_benchmark.py      # Certificate integrity, lexical guards, drift, repair
+│   ├── v1_catalog_compose_screen_benchmark.py # ≥136-module scan, catalog, composition, Z3, bridges
+│   ├── v1_lab_interval_benchmark.py         # Rational enclosures, Krawczyk, sidecars, OED, overlays
+│   ├── v1_cross_domain_discovery_benchmark.py # Anti-degeneration discovery with Lean and SciPy checks
+│   ├── v1_llm_replay_benchmark.py           # Deterministic replay, not_proved exclusion, tampering
+│   └── v1_1_end_to_end_benchmark.py         # v1.1 workflows, transports, sandbox, registry and CLI
 ├── examples/
-│   └── v1_open_discovery/
-│       └── run_v1_discovery.py              # Deterministic cross-domain Nernst open discovery CLI demo
+│   ├── v1_open_discovery/run_v1_discovery.py   # v1.0 cross-domain open discovery demo
+│   └── v1_1_worked_example/
+│       ├── run_worked_example.py            # Offline end-to-end study, mutation, replay, sidecar
+│       └── sample_transport_paper.txt       # Bundled source text for quote verification
 ├── docs/
-│   ├── architecture_v1.0.md                 # v1.0.0 open compositional discovery & verification architecture
+│   ├── architecture_v1.1.md                 # v1.1.0 architecture specification
+│   ├── architecture_v1.0.md                 # v1.0.0 open compositional architecture
 │   ├── architecture_v0.3.md                 # Historical archive reference (v0.3)
 │   ├── architecture_v0.2.md                 # Historical archive reference (v0.2)
 │   └── architecture_v0.1.md                 # Historical archive reference (v0.1)
 ├── review/
-│   └── rubrics/
-│       ├── README.md                        # Short-circuit multi-angle adversarial review protocol
-│       ├── 01-certificate-soundness.md      # AST, lexical guard, per-module .olean SHA-256, axioms & lint
-│       ├── 02-physical-kinetic-fidelity.md  # 7D SI ports, E·S = 0, Z3 core, bridges & anti-degeneration
-│       ├── 03-interval-and-discrepancy.md   # Pure-Fraction, n-D Krawczyk, system_ref@2/@1 & empirical overlays
-│       └── 04-public-hygiene-and-reproducibility.md # Determinism, sanitization, read-only chemlib & CLI parity
-└── roadmap/
-    ├── README.md                            # Thematic roadmap index, status legend & proposal process
-    ├── chemlib-v05-migration.md             # Completed chemlib@v0.5.0 136-module cutover & legacy retirement
-    ├── monoidal-diagram-rewriting.md        # Deferred monoidal rewrite certificates & sparse Farkas proofs
-    └── multiscale-oed-bridge.md             # Planned live FormalChemLab Modules 2-5 & domain catalog expansion
+│   └── rubrics/                             # Short-circuit adversarial review checklists
+└── roadmap/                                 # Thematic roadmaps and proposal process
 ```
+
+---
+
+## Governance, Roadmaps & Adversarial Review
+
+- **[GOVERNANCE.md](GOVERNANCE.md):** Ecosystem boundaries, equal-track PR workflow, stability tiers across the 25 modules, and the `v1.0.0 → v1.1.0` incremental contract statement.
+- **[DECISION_MAKING.md](DECISION_MAKING.md):** Tiered approval rules enforcing [AI-POLICY.md](AI-POLICY.md).
+- **[AI-POLICY.md](AI-POLICY.md):** Separation between candidate generation, formal verification, and empirical validation.
+- **[review/rubrics/](review/rubrics/README.md):** Certificate soundness, physical fidelity, interval/empirical verdicts, and public hygiene checklists.
+- **[roadmap/](roadmap/README.md):** The completed `chemlib@v0.5.0` migration, monoidal rewriting with sparse Farkas proofs, and multiscale `FormalChemLab` OED integration.
+- **[CONTRIBUTING.md](CONTRIBUTING.md):** Scope, benchmark checklist, and rubric entry points.
+
+---
+
+## Verification Boundaries & Trust Model
+
+- **Closed AST, no untrusted directives.** Statements and proofs are rendered from the frozen 11-node `LeanTerm` AST with construction-time identifier validation; `check_proof_source_safety` strips comments, reverse-checks imports against the bundle manifest, and rejects `macro`, `elab`, `syntax`, `unsafe`, `native_decide`, `axiom`, `opaque`, metaprogramming commands, and every `set_option` except scoped `maxHeartbeats`.
+- **Honest tiers.** Structural obligations are synthesized from the system itself; Tier 2a algebraic goals are discharged by deterministic tactic groups; Tier 2b reference goals are locked by `statement_sha256` or handled by a pluggable repairer. Anything unproved is reported as `not_proved`.
+- **Provenance per module.** Every accepted certificate records `core_olean_sha256`, optional `alpha_olean_sha256`, `lake-manifest.json`, and `imported_module_olean_sha256` for each imported module, and is verified inside a fresh temporary build directory.
+- **Screening is necessary, not sufficient.** `screen_system` enforces typed ports, single-driver wires, optional integer `E · S = 0`, conserved simplex-pool inventories, and parameter bounds, then solves exact rational linear feasibility with Z3 `QF_LRA`, returning a minimal unsatisfiable core on conflict.
+- **Intervals are not proofs.** `python_interval` discrepancy certificates default to `proof_status="not_run"`; claiming `verified` without a Lean checker and an on-disk certificate is rejected.
+- **Empirical overlays are read-only.** Statistical disagreement yields `inconsistent_at_coverage`, never `falsified_hard_bound`, and `apply_falsification_feedback` returns an overlay with `certificates_untouched=True`.
 
 ---
 
 ## Attribution & Comparison with FormalGen
 
-FormalChemGen is directly inspired by the compositional formalization, structured mutation, and tamper-resistant verification paradigm introduced by [**lamm-mit/FormalGen**](https://github.com/lamm-mit/FormalGen) (*Marom & Buehler, arXiv:2611.41809*, Apache-2.0), adapted and extended for open-ended multi-domain chemistry on top of `FormalChem/chemlib`:
+FormalChemGen is inspired by the compositional formalization, structured mutation, and tamper-resistant verification paradigm of [**lamm-mit/FormalGen**](https://github.com/lamm-mit/FormalGen) (*Marom & Buehler, arXiv:2611.41809*, Apache-2.0), extended for open-ended multi-domain chemistry on top of `FormalChem/chemlib`:
 
-| Aspect | lamm-mit/FormalGen (Reference) | FormalChemGen (`v1.0.0`) |
+| Aspect | lamm-mit/FormalGen (Reference) | FormalChemGen (`v1.1.0`) |
 | --- | --- | --- |
-| **Domain Foundation** | General physics/mechanics formalization and compositional model discovery | Zero-`lake` auto-discovery of all **136 compiled `FormalChem/chemlib@v0.5.0` modules** plus a declarative **50-morphism** catalog spanning **16 chemical subdomains** (`chemlib_v05_core.yaml`) |
-| **Composition & Screening** | Typed interface composition & constraint screening | Domain-branch-free `seq`/`par`/`addition`/`substitution`/`crossover` over `(Dimension7D, quantity_kind)` inverted indices, automatic multi-hop `BridgeLemma` monotonicity synthesis, optional exact $E \cdot S = 0$ & `simplex_pool` conservation, and Z3 `QF_LRA` minimal unsat cores |
-| **Certificate & Repair** | Locked statement / editable proof separation with axiom checks | Closed 11-node `LeanTerm` AST, lexical safety guard, per-module `.olean` SHA-256 anchoring, isolated Lean `v4.36.0` compilation, `Expr.const` type binding, exhaustive `CollectAxioms` (standard 3 axioms only), 0-warning `mathlibStandardSet` linting, and memory-byte-locked sandboxed repair (`OfflineTacticProver` + `LLMProofRepairer`) with honest `not_proved` Pareto exclusion |
-| **Intervals, Lab Bridge & Discovery** | Compositional wiring visualization and numerical evaluation | Pure-`Fraction` outward-rounded `sqrt`/`exp`/`log`, general $n$-D Krawczyk unique-root enclosures & Neumann sensitivities, `system_ref@2` + historical `@1` `FormalChemLab` contracts, OED separation matrices, read-only `EmpiricalDiscoveryOverlay` (`certificates_untouched=True`), pure-Python SVG/DOT/JSON diagrams, and budgeted multi-generation discovery (`RuleBasedProposer` + `LLMProposer`) |
+| **Domain Foundation** | General physics/mechanics formalization and compositional model discovery | Zero-`lake` auto-discovery of `≥136` compiled `chemlib@v0.5.0` modules plus a declarative **50-morphism** catalog over **16 chemical subdomains** |
+| **Composition** | Typed interface composition and constraint screening | Domain-branch-free `seq`/`par`/`addition`/`substitution`/`crossover`/`subgraph_crossover`, port-superset substitution, multi-hop `BridgeLemma` synthesis, exact `E · S = 0` and Z3 `QF_LRA` cores |
+| **Evaluation** | Numerical evaluation of composed models | 43 built-in chemical kernels propagated over the DAG in SI units, with `ObjectiveSpec` ranking and worst-case bounds for missing terminals |
+| **Certificate & Repair** | Locked statement / editable proof separation with axiom checks | Closed `LeanTerm` AST, lexical guard, per-module `.olean` SHA-256, isolated Lean `v4.36.0` compilation, exhaustive `CollectAxioms`, zero-warning linting, byte-locked repair, honest `not_proved` exclusion |
+| **Evidence & Simulation** | Literature-grounded model construction | Page-level quote verification, frozen judging criteria, held-out anti-hardcoding points, Seatbelt plus `RLIMIT_*` isolation, explicit trust levels |
+| **Intervals, Lab & Discovery** | Wiring visualization and numerical evaluation | Pure-`Fraction` outward-rounded enclosures, general $n$-D Krawczyk with Neumann sensitivities, `system_ref@2`/`@1` contracts, OED separation, read-only overlays, flock-guarded registry with replay |
 
 ---
 
@@ -239,11 +347,11 @@ FormalChemGen is directly inspired by the compositional formalization, structure
 
 - **Core Lean 4 Chemistry Library (`v0.5.0`):** [FormalChem/chemlib](https://github.com/FormalChem/chemlib)
 - **Lean 4 Paper Suite & Legacy `v0.4` Baseline:** [FormalChem/FormalChem](https://github.com/FormalChem/FormalChem)
-- **Architecture Specification (`v1.0.0`):** [docs/architecture_v1.0.md](docs/architecture_v1.0.md)
+- **Architecture Specification (`v1.1.0`):** [docs/architecture_v1.1.md](docs/architecture_v1.1.md)
 - **Governance & Decision Making:** [GOVERNANCE.md](GOVERNANCE.md), [DECISION_MAKING.md](DECISION_MAKING.md), [AI-POLICY.md](AI-POLICY.md), [CONTRIBUTING.md](CONTRIBUTING.md)
 - **Adversarial Review Rubrics:** [review/rubrics/README.md](review/rubrics/README.md)
 - **Thematic Roadmaps:** [roadmap/README.md](roadmap/README.md)
-- **Historical Architecture Specifications (`v0.1`–`v0.3` Archive):** [docs/architecture_v0.3.md](docs/architecture_v0.3.md), [docs/architecture_v0.2.md](docs/architecture_v0.2.md), [docs/architecture_v0.1.md](docs/architecture_v0.1.md)
+- **Historical Architecture Specifications:** [architecture_v1.0.md](docs/architecture_v1.0.md), [architecture_v0.3.md](docs/architecture_v0.3.md), [architecture_v0.2.md](docs/architecture_v0.2.md), [architecture_v0.1.md](docs/architecture_v0.1.md)
 - **Inspiration & Reference (Apache-2.0):** [lamm-mit/FormalGen](https://github.com/lamm-mit/FormalGen) (`arXiv:2611.41809`)
 
 ## License

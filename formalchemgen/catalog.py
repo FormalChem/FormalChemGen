@@ -10,7 +10,8 @@ from types import MappingProxyType
 import yaml
 
 from . import ir
-from .ir import ChemicalMorphism, Dimension7D
+from .compose import _interface, _validate_wires, _wired_ports, ports_compatible
+from .ir import ChemicalMorphism, ComposedSystem, Dimension7D
 from .lean_backend import LeanLibraryBackend
 
 
@@ -167,6 +168,36 @@ class MorphismCatalog:
     def compatible_substitutions(self, morphism: ChemicalMorphism) -> tuple[ChemicalMorphism, ...]:
         return tuple(m for m in self._signatures.get(_port_signature(morphism), ())
                      if m.morphism_id != morphism.morphism_id)
+
+    def compatible_substitutions_for_system(self, system: ComposedSystem,
+                                            node_id: str) -> tuple[ChemicalMorphism, ...]:
+        """Match only used port names and types, checking every peer including fan-out."""
+        original = dict(system.nodes).get(node_id)
+        if original is None:
+            raise ValueError(f"Unknown node {node_id!r}")
+        candidates = (m for m in self.all_morphisms() if m.morphism_id != original.morphism_id)
+        used = _wired_ports(system, node_id)
+        if not any(used):
+            outputs = _interface(original, (), None)
+            return tuple(m for m in candidates if outputs & _interface(m, (), None))
+
+        required = _interface(original, *used)
+        sources, targets = _validate_wires(system)
+        incident = [w for w in system.wires if node_id in (w.source_node, w.target_node)]
+
+        def compatible(candidate):
+            if not required <= _interface(candidate, *used):
+                return False
+            inputs = {p.name: p for p in candidate.inputs}
+            outputs = {p.name: p for p in candidate.outputs}
+            for w in incident:
+                src = outputs[w.source_port] if w.source_node == node_id else sources[w.source_node, w.source_port]
+                dst = inputs[w.target_port] if w.target_node == node_id else targets[w.target_node, w.target_port]
+                if not ports_compatible(src, dst):
+                    return False
+            return True
+
+        return tuple(m for m in candidates if compatible(m))
 
     def validate_against_backend(self, backend: LeanLibraryBackend) -> tuple[str, ...]:
         modules = set()

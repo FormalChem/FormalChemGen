@@ -2,12 +2,13 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from functools import partial
 from itertools import permutations
 import json
-from typing import Protocol
+from typing import Any, Protocol
 
 from .catalog import MorphismCatalog
-from .compose import addition, crossover, seed_system, seq, substitution
+from .compose import addition, crossover, seed_system, seq, subgraph_crossover, substitution
 from .intervals import Budget, RatInterval
 from .ir import (ComposedSystem, DiscoveryBudget, EvaluationResult, IntervalPrediction,
                  Wire, STATUS_EVAL_NOT_RUN)
@@ -85,17 +86,39 @@ def _compatible(left, right):
                for a, b in ((left.inputs, right.inputs), (left.outputs, right.outputs)))
 
 
+def _connected_pairs(system):
+    # An edge is the smallest connected multi-node cut. Ignore parallel edges and loops.
+    return tuple(dict.fromkeys(tuple(sorted((w.source_node, w.target_node))) for w in system.wires
+                               if w.source_node != w.target_node))
+
+
 def _operations(frontier, catalog):
     yield from _extensions(frontier, catalog)
+    # Exact matches also cover isolated nodes with no output to match on.
     for system in frontier:
         for key, node in system.nodes:
             for other in catalog.compatible_substitutions(node):
                 yield substitution, (system, key, other)
+    for system in frontier:
+        for key, node in system.nodes:
+            exact = {m.morphism_id for m in catalog.compatible_substitutions(node)}
+            for other in catalog.compatible_substitutions_for_system(system, key):
+                if other.morphism_id not in exact:
+                    yield substitution, (system, key, other)
     for left, right in permutations(frontier, 2):
         for key, node in left.nodes:
             for source, donor in right.nodes:
                 if _compatible(node, donor):
                     yield crossover, (left, right, key, source)
+    if len(frontier) >= 2:
+        pairs = [_connected_pairs(system) for system in frontier]
+        for i, j in permutations(range(len(frontier)), 2):
+            left, right = frontier[i], frontier[j]
+            for donor in pairs[j]:
+                for key, _ in left.nodes:
+                    yield subgraph_crossover, (left, right, (key,), donor)
+                for cut in pairs[i]:
+                    yield subgraph_crossover, (left, right, cut, donor)
 
 
 def _collect(operations, seen_hashes, limit):
@@ -119,11 +142,49 @@ class RuleBasedProposer:
         return _collect(_operations(frontier, catalog), seen_hashes, budget.max_candidates)
 
 
+def _plan_nodes(value):
+    if not isinstance(value, list) or not value or not all(isinstance(k, str) and k for k in value):
+        raise ValueError("expected a nonempty list of node IDs")
+    return tuple(value)
+
+
+def _plan_wires(value):
+    if not isinstance(value, list):
+        raise ValueError("expected a list of wires")
+    pairs = []
+    for wire in value:
+        if not isinstance(wire, list):
+            raise ValueError("invalid wire")
+        if len(wire) == 2 and all(isinstance(end, list) and len(end) == 2 for end in wire):
+            wire = wire[0] + wire[1]
+        if len(wire) != 4 or not all(isinstance(k, str) and k for k in wire):
+            raise ValueError("invalid endpoints")
+        pairs.append(((wire[0], wire[1]), (wire[2], wire[3])))
+    return pairs
+
+
 class LLMProposer:
     """Accept a JSON list of single mutations relative to named frontier hashes."""
-    def __init__(self, client: LLMClient, catalog: MorphismCatalog):
+    def __init__(self, client: LLMClient, catalog: MorphismCatalog, *, goal: str = "",
+                 objective_directions: Sequence[tuple[str, str]] = (),
+                 feedback_history: Sequence[Mapping[str, Any]] = ()):
         self.client = client
         self.catalog = catalog
+        self.goal = goal
+        self.objective_directions = tuple(objective_directions)
+        self.frontier_metrics = {}
+        self.feedback_history = [dict(row) for row in feedback_history[-12:]]
+
+    def set_context(self, *, goal=None, objective_directions=None, frontier_metrics=None, feedback=None):
+        if goal is not None:
+            self.goal = goal
+        if objective_directions is not None:
+            self.objective_directions = tuple(objective_directions)
+        if frontier_metrics is not None:
+            self.frontier_metrics = {key: dict(values) for key, values in frontier_metrics.items()}
+        if feedback:
+            rows = (feedback,) if isinstance(feedback, Mapping) else feedback
+            self.feedback_history = [*self.feedback_history, *(dict(row) for row in rows)][-12:]
 
     def propose(self, frontier, catalog, seen_hashes, budget):
         by_hash = {s.canonical_sha256(): s for s in frontier}
@@ -133,12 +194,20 @@ class LLMProposer:
         registered = {m.morphism_id: m for m in self.catalog.all_morphisms()}
         available = {m.morphism_id: ports(m) for m in catalog.all_morphisms()
                      if registered.get(m.morphism_id) == m}
-        prompt = json.dumps(dict(catalog=available, frontier={k: v.to_canonical_dict() for k, v in by_hash.items()}),
-                            sort_keys=True)
+        payload = dict(catalog=available, frontier={k: v.to_canonical_dict() for k, v in by_hash.items()})
+        context = dict(goal=self.goal, objective_directions=self.objective_directions,
+                       frontier_metrics=self.frontier_metrics, feedback_history=self.feedback_history)
+        payload.update((key, value) for key, value in context.items() if value)
+        prompt = json.dumps(payload, sort_keys=True)
         instruction = ("Return a JSON array. Each object has op and parent (a frontier hash). "
                        "For addition or seq include morphism and wire [sourceNode,sourcePort,targetNode,targetPort]; "
                        "use $new for the new node. For substitution include node and morphism. "
                        "For crossover include node, donor (frontier hash) and donor_node.")
+        if any(context.values()):
+            instruction += (" Use the objectives and feedback to improve the frontier. For subgraph_crossover "
+                            "include donor (frontier hash), nodes and donor_nodes (connected node ID lists). "
+                            "Optional entry_wires and exit_wires are arrays of [sourceNode,sourcePort,"
+                            "targetNode,targetPort] using original parent IDs.")
         try:
             plans = json.loads(self.client.complete(instruction, prompt))
         except (ValueError, RecursionError, TypeError):
@@ -148,6 +217,12 @@ class LLMProposer:
                 try:
                     op = plan["op"]
                     base = by_hash[plan["parent"]]
+                    if op == "subgraph_crossover":
+                        right = by_hash[plan["donor"]]
+                        wires = {k: _plan_wires(plan[k]) for k in ("entry_wires", "exit_wires") if k in plan}
+                        yield partial(subgraph_crossover, **wires), (
+                            base, right, _plan_nodes(plan["nodes"]), _plan_nodes(plan["donor_nodes"]))
+                        continue
                     if op == "crossover":
                         right = by_hash[plan["donor"]]
                         node = dict(base.nodes)[plan["node"]]
@@ -160,7 +235,8 @@ class LLMProposer:
                         continue
                     other = catalog.get(mid)
                     if op == "substitution":
-                        if other in catalog.compatible_substitutions(dict(base.nodes)[plan["node"]]):
+                        if (other in catalog.compatible_substitutions_for_system(base, plan["node"])
+                                or other in catalog.compatible_substitutions(dict(base.nodes)[plan["node"]])):
                             yield substitution, (base, plan["node"], other)
                     elif op in ("addition", "seq"):
                         new = _node_id(base, mid)

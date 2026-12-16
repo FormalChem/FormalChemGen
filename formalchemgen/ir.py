@@ -1,11 +1,15 @@
 """Immutable contracts shared by composition, screening, verification and discovery."""
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field, make_dataclass, replace
 from fractions import Fraction
-import re
 from functools import cache, partial
-from typing import Annotated, Literal, TypeVar, get_type_hints
+from hashlib import sha256
+import json
+import re
+from types import UnionType
+from typing import Annotated, Any, Literal, Protocol, TypeVar, get_args, get_origin, get_type_hints
 
 from .canonical import CanonicalMixin, check_lean_ident, freeze_as, frozen_items
 from .intervals import Budget, RatInterval
@@ -417,3 +421,132 @@ EmpiricalDiscoveryOverlay = _schema("EmpiricalDiscoveryOverlay",
     candidate_statuses=tuple[EmpiricalCandidateStatus, ...], falsified_hard_bound_ids=_Strings,
     inconsistent_at_coverage_ids=_Strings, claimed_unverified_ids=_Strings, surviving_ids=_Strings,
     certificates_untouched=(Literal[True], True))
+
+
+class QuoteVerifier(Protocol):
+    def verify(self, reference: Mapping[str, Any],
+               sources: Mapping[str, Mapping[str, Any]]) -> list[str]: ...
+
+
+@_record
+class WorkflowFeedback(_Record):
+    round_index: int
+    target_stage: Literal["reference", "composition"]
+    reason: str
+    simulation_summary: str
+    previous_system_sha256: str
+
+    def progress_sha256(self) -> str:
+        state = self.to_canonical_dict()
+        del state["round_index"]
+        data = json.dumps(state, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+        return sha256(data.encode("utf-8")).hexdigest()
+
+
+_SYSTEM_SCHEMA = "formalchemgen.composed_system@1"
+_BUNDLE_SCHEMA = "formalchemgen.proof_bundle@1"
+_TERM_TYPES = {cls.__name__: cls for cls in get_args(LeanTerm)}
+
+
+def _check_json(value, depth=0, remaining=1_000_000):
+    if remaining <= 0:
+        raise ValueError("IR exceeds 1000000 nodes")
+    remaining -= 1
+    if depth > 64:
+        raise ValueError("IR nesting exceeds 64")
+    if isinstance(value, Mapping):
+        children = value.values()
+    elif isinstance(value, list):
+        children = value
+    elif type(value) is str:
+        if len(value) > 65_536 or len(value.encode("utf-8")) > 65_536:
+            raise ValueError("IR string exceeds 65536 bytes")
+        return remaining
+    elif value is None or type(value) in (bool, int):
+        return remaining
+    else:
+        raise ValueError("expected exact JSON values")
+    if len(value) > 10000:
+        raise ValueError("IR container exceeds 10000 entries")
+    if isinstance(value, Mapping):
+        for key in value:
+            if type(key) is not str:
+                raise ValueError("expected a JSON string key")
+            remaining = _check_json(key, depth + 1, remaining)
+    for child in children:
+        remaining = _check_json(child, depth + 1, remaining)
+    return remaining
+
+
+def _decode_field(annotation, value):
+    """Rebuild nested records before their existing constructors freeze and validate fields."""
+    origin, args = get_origin(annotation), get_args(annotation)
+    if origin is Annotated:
+        return _decode_field(args[0], value)
+    if origin is tuple:
+        if not isinstance(value, list):
+            raise ValueError("expected a JSON array")
+        if args[-1] is Ellipsis:
+            return tuple(_decode_field(args[0], item) for item in value)
+        return tuple(_decode_field(t, item) for t, item in zip(args, value, strict=True))
+    if origin is UnionType and type(None) in args:
+        if value is None:
+            return None
+        if len(args) == 2:
+            return _decode_field(next(t for t in args if t is not type(None)), value)
+    if annotation == LeanTerm or annotation == LeanTerm | None:
+        node = value.get("node") if isinstance(value, Mapping) else None
+        if type(node) is not str or node not in _TERM_TYPES:
+            raise ValueError("unknown LeanTerm node")
+        return _decode_record(_TERM_TYPES[node], {k: v for k, v in value.items() if k != "node"})
+    if annotation is Fraction:
+        if type(value) is int or (type(value) is str and re.fullmatch(r"-?\d+(?:/[1-9]\d*)?", value)):
+            return Fraction(value)
+        raise ValueError("expected an integer or exact rational string")
+    if isinstance(annotation, type) and issubclass(annotation, CanonicalMixin):
+        return _decode_record(annotation, value)
+    return freeze_as(annotation, value)
+
+
+def _decode_record(cls, value):
+    if not isinstance(value, Mapping):
+        raise ValueError(f"expected a {cls.__name__} object")
+    fields = _types(cls)
+    data = dict(value)
+    if cls is ProofObligation:
+        if "statement_name" in data and data.pop("statement_name") != f"{data.get('theorem_name')}_stmt":
+            raise ValueError("inconsistent statement_name")
+        fields = {k: v for k, v in fields.items() if k != "statement_name"}
+    if cls is ProofBundle:
+        data.pop("required_theorems", None)
+    if data.keys() != fields.keys():
+        raise ValueError(f"invalid {cls.__name__} fields: {data.keys() ^ fields.keys()}")
+    kwargs = {key: _decode_field(t, data[key]) for key, t in fields.items()}
+    if cls is ProofBundle and "required_theorems" in value:
+        if value["required_theorems"] != [[o.theorem_name, o.statement_name] for o in kwargs["obligations"]]:
+            raise ValueError("inconsistent required_theorems")
+    return cls(**kwargs)
+
+
+def _decode_payload(payload, schema, key, cls):
+    if (not isinstance(payload, Mapping) or payload.keys() != {"schema", key}
+            or payload["schema"] != schema):
+        raise ValueError(f"expected {schema} envelope")
+    _check_json(payload)
+    return _decode_record(cls, payload[key])
+
+
+def system_to_dict(system: ComposedSystem) -> dict[str, Any]:
+    return {"schema": _SYSTEM_SCHEMA, "system": system.to_canonical_dict()}
+
+
+def system_from_dict(payload: Mapping[str, Any]) -> ComposedSystem:
+    return _decode_payload(payload, _SYSTEM_SCHEMA, "system", ComposedSystem)
+
+
+def bundle_to_dict(bundle: ProofBundle) -> dict[str, Any]:
+    return {"schema": _BUNDLE_SCHEMA, "bundle": bundle.to_canonical_dict()}
+
+
+def bundle_from_dict(payload: Mapping[str, Any]) -> ProofBundle:
+    return _decode_payload(payload, _BUNDLE_SCHEMA, "bundle", ProofBundle)

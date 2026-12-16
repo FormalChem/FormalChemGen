@@ -321,14 +321,19 @@ def verify_certificate(cert_dir, manifest_path, expected_bundle: ProofBundle, *,
                        locked_statement_bytes: bytes | None = None,
                        locked_manifest_bytes: bytes | None = None) -> VerificationResult:
     start = time.monotonic_ns()
-    bundle, directory = expected_bundle, Path(cert_dir).absolute()
+    bundle, raw_dir = expected_bundle, Path(cert_dir)
     stage, checks, digest, system_hash = "PREFLIGHT", [], "", ""
     regenerated, axioms, names = False, (), ()
     try:
         env = preflight_lean_env(resolve_formalchem_root(formalchem_root))
         stage = "HASH_LOCK"
+        if raw_dir.is_symlink():
+            raise ValueError("certificate directory is a symbolic link")
+        directory = raw_dir.resolve()
         path = Path(manifest_path)
-        path = directory / path if path.parent == Path(".") else path.absolute()
+        if path.is_symlink():
+            raise ValueError("manifest path is a symbolic link")
+        path = directory / path if path.parent == Path(".") else path.parent.resolve() / path.name
         if path != directory / "certificate_manifest.json":
             raise ValueError("unexpected manifest location")
         raw = _read_source(path)

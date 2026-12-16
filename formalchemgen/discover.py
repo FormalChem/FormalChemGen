@@ -122,8 +122,27 @@ def run_discovery(seeds: Sequence[ComposedSystem], catalog: MorphismCatalog, *,
                   extra_obligations_fn: Callable[[ComposedSystem], Sequence[ProofObligation]] | None = None,
                   cert_dir: Path | str | None = None, run_id: str = "discovery") -> DiscoveryRun:
     """Count seed and proposal slots before deduplication, including round zero."""
+    run, _ = run_discovery_with_systems(
+        seeds, catalog, proposer=proposer, evaluator=evaluator, objective_directions=objective_directions,
+        budget=budget, formalchem_root=formalchem_root, verify_certificates=verify_certificates,
+        proof_strategy=proof_strategy, extra_obligations_fn=extra_obligations_fn, cert_dir=cert_dir, run_id=run_id)
+    return run
+
+
+def run_discovery_with_systems(
+    seeds: Sequence[ComposedSystem], catalog: MorphismCatalog, *,
+    proposer: ProposerBackend | None = None, evaluator: SimulationBackend | None = None,
+    objective_directions: Mapping[str, Literal["maximize", "minimize"]] |
+    Sequence[tuple[str, Literal["maximize", "minimize"]]] = (),
+    budget: DiscoveryBudget = DiscoveryBudget(), formalchem_root: Path | str | None = None,
+    verify_certificates: bool = True, proof_strategy: ProofStrategy | None = None,
+    extra_obligations_fn: Callable[[ComposedSystem], Sequence[ProofObligation]] | None = None,
+    cert_dir: Path | str | None = None, run_id: str = "discovery",
+) -> tuple[DiscoveryRun, dict[str, ComposedSystem]]:
+    """Also return all unique proposed systems, including screened-out candidates."""
     limits = _Limits(budget)
     proposer = RuleBasedProposer() if proposer is None else proposer
+    set_context = getattr(proposer, "set_context", None)
     items = tuple(objective_directions.items() if isinstance(objective_directions, Mapping) else objective_directions)
     if evaluator is None:
         evaluator = StructuralEvaluator()
@@ -150,6 +169,7 @@ def run_discovery(seeds: Sequence[ComposedSystem], catalog: MorphismCatalog, *,
                     frontier, catalog, frozenset(systems), replace(budget, max_candidates=remaining))
                 fresh = []
                 new_passed = set()
+                feedback = []
                 for system in batch:
                     limits.time_left()
                     if total >= budget.max_candidates:
@@ -167,6 +187,9 @@ def run_discovery(seeds: Sequence[ComposedSystem], catalog: MorphismCatalog, *,
                     record = ir.DiscoveryCandidateRecord(key, topology, system.lineage, screen.status)
                     records[key] = record
                     if screen.status != ir.STATUS_SCREEN_FEASIBLE:
+                        if len(feedback) < 8:
+                            feedback.append(dict(system_sha256=key, screen_status=screen.status,
+                                                 failed_check_id=screen.failed_check_id))
                         continue
                     if verify_certificates:
                         limits.time_left()
@@ -175,6 +198,8 @@ def run_discovery(seeds: Sequence[ComposedSystem], catalog: MorphismCatalog, *,
                                           proof_strategy, budget.max_repair_attempts, extra)
                         records[key] = record = replace(record, cert_status=status)
                         if status != ir.STATUS_CERT_VERIFIED:
+                            if len(feedback) < 8:
+                                feedback.append(dict(system_sha256=key, cert_status=status))
                             continue
                     limits.time_left()
                     try:
@@ -198,15 +223,20 @@ def run_discovery(seeds: Sequence[ComposedSystem], catalog: MorphismCatalog, *,
                         eligible_topologies.add(topology)
                         fresh.append(key)
                 limits.time_left()
+                _, front = _rank(records.values(), items)
+                fresh.sort(key=lambda h: len(systems[h].nodes))
+                keys = tuple(dict.fromkeys((*fresh, *front)))
+                if callable(set_context):
+                    # Only fixed status codes and check IDs are safe to send to an external proposer.
+                    metrics = {h: {k: str(v) for k, v in records[h].objectives} for h in keys}
+                    set_context(objective_directions=items, frontier_metrics=metrics, feedback=feedback)
                 if total == budget.max_candidates:
                     raise _Stop("max_candidates")
                 if verify_certificates and not limits.remaining_compiles:
                     raise _Stop("max_lean_compiles")
-                _, front = _rank(records.values(), items)
                 if not fresh and new_passed.isdisjoint(front):
                     break
-                fresh.sort(key=lambda h: len(systems[h].nodes))
-                frontier = tuple(systems[k] for k in dict.fromkeys((*fresh, *front)))
+                frontier = tuple(systems[k] for k in keys)
                 if not frontier:
                     break
                 if generation == budget.max_rounds:
@@ -220,7 +250,7 @@ def run_discovery(seeds: Sequence[ComposedSystem], catalog: MorphismCatalog, *,
     return DiscoveryRun(run_id, budget, total, len(topologies),
                         sum(r.screen_status == ir.STATUS_SCREEN_REJECTED for r in candidates),
                         sum(r.cert_status == ir.STATUS_CERT_VERIFIED for r in candidates),
-                        len(ordered), reason, items, candidates, front)
+                        len(ordered), reason, items, candidates, front), systems
 
 
 def export_discovery_artifacts(run: DiscoveryRun, systems_by_sha: Mapping[str, ComposedSystem],

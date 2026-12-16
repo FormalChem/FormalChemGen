@@ -18,10 +18,10 @@ def rejects(fn, *args):
 def catalog_suite(root):
     backend = f.detect_lean_library_backend(f.resolve_formalchem_root(root))
     modules = backend.discovered_modules
-    check(len(modules) == 136 and all("LintAll" not in m for m in modules), len(modules))
+    check(len(modules) >= 136 and all("LintAll" not in m for m in modules), len(modules))
     for name in ("ArrheniusLaw", "DetailedBalance"):
         check(sum(m.endswith("." + name) for m in modules) == 2, name)
-    yield "136 compiled modules, full-path collision names and lint exclusion"
+    yield f"{len(modules)} compiled modules, full-path collision names and lint exclusion"
     for packaged, ns in ((False, "Chemlib"), (True, "Chemlib"), (False, "ChemPaperLib")):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp)

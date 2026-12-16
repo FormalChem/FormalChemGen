@@ -142,7 +142,10 @@ def _scan(directory, prefix, exact, subtrees):
 def detect_lean_library_backend(
     formalchem_root: Path | str, *, module_root_overrides: Mapping[str, str] | None = None,
 ) -> LeanLibraryBackend:
-    project = Path(formalchem_root).absolute()
+    raw_root = Path(formalchem_root)
+    if raw_root.is_symlink():
+        raise ValueError(f"symlink library root rejected: {raw_root}")
+    project = raw_root.resolve()
     package = project / ".lake/packages/chemlib"
     build = Path(".lake/build/lib/lean")
     local, packaged = project / build, package / build

@@ -1,7 +1,7 @@
 """Lazy public interface to chemical composition, certification and discovery."""
 from importlib import import_module
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 _exports = {
     "canonical": "CanonicalMixin check_lean_ident frozen_items items_view to_fraction",
@@ -15,11 +15,15 @@ _exports = {
           "LeanApp LeanBinOp LeanConst LeanDimEq LeanForall LeanLam LeanLet LeanMemSet LeanRat LeanTendstoAtTop "
           "LeanTerm LeanVar LinearBound ModelDiscrepancySpec MonotoneEdgeSpec ParameterIntervalSpec ProofBundle "
           "ProofObligation ReactionDecl RepairAttemptRecord RepairReport ScaleLayer SpeciesDecl SystemRef TypedPort "
-          "VerificationResult Wire",
+          "VerificationResult Wire WorkflowFeedback QuoteVerifier system_to_dict system_from_dict "
+          "bundle_to_dict bundle_from_dict",
     "lean_backend": "LeanLibraryBackend detect_lean_library_backend extract_logical_module import_line "
                     "parent_namespaces qualify_root_namespace",
     "catalog": "MorphismCatalog load_default_catalog load_yaml from_morphisms",
-    "compose": "seed_system seq par addition substitution crossover ports_compatible derive_monotone_bridges",
+    "compose": "seed_system seq par addition substitution crossover subgraph_crossover ports_compatible "
+               "derive_monotone_bridges",
+    "physics_eval": "BUILTIN_SEMANTICS DEFAULT_CONSTANTS DEFAULT_PORT_VALUES ObjectiveSpec parse_objective_spec "
+                    "evaluate_system_physics PhysicsEvaluator",
     "diagram": "DiagramArtifacts render_diagram to_json to_dot to_svg",
     "screen": "ScreenReport screen_system",
     "lean_kernel": "build_proof_bundle check_proof_source_safety generate_certificate lint_proof_lean "
@@ -31,7 +35,18 @@ _exports = {
     "lab_bridge": "apply_falsification_feedback evaluate_empirical_verdict export_competing_ensemble "
                   "export_model_discrepancy_cert export_system_ref lab_canonical_sha256 validate_lab_bundle "
                   "validate_lab_contract",
-    "discover": "run_discovery export_discovery_artifacts StructuralEvaluator",
+    "discover": "run_discovery run_discovery_with_systems export_discovery_artifacts StructuralEvaluator",
+    "llm_clients": "OpenAICompatibleClient AnthropicClient CachedLLMClient create_llm_client_from_env llm_env_status",
+    "literature": "load_paper_source verify_evidence_quotes LiteratureQuoteVerifier build_system_from_extraction "
+                  "compose_from_papers",
+    "simulation": "detect_simulators safe_eval_formula judge_simulation run_builtin_simulation run_simulation_test "
+                  "SimulationEvaluatorAdapter DEFAULT_RTOL DEFAULT_MESH_RTOL MAX_RTOL MAX_MESH_RTOL "
+                  "MAX_ATTEMPTS_LIMIT DEFAULT_TIMEOUT_S MAX_SCRIPT_BYTES MAX_LOG_BYTES MAX_RESULTS_BYTES",
+    "registry": "validate_registry_name list_registry publish_system load_registry_entry "
+                "replay_registry_certificate export_registry_lab_sidecar",
+    "supervisor": "simulation_loop supervise_discovery",
+    "workflow": "doctor run_discovery_workflow run_compose_workflow run_mutate_workflow run_simulate_workflow "
+                "run_registry_workflow run_draw_workflow",
 }
 _modules = {name: mod for mod, names in _exports.items() for name in names.split()}
 _modules.update(dict.fromkeys("""
