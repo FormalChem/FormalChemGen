@@ -2,11 +2,20 @@
 
 **FormalChemGen** is an open compositional engine for chemical systems: it composes typed chemical laws into executable systems, certifies them in Lean `v4.36.0`, evaluates them physically, composes new models from literature, simulates them against independently held targets, and searches a design space with verified-only Pareto ranking. It is built on [**FormalChem/chemlib (`v0.5.0`)**](https://github.com/FormalChem/chemlib) and keeps a strict zero-overlap boundary with `FormalChem/chemlib`, [**FormalChem/FormalChem**](https://github.com/FormalChem/FormalChem), and `FormalChemLab`.
 
-> **Status (`v1.1.0` — Directed Discovery & End-to-End Workflows):** `v1.1.0` is a backward-compatible minor release over the `v1.0.0` open compositional architecture. The package now spans **6 acyclic layers and 25 modules (7,430 lines)** with **252** lazy public exports, and adds: a lossless strict JSON codec for systems and proof bundles; directed physical evaluation with **43** built-in chemical kernels and objective-driven ranking; connected multi-node **subgraph crossover** and port-superset substitution; literature composition with **page-level quote verification**; sandboxed simulation with frozen criteria, held-out points and explicit trust levels; a content-addressed composition **registry** with deterministic replay; and a bounded **supervisor** that revises a model across rounds without ever executing model-supplied instructions. All `v1.0.0` public names, digests, and sidecar contracts are unchanged.
+> **Status (`v1.2.0` — Explicit Assumption Discharge & FormalChemLab v2 Bridge):** `v1.2.0` is a backward-compatible minor release over `v1.1.0`. The package spans **6 acyclic layers and 25 modules (7,858 lines)** with **254** lazy public exports, tightening epistemic boundaries across evaluation, composition, screening, and `FormalChemLab` handoff: non-constant missing ports now block physical evaluation unless explicitly opted in (with every fallback recorded); composition operators record `dropped_declarations` and preserve literature conditions in canonical digests; Z3 screening enforces declared constraint variables, compartment carrier syntax (`scalar@<compartment>`), and unified `node.port` bindings; `system_ref@2` exports bundle `assumption_discharge`, shared `material_ids`, `barrier_requirements`, and `claim_scope` (`partial_model_only` vs `candidate_for_lab_protocol_review`); and `ingest_discovery_feedback_v2` consumes `FormalChemLab`'s `discovery_feedback@2` including `incompatibility_evidence` with static `pair_id` replay. All `v1.0.0`/`v1.1.0` public names and baseline digests remain backward compatible.
 
 ---
 
-## What `v1.1.0` Adds
+## What `v1.2.0` Adds
+
+- **No Silent Default Fallbacks (`physics_eval.py`):** `evaluate_system_physics` and `PhysicsEvaluator` default to `allow_default_ports=False`, returning `status="blocked"` with explicit `missing_inputs` when non-constant operating ports are absent. Explicit opt-in (`allow_default_ports=True`) records every substituted fallback in `default_fallbacks_used`.
+- **Declaration-Loss Accounting & Bound Literature Conditions (`ir.py`, `compose.py`, `literature.py`):** `ComposedSystem` adds optional `dropped_declarations` and `literature_conditions` (omitted from canonical serialization when empty so historical digests are unchanged). `_subsystem`, `crossover`, `subgraph_crossover`, and `substitution` record dropped constraints, bounds, parameter values, species, and conditions without conflating explicit `param_updates` overrides with drops; `literature.py` binds verified conditions directly onto extracted systems.
+- **Strict Port Binding & Compartment Barrier Screening (`screen.py`):** Rejects undeclared variables in linear constraints, rejects ambiguous `node.port` aliases, binds unique `node.port` parameter assignments to the same Z3 variable as port constraints, and validates `carrier` compartment tags (`^[a-z][a-z0-9_]*@[a-z][a-z0-9_.-]*$`) so multi-compartment `affine_le` barriers produce exact minimal `unsat_core` witnesses.
+- **Scoped Lab Exports & `discovery_feedback@2` Ingestion (`lab_bridge.py`, `registry.py`):** `export_system_ref` and `export_registry_lab_sidecar` bundle `material_ids`, `compartments`, multi-term `barrier_requirements`, `assumption_discharge`, and `claim_scope` (forcing `partial_model_only` whenever defaults, dropped declarations, or unmodeled gaps are non-empty or Lean certification is not `certificate_verified`). `ingest_discovery_feedback_v2` validates and replays `FormalChemLab`'s `discovery_feedback@2` and `incompatibility_evidence` (`falsified_at_conditions`, `evidence_gap`, `not_checked` — never a boolean `verified_compatible`) keyed by `pair_id` without modifying mathematical certificates.
+
+---
+
+## What `v1.1.0` Added
 
 - **Lossless IR Codecs (`ir.py`):** `system_to_dict` / `system_from_dict` and `bundle_to_dict` / `bundle_from_dict` round-trip `ComposedSystem` and `ProofBundle` through schema-tagged JSON envelopes with exact rational preservation, strict field-set equality, bounded nesting (64 levels, 10,000 entries per container, 65,536-byte strings), and rejection of floats or unknown `LeanTerm` nodes.
 - **Directed Physical Evaluation (`physics_eval.py`):** 43 built-in kernels bound through catalog `semantics_ref` entries, evaluated once per node in topological order over a DAG, with SI-unit operating points, declared-bound checks, terminal-output indexing, and `ObjectiveSpec` / `parse_objective_spec` / `PhysicsEvaluator` ranking that drives discovery toward physical objectives rather than structure alone.
@@ -26,8 +35,8 @@ FormalChemGen maintains a strict zero-overlap separation across the FormalChem e
 
 - **[`FormalChem/chemlib`](https://github.com/FormalChem/chemlib) (`v0.5.0`, Core Lean 4 Mathematical Chemistry Library):** Owns reusable, kernel-verified mathematical chemistry foundations across 16 subdomains (`≥136` compiled `.olean` modules in `Chemlib` core, plus optional `ChemlibAlpha` incubation) with zero Python, SMT, or numerical solver dependencies. Consumed strictly **read-only** without invoking `lake`.
 - **[`FormalChem/FormalChem`](https://github.com/FormalChem/FormalChem) (Lean 4 Paper Suite & Legacy `v0.4` Baseline):** Hosts paper-specific Lean formalizations built on `chemlib` and the historical `v0.4` `ChemPaperLib` layout. Detected read-only through the split-repo and legacy layouts.
-- **`FormalChemGen` (`v1.1.0`, Python Composition, Certification & Discovery Engine):** Composes, screens, certifies, evaluates, simulates, publishes, and searches typed chemical systems from declarative catalogs.
-- **`FormalChemLab` (Experimental Data & Falsification Companion):** Interoperates strictly through immutable content-addressed JSON sidecars (`system_ref@2`, historical `mechanism_ref@1`, `parameter_interval@1`, `observable_observation@1`, `model_discrepancy_cert@1`, `discrimination_task@1`, `discrimination_result@1`) with zero runtime import coupling.
+- **`FormalChemGen` (`v1.2.0`, Python Composition, Certification & Discovery Engine):** Composes, screens, certifies, evaluates, simulates, publishes, and searches typed chemical systems from declarative catalogs.
+- **`FormalChemLab` (Experimental Data & Falsification Companion):** Interoperates strictly through immutable content-addressed JSON sidecars (`system_ref@2`, `discovery_feedback@2`, historical `mechanism_ref@1`, `parameter_interval@1`, `observable_observation@1`, `model_discrepancy_cert@1`, `discrimination_task@1`, `discrimination_result@1`) with zero runtime import coupling.
 
 ```text
 Layer 5 — Workflow Facade, CLI & Supervision
@@ -251,8 +260,8 @@ FormalChemGen/
 ├── DECISION_MAKING.md                       # Tiered approvals & AI-POLICY enforcement
 ├── AI-POLICY.md                             # Untrusted input isolation & verifier integrity
 ├── CONTRIBUTING.md                          # Contributor workflow & pre-submission checklist
-├── CITATION.cff                             # v1.1.0 citation metadata
-├── pyproject.toml                           # Python >=3.11 metadata (v1.1.0), extras: [cantera]
+├── CITATION.cff                             # v1.2.0 citation metadata
+├── pyproject.toml                           # Python >=3.11 metadata (v1.2.0), extras: [cantera]
 ├── formalchemgen/                           # 6 layers, 25 modules (7,430 lines)
 │   ├── __init__.py                          # PEP 562 lazy public exports (252 names)
 │   ├── __main__.py                          # python -m formalchemgen
@@ -308,7 +317,7 @@ FormalChemGen/
 
 ## Governance, Roadmaps & Adversarial Review
 
-- **[GOVERNANCE.md](GOVERNANCE.md):** Ecosystem boundaries, equal-track PR workflow, stability tiers across the 25 modules, and the `v1.0.0 → v1.1.0` incremental contract statement.
+- **[GOVERNANCE.md](GOVERNANCE.md):** Ecosystem boundaries, equal-track PR workflow, stability tiers across the 25 modules, and the `v1.0.0 → v1.1.0 → v1.2.0` incremental contract statements.
 - **[DECISION_MAKING.md](DECISION_MAKING.md):** Tiered approval rules enforcing [AI-POLICY.md](AI-POLICY.md).
 - **[AI-POLICY.md](AI-POLICY.md):** Separation between candidate generation, formal verification, and empirical validation.
 - **[review/rubrics/](review/rubrics/README.md):** Certificate soundness, physical fidelity, interval/empirical verdicts, and public hygiene checklists.
@@ -332,7 +341,7 @@ FormalChemGen/
 
 FormalChemGen is inspired by the compositional formalization, structured mutation, and tamper-resistant verification paradigm of [**lamm-mit/FormalGen**](https://github.com/lamm-mit/FormalGen) (*Marom & Buehler, arXiv:2611.41809*, Apache-2.0), extended for open-ended multi-domain chemistry on top of `FormalChem/chemlib`:
 
-| Aspect | lamm-mit/FormalGen (Reference) | FormalChemGen (`v1.1.0`) |
+| Aspect | lamm-mit/FormalGen (Reference) | FormalChemGen (`v1.2.0`) |
 | --- | --- | --- |
 | **Domain Foundation** | General physics/mechanics formalization and compositional model discovery | Zero-`lake` auto-discovery of `≥136` compiled `chemlib@v0.5.0` modules plus a declarative **50-morphism** catalog over **16 chemical subdomains** |
 | **Composition** | Typed interface composition and constraint screening | Domain-branch-free `seq`/`par`/`addition`/`substitution`/`crossover`/`subgraph_crossover`, port-superset substitution, multi-hop `BridgeLemma` synthesis, exact `E · S = 0` and Z3 `QF_LRA` cores |

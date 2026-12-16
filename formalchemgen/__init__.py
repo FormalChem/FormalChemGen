@@ -1,7 +1,7 @@
 """Lazy public interface to chemical composition, certification and discovery."""
 from importlib import import_module
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 _exports = {
     "canonical": "CanonicalMixin check_lean_ident frozen_items items_view to_fraction",
