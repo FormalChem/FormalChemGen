@@ -12,7 +12,7 @@ FormalChemGen operates inside a strict four-component FormalChem ecosystem with 
 | --- | --- | --- |
 | [**FormalChem/chemlib**](https://github.com/FormalChem/chemlib) (`v0.5.0`, `Chemlib` core + optional `ChemlibAlpha` incubation) | Pure Lean 4 mathematical chemistry foundations (`≥136` compiled modules across 16 subdomains: 7D SI units, stoichiometry, thermodynamics, kinetics, electrochemistry, surface & catalysis, chemical engineering, biochemistry, spectroscopy & photochemistry, statistical mechanics, polymer & soft matter, materials, nuclear, organic/inorganic, quantum, computational, analytical, environmental, and compositional network formalisms). | Zero Python, SMT, or numerical solver dependencies. Consumed strictly **read-only** by `FormalChemGen` via prebuilt `.olean` artifacts; `FormalChemGen` never invokes `lake` or writes into upstream checkouts. |
 | [**FormalChem/FormalChem**](https://github.com/FormalChem/FormalChem) | Paper-specific Lean 4 formalizations built on `chemlib` and the historical `v0.4` `ChemPaperLib` baseline. | Not duplicated inside `FormalChemGen`; supported read-only via split-repo `.lake/packages/chemlib` and legacy `ChemPaperLib` detection in `lean_backend.py`. |
-| **FormalChemGen** (this repository, `v1.2.0`) | Open-ended Python engine for typed chemical IR and strict codecs (`ir.py`), declarative morphism catalogs and port-superset substitution matching (`catalog.py`), domain-branch-free composition including connected subgraph crossover (`compose.py`), Z3 `QF_LRA` screening (`screen.py`), compositional Lean `v4.36.0` certificate generation and kernel auditing (`lean_kernel.py`), memory-locked proof repair (`repair.py`), pure-`Fraction` interval and $n$-dimensional Krawczyk solvers (`intervals.py`, `krawczyk.py`), deterministic diagrams (`diagram.py`), pluggable proposers, evaluators and cached model transports (`backends.py`, `llm_clients.py`), directed physical evaluation (`physics_eval.py`), budgeted multi-generation discovery (`discover.py`), page-verified literature composition (`literature.py`), sandboxed simulation judging (`simulation.py`), immutable composition registry with replay (`registry.py`), bounded supervision (`supervisor.py`), and `FormalChemLab` contract adaptation (`lab_bridge.py`). | Does not host reusable upstream Lean chemistry libraries (those belong in `FormalChem/chemlib`) and does not own raw experimental hardware control, safety compilation, or laboratory instrumentation pipelines (those belong in `FormalChemLab`). |
+| **FormalChemGen** (this repository, `v2.0.0`) | Exact rational Python engine for complete single-system mechanistic models (`model.py`), exact rational `QF_LRA` Z3 screening with minimal `unsat_core` (`constraints.py`), exact rational SIVIA set-membership parameter inversion with monotone enclosure, HC4 contraction, and strict 3-state falsification (`inversion.py`), robust operating-window optimization, failure controls, and max-gap OED (`optimize.py`), Lean `v4.36.0` rational & stoichiometric certification with `CollectAxioms` auditing (`cert.py`, `lean_backend.py`), pure-`Fraction` interval and dimensional primitives (`canonical.py`, `units.py`, `intervals.py`), `FormalChemLab` JSON contract adaptation (`lab_bridge.py`), and workflow/CLI facade (`workflow.py`, `cli.py`). | Does not host reusable upstream Lean chemistry libraries (those belong in `FormalChem/chemlib`) and does not own raw experimental hardware control, safety compilation, scholarly counter-evidence scraping, or laboratory instrumentation pipelines (those belong in `FormalChemLab`). |
 | **FormalChemLab** | Experimental data curation, empirical uncertainty characterization, contrapositive falsification campaigns, protocol safety compilation, and online laboratory safety guardrails. | Interoperates with `FormalChemGen` strictly through immutable content-addressed JSON sidecar contracts (`system_ref@2`, read-only historical `mechanism_ref@1`, `parameter_interval@1`, `observable_observation@1`, `model_discrepancy_cert@1`, `discrimination_task@1`, `discrimination_result@1`) verified by `lab_canonical_sha256`, with zero runtime import coupling. |
 
 Contributions that cross these boundaries must be routed to the owning repository rather than duplicated here.
@@ -38,42 +38,32 @@ Maintainers and external contributors—including workflows using AI assistance�
 
 ---
 
-## 3. Module Stability Tiers (`v1.2.0`)
+## 3. Module Stability Tiers (`v2.0.0`)
 
-The package is organized as **6 acyclic layers and 25 modules (7,430 lines)**, exporting **252** public names through a PEP 562 lazy facade. Every internal import flows strictly downward across the layers; the dependency graph is acyclic. Repository components are classified into three stability tiers:
+The package is organized as **5 acyclic layers and 14 modules (2,167 lines)**. Every internal import flows non-upward across the layers (downward or acyclic within a layer); the dependency graph is strictly acyclic. Repository components are classified into three stability tiers:
 
 | Layer | Modules | Tier |
 | --- | --- | --- |
-| 0 | `canonical.py`, `units.py`, `intervals.py`, `krawczyk.py`, `lean_backend.py` | A |
-| 1 | `ir.py` | A |
-| 2 | `catalog.py`, `compose.py`, `diagram.py`, `screen.py` | B |
-| 3 | `lean_kernel.py`, `repair.py` | A |
-| 3 | `backends.py`, `lab_bridge.py`, `llm_clients.py`, `physics_eval.py` | A for `lab_bridge.py`; B otherwise |
-| 4 | `simulation.py`, `registry.py` | A |
-| 4 | `discover.py`, `literature.py` | B |
-| 5 | `supervisor.py`, `workflow.py`, `cli.py`, `__main__.py`, `__init__.py` | B |
+| 0 | `canonical.py`, `units.py`, `intervals.py`, `lean_backend.py` | A |
+| 1 | `model.py`, `constraints.py` | A |
+| 2 | `inversion.py`, `optimize.py` | A |
+| 3 | `cert.py`, `lab_bridge.py` | A |
+| 4 | `workflow.py`, `cli.py`, `__main__.py`, `__init__.py` | B |
 
-### Tier A — Stable Core Contracts, Verifier Surface, Sandbox & Publication Trust
-- Exact serialization, identifier guards, and 7D SI dimensional algebra (`formalchemgen/canonical.py`, `formalchemgen/units.py`).
-- Frozen open chemical IR, closed 11-node `LeanTerm` AST, `ComposedSystem`, `structural_sha256`, `ProofBundle`, `WorkflowFeedback`, `QuoteVerifier`, the schema-tagged envelopes `formalchemgen.composed_system@1` and `formalchemgen.proof_bundle@1`, and the strict codecs `system_to_dict`/`system_from_dict`/`bundle_to_dict`/`bundle_from_dict` (`formalchemgen/ir.py`).
-- Read-only zero-`lake` `.olean` library discovery and per-module SHA-256 anchoring, including the `≥136` compiled `chemlib@v0.5.0` module inventory (`formalchemgen/lean_backend.py`).
-- Compositional Lean `v4.36.0` certificate synthesis, lexical safety guard, isolated verification, exhaustive `CollectAxioms` auditing, and proof linting (`formalchemgen/lean_kernel.py`).
-- Memory-byte-locked sandboxed proof-repair anti-tampering invariants (`formalchemgen/repair.py`).
-- Exact pure-`Fraction` interval primitives and general $n$-dimensional Krawczyk enclosures (`formalchemgen/intervals.py`, `formalchemgen/krawczyk.py`).
-- Simulation judging: frozen criteria, held-out anti-hardcoding points, OS sandbox and resource limits, `verified`/`resumed_rejudged`/`untrusted_process_only`/`tampered` trust levels, and the rule that only `verified` results may accompany a publication (`formalchemgen/simulation.py`).
-- Registry integrity: `flock`-guarded publication, case-insensitive name collision rejection, in-process certificate re-verification against a rebuilt bundle, `replay_registry_certificate`, and `export_registry_lab_sidecar` (`formalchemgen/registry.py`).
-- `FormalChemLab` `system_ref@2` + historical `mechanism_ref@1` contract validation, OED separation, and read-only falsification overlays (`formalchemgen/lab_bridge.py`).
+### Tier A — Stable Core Contracts, Exact Solvers, Verifier Surface & Lab Bridge
+- Exact serialization, identifier guards, 7D SI dimensional algebra, pure-`Fraction` intervals, and read-only zero-`lake` `.olean` library discovery (`formalchemgen/canonical.py`, `formalchemgen/units.py`, `formalchemgen/intervals.py`, `formalchemgen/lean_backend.py`).
+- Frozen mechanistic model declarations, exact monotone-endpoint enclosure, and Z3 `QF_LRA` hard-constraint screening with subset-minimal `unsat_core` (`formalchemgen/model.py`, `formalchemgen/constraints.py`).
+- Exact rational SIVIA parameter inversion with inclusion-preserving contractors, strict 3-state falsification semantics, out-of-sample holdout validation, worst-case robust optimization, failure controls, and max-gap OED (`formalchemgen/inversion.py`, `formalchemgen/optimize.py`).
+- Lean `v4.36.0` `Statement`/`Proof` synthesis, lexical safety guard, isolated compilation, exhaustive `CollectAxioms` auditing, Mathlib standard linter enforcement, and hash-locked `verify_certificate` (`formalchemgen/cert.py`).
+- `FormalChemLab` `system_ref@2`, `discovery_feedback@2`, `model_discrepancy_cert@1`, `observable_observation@1`, `parameter_interval@1`, `discrimination_task@1`, and `discrimination_result@1` contract validation, v2 exporters, and `ingest_discovery_feedback_v2` (`formalchemgen/lab_bridge.py`).
 
 Changes to Tier A interfaces require backward compatibility or an explicit versioned migration path approved under [`DECISION_MAKING.md`](DECISION_MAKING.md).
 
-### Tier B — Declarative Catalog, Composition, Evaluation, Discovery & Workflows
-- Declarative morphism catalog loader, bundled cross-disciplinary catalog, `compatible_substitutions`, and `compatible_substitutions_for_system` (`formalchemgen/catalog.py`, `formalchemgen/catalogs/chemlib_v05_core.yaml`).
-- Domain-branch-free composition operators including connected multi-node `subgraph_crossover`, multi-hop `BridgeLemma` synthesis, deterministic wiring diagrams, and Z3 `QF_LRA` screening (`formalchemgen/compose.py`, `formalchemgen/diagram.py`, `formalchemgen/screen.py`).
-- Built-in physical kernels, DAG-ordered evaluation, `ObjectiveSpec` parsing and `PhysicsEvaluator` ranking (`formalchemgen/physics_eval.py`).
-- Pluggable proposers and evaluators, cached model transports, budgeted multi-generation discovery, page-verified literature composition, bounded supervision, the workflow facade, and the CLI (`formalchemgen/backends.py`, `formalchemgen/llm_clients.py`, `formalchemgen/discover.py`, `formalchemgen/literature.py`, `formalchemgen/supervisor.py`, `formalchemgen/workflow.py`, `formalchemgen/cli.py`, `formalchemgen/__init__.py`).
-- Reference verification suite: the six `benchmarks/v1_*.py` and `benchmarks/v1_1_*.py` suites (91 checkpoints: 56 across the five `v1_*` suites and 35 in the `v1_1` end-to-end suite), plus `examples/v1_open_discovery/run_v1_discovery.py` and `examples/v1_1_worked_example/run_worked_example.py`.
+### Tier B — Workflows, CLI, Benchmarks & Reference Cases
+- End-to-end pipeline orchestration and CLI (`formalchemgen/workflow.py`, `formalchemgen/cli.py`, `formalchemgen/__main__.py`, `formalchemgen/__init__.py`).
+- Reference verification suite and worked domain case (`benchmarks/v2_core_benchmark.py`, `examples/nature2024_li_nrr_v2/run_case.py`).
 
-Promotion of new catalog domains, backends, or discovery operators into Tier B requires passing all four adversarial rubrics in [`review/rubrics/`](review/rubrics/README.md) and adding deterministic regression coverage.
+Promotion of new solvers, domain cases, or workflow extensions into Tier B requires passing all four review rubrics in [`review/rubrics/`](review/rubrics/README.md) and deterministic benchmark verification.
 
 ### Tier C — Experimental Extensions & Forward-Looking Roadmaps
 - Experimental domain catalogs, additional live model transports, exploratory OED campaigns, and forward-looking infrastructure tracked in [`roadmap/`](roadmap/README.md) (such as monoidal convex-subdiagram rewrite certificates, sparse Farkas witnesses, and live `FormalChemLab` Modules 2–5 integration).
@@ -89,7 +79,14 @@ FormalChemGen follows **Semantic Versioning** (`MAJOR.MINOR.PATCH`) as declared 
 - **Minor releases (`1.X.0`):** Backward-compatible additions to the declarative catalog, new pluggable evaluator, proposer, or transport backends, new optional sidecars, additively extended IR records, additional public names, and additional verified benchmarks.
 - **Major releases (`X.0.0`):** Breaking API, Tier A contract, or digest-baseline transitions.
 
-### Declaration of `v1.1.0 → v1.2.0` Minor Release
+### Declaration of `v1.2.0 → v2.0.0` Major Release
+
+`v2.0.0` is a **breaking Major release** that retires the `v1.x` catalog-grafting, evolutionary discovery, LLM-client, sandboxed-simulation, and registry modules (`backends.py`, `catalog.py`, `compose.py`, `diagram.py`, `discover.py`, `ir.py`, `krawczyk.py`, `lean_kernel.py`, `literature.py`, `llm_clients.py`, `physics_eval.py`, `registry.py`, `repair.py`, `screen.py`, `simulation.py`, `supervisor.py`, `catalogs/`, `benchmarks/v1_*.py`, `examples/v1_*`) in favor of exact rational Set-Membership Parameter Inversion, Z3/interval robust operating-window optimization, discriminating OED, and Lean `v4.36.0` rational certification (`model.py`, `constraints.py`, `inversion.py`, `optimize.py`, `cert.py`).
+
+- **Historical Preservation:** The complete `v1.2.0` implementation remains preserved on `main` git history (commit `217698e`) alongside historical architecture documents (`docs/architecture_v1.0.md`, `docs/architecture_v1.1.md`).
+- **Contract Continuity:** All `FormalChemLab` JSON contracts (`system_ref@2` 16-key extended format, `discovery_feedback@2`, `model_discrepancy_cert@1`, `observable_observation@1`, `parameter_interval@1`, `discrimination_task@1`, `discrimination_result@1`) remain backward-compatible in `lab_bridge.py`.
+
+### Declaration of `v1.1.0 → v1.2.0` Minor Release (Historical)
 
 `v1.2.0` is a **backward-compatible minor release** focused on explicit assumption discharge, stricter screening, and bidirectional `FormalChemLab` v2 contract interoperability without adding new top-level modules or IR compartment records:
 
@@ -152,4 +149,5 @@ Two consequences deserve emphasis. First, validation was tightened: malformed sy
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Contributor workflow and pre-submission checklist.
 - [review/rubrics/README.md](review/rubrics/README.md) — Short-circuit multi-angle adversarial review protocol.
 - [roadmap/README.md](roadmap/README.md) — Thematic engineering roadmaps and proposal process.
-- [docs/architecture_v1.1.md](docs/architecture_v1.1.md) — `v1.1.0` architecture specification.
+- [docs/architecture_v2.0.md](docs/architecture_v2.0.md) — `v2.0.0` architecture specification.
+- [docs/architecture_v1.1.md](docs/architecture_v1.1.md) — historical `v1.1.0` architecture specification.
