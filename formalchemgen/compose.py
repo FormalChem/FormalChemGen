@@ -98,18 +98,42 @@ def _sources(left, right):
                 literature_conditions=_merge(left.literature_conditions, right.literature_conditions))
 
 
+def _node_port_keys(node_id, morphism):
+    keys = {f"{node_id}.{p.name}" for p in (*morphism.inputs, *morphism.outputs)}
+    keys.update(f"{node_id}.{p.direction}.{p.name}" for p in (*morphism.inputs, *morphism.outputs))
+    return keys
+
+
+def _node_owned_keys(node_id, morphism):
+    keys = _node_port_keys(node_id, morphism)
+    keys.update(f"{node_id}.{spec.parameter}" for spec in morphism.parameters)
+    return keys
+
+
+def _orphaned_keys(base, key, original, replacement):
+    orphaned = _node_owned_keys(key, original) - _node_owned_keys(key, replacement)
+    still_declared = {p.parameter for k, m in base.nodes if k != key for p in m.parameters}
+    still_declared.update(p.parameter for p in replacement.parameters)
+    orphaned.update(p.parameter for p in original.parameters if p.parameter not in still_declared)
+    return orphaned
+
+
 def _rename(system, names):
     if not names:
         return system
     refs = {f"{key}.{part}": f"{new}.{part}" for key, node in system.nodes if key in names
             for new in (names[key],) for p in (*node.inputs, *node.outputs)
             for part in (p.name, f"{p.direction}.{p.name}")}
+    refs.update({f"{key}.{spec.parameter}": f"{names[key]}.{spec.parameter}"
+                 for key, node in system.nodes if key in names for spec in node.parameters})
     def constraints(rows):
         return tuple(replace(c, terms=[(refs.get(k, k), w) for k, w in c.terms]) for c in rows)
     return replace(system, nodes=[(names.get(k, k), replace(m, constraints=constraints(m.constraints)))
                                   for k, m in system.nodes],
                    wires=[replace(w, source_node=names.get(w.source_node, w.source_node),
                                   target_node=names.get(w.target_node, w.target_node)) for w in system.wires],
+                   parameter_values=[(refs.get(k, k), v) for k, v in system.parameter_values],
+                   parameter_bounds=[(refs.get(k, k), v) for k, v in system.parameter_bounds],
                    system_constraints=constraints(system.system_constraints))
 
 def _collision_names(left, right):
@@ -174,10 +198,18 @@ def addition(base: ComposedSystem, node_id: str, morphism: ChemicalMorphism, new
 def _mutate(base, key, replacement, new_key, updates, name, kind, parents, **fields):
     if key not in dict(base.nodes) or new_key != key and new_key in dict(base.nodes):
         raise ValueError(f"Invalid replacement {key!r} -> {new_key!r}")
-    system = replace(base, nodes=dict(base.nodes) | {key: replacement})
+    original = dict(base.nodes)[key]
+    orphaned = _orphaned_keys(base, key, original, replacement)
     updates_map = dict(frozen_items(updates))
-    system = replace(system, name=name or base.name,
-                     parameter_values=dict(base.parameter_values) | updates_map, **fields)
+    dropped_orphans = orphaned - updates_map.keys()
+    system = replace(base, nodes=dict(base.nodes) | {key: replacement})
+    params = {k: v for k, v in base.parameter_values if k not in dropped_orphans} | updates_map
+    raw_bounds = fields.pop("parameter_bounds", base.parameter_bounds)
+    bounds = {k: v for k, v in dict(raw_bounds).items() if k not in dropped_orphans}
+    raw_constraints = fields.pop("system_constraints", base.system_constraints)
+    kept_constraints = [c for c in raw_constraints if not any(t in dropped_orphans for t, _ in c.terms)]
+    system = replace(system, name=name or base.name, parameter_values=params,
+                     parameter_bounds=bounds, system_constraints=kept_constraints, **fields)
     system = _record_losses(system, base, f"removed_in_{kind}", overridden=updates_map.keys())
     system = _rename(system, {key: new_key} if key != new_key else {})
     result = _finish(system, kind, parents, (new_key,))
@@ -203,13 +235,13 @@ def substitution(base: ComposedSystem, target_node_id: str, replacement: Chemica
     used = _wired_ports(base, target_node_id)
     if original is None or not _interface(original, *used) <= _interface(replacement, *used):
         raise ValueError(f"Invalid replacement interface for {target_node_id!r}")
-    # _mutate preserves assignments. Keep their calibration bounds if their last owner disappears.
+    # Preserve calibration bounds only for explicitly re-supplied param_updates whose old owner disappeared.
     bounds = dict(base.parameter_bounds)
-    assigned = dict(base.parameter_values).keys()
+    explicit_updates = dict(frozen_items(param_updates)).keys()
     declared = {p.parameter for k, m in base.nodes if k != target_node_id for p in m.parameters}
     declared.update(p.parameter for p in replacement.parameters)
     for p in original.parameters:
-        if p.parameter in assigned and p.parameter not in declared:
+        if p.parameter in explicit_updates and p.parameter not in declared:
             bounds.setdefault(p.parameter, LinearBound(p.lower, p.upper))
     return _mutate(base, target_node_id, replacement, new_node_id or target_node_id, param_updates,
                    name, "substitution", (base,), parameter_bounds=bounds)
