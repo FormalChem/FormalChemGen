@@ -123,7 +123,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: FormalChem/chemlib
-          ref: cf6637f
+          ref: cf6637f064803613aa97284c0a5f6eecb193e7c9
           path: _deps/chemlib
           persist-credentials: false
       - uses: actions/setup-python@v5
