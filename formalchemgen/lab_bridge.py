@@ -1,6 +1,7 @@
 """FormalChemLab contract validation, interval discrimination and empirical feedback."""
 from __future__ import annotations
 
+from fractions import Fraction
 import hashlib
 import json
 import math
@@ -10,6 +11,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from .canonical import PACKAGE_VERSION, check_lean_ident
+from .model import Observation
 from .intervals import RatInterval, format_rat, parse_rat
 STATUS_CERT_VERIFIED = "certificate_verified"
 
@@ -144,8 +146,11 @@ def _validate_extension(record):
 def validate_lab_contract(record: dict, *, domain_validator=None) -> None:
     """Validate without normalizing external rational strings. An optional validator(record) may raise or return False."""
     schema = record.get("schema") if isinstance(record, dict) else None
-    if schema == "discovery_feedback@2":
-        _feedback_rows(record)
+    if schema in ("discovery_feedback@2", "experiment_observation@2"):
+        if schema == "experiment_observation@2":
+            _validate_experiment(record)
+        else:
+            _feedback_rows(record)
         if domain_validator is not None and domain_validator(record) is False:
             raise ValueError("domain validator rejected the record")
         return
@@ -274,7 +279,7 @@ def _fields(obj, *, optional=None, **required):
     for key, value in obj.items():
         check = checks.get(key)
         if check is None or not (value in check if isinstance(check, tuple) else check(value)):
-            raise ValueError(f"invalid feedback field {key!r}")
+            raise ValueError(f"invalid contract field {key!r}")
     return True
 
 
@@ -411,7 +416,7 @@ def _checked(record):
     return record
 
 
-def export_system_ref_v2(model, *, cert_result, screen_status="pass"):
+def export_system_ref_v2(model, *, cert_result, screen_status="pass", evidence_block=None):
     def rational(x):
         return f"{x.numerator}/{x.denominator}"
 
@@ -423,6 +428,8 @@ def export_system_ref_v2(model, *, cert_result, screen_status="pass"):
                      rhs=rational(c.rhs)) for c in model.linear_constraints if c.is_barrier and len(c.terms) >= 2]
     discharge = dict(lean_assumptions=[], **{k: list(getattr(model, k))
                                            for k in ("literature_conditions", *_UNRESOLVED)})
+    if evidence_block:
+        discharge["unmodeled_gaps"].append(evidence_block)
     return _checked(dict(schema="system_ref@2", system_ref_id="fcg:" + digest, system_sha256=digest,
                          spec_sha256=model.spec_sha256(), domain_tag=model.domain_tag, name=model.name,
                          module_prefix=cert_result.module_prefix if cert_result else "M" + digest[:12],
@@ -477,6 +484,8 @@ def export_model_discrepancy_cert_v2(system_ref, parameter_intervals, observatio
 
 
 def export_discrimination_task_v2(refs, oed_result):
+    if not oed_result or not oed_result.discriminating or oed_result.max_gap <= 0:
+        raise ValueError("no discriminating experiment")
     ids = []
     for ref in refs:
         _expect(ref, "system_ref@2")
@@ -486,3 +495,86 @@ def export_discrimination_task_v2(refs, oed_result):
     domain = _encode_domain({k: (x, x, oed_result.units[k]) for k, x in oed_result.recommended_point.items()})
     return _checked(dict(schema="discrimination_task@1", candidate_ref_ids=ids, condition_domain=domain,
                          criterion="max_interval_separation"))
+
+
+def _fraction(value):
+    return Fraction(value["num"], value["den"])
+
+
+def _validate_experiment(record):
+    legacy = _FIELDS["observable_observation@1"]
+    _fields(record, schema=("experiment_observation@2",), system_id=_text, provenance_tier=_PROVENANCE,
+            observation_id=_text, quantity=_text, operating_conditions=lambda x: isinstance(x, dict),
+            value_lower=_exact_rational, value_upper=_exact_rational, unit=_text,
+            uncertainty_type=legacy["uncertainty_type"], bound_interpretation=legacy["bound_interpretation"],
+            coverage_factor=_nullable(_exact_rational), dataset_doi=_text, dataset_license=_text,
+            data_sha256=_DIGEST, source=_text, anomaly_preserved=lambda x: type(x) is bool,
+            evidence_strength=("replicate_measured", "descriptive_spread", "single_trace"),
+            optional=dict(migration_metadata=lambda x: isinstance(x, dict)))
+    if "migration_metadata" in record:
+        meta = record["migration_metadata"]
+        _fields(meta, migrated_from_v1_schema=_LEGACY, migrated_from_v1_sha256=_DIGEST,
+                source_benchmark_id=_nullable(_text), original_status=_nullable(_text),
+                original_provenance_tier=(None, *_PROVENANCE),
+                optional=dict(raw_rational_tokens=lambda x: isinstance(x, list)))
+        for token in meta.get("raw_rational_tokens", []):
+            _fields(token, path=_text, token=_text)
+    for key, limits in record["operating_conditions"].items():
+        if not isinstance(key, str) or "\n" in key:
+            raise ValueError("invalid operating coordinate")
+        _fields(limits, lower=_exact_rational, upper=_exact_rational, unit=_text)
+        RatInterval(_fraction(limits["lower"]), _fraction(limits["upper"]))
+    RatInterval(_fraction(record["value_lower"]), _fraction(record["value_upper"]))
+    factor = record["coverage_factor"]
+    if ((record["bound_interpretation"] == "hard_bound") != (factor is None)
+            or factor is not None and _fraction(factor) <= 0):
+        raise ValueError("invalid coverage factor")
+
+
+def _tier(provenance):
+    if provenance == "wet_lab":
+        return "wet_lab_local"
+    return "literature" if provenance.startswith("real_") else "simulated_benchmark"
+
+
+def export_experiment_observation_v2(obs, model, *, system_id, provenance_tier, anomaly_preserved=True):
+    def rational(x):
+        return dict(num=x.numerator, den=x.denominator)
+
+    if _tier(provenance_tier) != obs.evidence_tier:
+        raise ValueError("incompatible observation provenance")
+    units = {v.name: v.unit for v in model.operating_vars}
+    if obs.operating_point.keys() != units.keys() or model.observable(obs.observable_name).unit != obs.unit:
+        raise ValueError("observation model mismatch")
+    conditions = {k: dict(lower=rational(x), upper=rational(x), unit=units[k])
+                  for k, x in obs.operating_point.items()}
+    return _checked(dict(schema="experiment_observation@2", system_id=system_id, provenance_tier=provenance_tier,
+        observation_id=obs.observation_id, quantity=obs.observable_name, operating_conditions=conditions,
+        value_lower=rational(obs.measured_interval.lower), value_upper=rational(obs.measured_interval.upper),
+        unit=obs.unit, uncertainty_type=obs.uncertainty_type, bound_interpretation=obs.bound_interpretation,
+        coverage_factor=None if obs.coverage_factor is None else rational(obs.coverage_factor),
+        dataset_doi=obs.dataset_doi, dataset_license=obs.dataset_license, data_sha256=obs.canonical_sha256(),
+        source=obs.source, evidence_strength=obs.evidence_strength, anomaly_preserved=anomaly_preserved))
+
+
+def import_experiment_observation_v2(record, *, evidence_tier=None, batch_id="", blank_verified=False,
+                                     duration_s=None, conditions_meta=(), expected_data_sha256=None):
+    _expect(record, "experiment_observation@2")
+    if not record["anomaly_preserved"]:
+        raise ValueError("observations with dropped anomalies are rejected")
+    if expected_data_sha256 is not None and record["data_sha256"] != expected_data_sha256:
+        raise ValueError("observation data digest mismatch")
+    tier = _tier(record["provenance_tier"])
+    if evidence_tier is not None and evidence_tier != tier:
+        raise ValueError("incompatible observation provenance")
+    point = {}
+    for name, bounds in record["operating_conditions"].items():
+        if bounds["lower"] != bounds["upper"]:
+            raise ValueError("observation requires point operating conditions")
+        point[name] = _fraction(bounds["lower"])
+    factor = record["coverage_factor"]
+    return Observation(record["observation_id"], record["quantity"], point,
+        RatInterval(_fraction(record["value_lower"]), _fraction(record["value_upper"])),
+        record["unit"], record["uncertainty_type"], record["bound_interpretation"],
+        None if factor is None else _fraction(factor), record["dataset_doi"], record["dataset_license"],
+        record["source"], batch_id, tier, record["evidence_strength"], blank_verified, duration_s, conditions_meta)

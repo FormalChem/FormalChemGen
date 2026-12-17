@@ -212,23 +212,22 @@ def _q(x):
 
 def _claims(model, report, oed):
     claims = {"stoichiometry_balanced": _balance(model)}
-    best = next(iter(report.dominating_candidates), report.baseline_eval)
-    if not best.admissible:
-        raise ValueError("no admissible recommendation")
-    u = best.operating_point
-    bounds = [f"{_q(v.bounds.lower)} ≤ {_q(u[v.name])} ∧ {_q(u[v.name])} ≤ {_q(v.bounds.upper)}"
-              for v in model.operating_vars]
-    for c in model.linear_constraints:
-        lhs = " + ".join(f"{_q(w)} * {_q(u[k])}" for k, w in c.terms) or _q(0)
-        bounds.append(f"{lhs} ≤ {_q(c.rhs)}")
-    claims["hardware_bounds_satisfied"] = " ∧\n    ".join(bounds) or "True"
+    best = next(iter(report.dominating_candidates), report.baseline_eval if report.baseline_eval.admissible else None)
+    if best is not None:
+        u = best.operating_point
+        bounds = [f"{_q(v.bounds.lower)} ≤ {_q(u[v.name])} ∧ {_q(u[v.name])} ≤ {_q(v.bounds.upper)}"
+                  for v in model.operating_vars]
+        for c in model.linear_constraints:
+            lhs = " + ".join(f"{_q(w)} * {_q(u[k])}" for k, w in c.terms) or _q(0)
+            bounds.append(f"{lhs} ≤ {_q(c.rhs)}")
+        claims["hardware_bounds_satisfied"] = " ∧\n    ".join(bounds) or "True"
     if report.dominating_candidates:
         claims["robust_dominance_certified"] = (
             f"{_q(best.objective_interval.lower)} > {_q(report.baseline_eval.objective_interval.upper)}")
     if report.kinetic_failure_controls:
         upper = report.kinetic_failure_controls[0].intervals[report.failure_observable].upper
         claims["failure_control_certified"] = f"{_q(upper)} < {_q(report.failure_threshold)}"
-    if oed and oed.max_gap > 0:
+    if oed and oed.discriminating and oed.max_gap > 0:
         a, b = oed.interval_a, oed.interval_b
         claims["oed_separation_certified"] = (
             f"{_q(a.lower)} > {_q(b.upper)} ∨\n    {_q(b.lower)} > {_q(a.upper)}")

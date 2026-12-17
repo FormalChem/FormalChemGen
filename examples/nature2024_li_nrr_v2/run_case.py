@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 
+from formalchemgen.audit import ExternalReference
 from formalchemgen.intervals import RatInterval as I
 from formalchemgen.inversion import InversionBudget
 from formalchemgen.model import (LinearConstraint, MechanisticModel, ObservableSpec, Observation,
@@ -26,20 +27,39 @@ def point(**updates):
                             L_gap=4, p_gas=1, p_liq=1, T=298) | updates)
 
 
+META = dict(cathode_material="316_SSC", anode_material="PtAu_HOR", electrolyte="1M_LiBF4_DG",
+            steady_state="false", ecsa_regime="bare_ssc")
+
+
 def observations():
     def obs(label, u, lo, hi, source, name="FE"):
-        return Observation(label, name, u, I(lo, hi), "1" if name == "FE" else "V",
-                           "assumed", "hard_bound", None, DOI, "license unverified", source)
+        # Source-based grouping, not laboratory IDs. Methods: 297 C at 150 mA,
+        # 1:1 normal cycling (nominal), 260 min controlled. Water challenge time unreported.
+        duration = {"cycling": 2 * 297 / F("0.15"), "controlled": 260 * 60, "voltage": 260 * 60}
 
-    high = point(j_on=60, t_on=1, t_rest="7.79", c_EtOH=172, L_gap=1)
+        group = "controlled" if label == "voltage" else label
+        return Observation(label, name, u, I(lo, hi), "1" if name == "FE" else "V",
+                           "assumed", "hard_bound", None, DOI, "license unverified", source,
+                           batch_id="DG-" + group, evidence_tier="literature", duration_s=duration.get(label),
+                           evidence_strength="descriptive_spread" if label in ("cycling", "controlled") else "single_trace",
+                           conditions_meta=META)
+
     training = (obs("cycling", point(t_rest=60), ".344", ".356", "Table S1 DG cycling"),
                 obs("controlled", point(), ".691", ".703", "Table S1 DG controlled cycling"),
                 obs("water", point(c_H2O=21), ".06", ".08", "Water challenge"),
                 obs("voltage", point(), "3.9", "4.1", "Short run", "V_cell"))
-    holdout = (obs("300h", point(c_H2O=14), ".63", ".65", "Table S5, assumed 413 s rest"),
-               obs("high_V", high, "4.2", "4.4", "Methods: -60 mA/cm2 on Cu/SSC (1 mm central electrolyte chamber)", "V_cell"),
-               obs("high_FE", high, ".58", ".66", "Methods: -60 mA/cm2 on Cu/SSC (1 mm central electrolyte chamber)"))
-    return training, holdout
+    return training, ()
+
+
+def external_references():
+    return (
+        ExternalReference("300h", "300 h, late duty ≈ 0.91, FE 64 ± 1%", "r_NH3", I("9.72", "9.72"),
+                          "nmol/s/cm2", "long_term_steady_state", ("steady_state", "duty_cycle"),
+                          F(300 * 3600), None, False, DOI + " Tables S5/S8"),
+        ExternalReference("Cu-SSC", "Cu/SSC, FE 58–66%, 4.2–4.4 V", "r_NH3", I(14, "15.1"),
+                          "nmol/s/cm2", "cross_structure_ceiling",
+                          ("Cu/SSC cathode", "-60 mA/cm2", "1 mm", "1 s on", "7.79 s rest", "172 mM EtOH"),
+                          F(29 * 60), None, False, DOI + " Methods"))
 
 
 def chemistry():
@@ -67,7 +87,7 @@ def _narrow(box, key, interval):
     return box[key] is not None
 
 
-WATER_POWER = 12
+WATER_POWER = 6
 C_ETOH_REF_MM = F(43)  # Reference ethanol concentration in Table S1 (mM)
 OHMIC_CONDUCTIVITY_SCALE = F(43)  # 10 mm/cm * 4.3 mS/cm measured electrolyte conductivity (mA*mm/(cm2*V))
 
@@ -112,6 +132,12 @@ def build_model(water_power=WATER_POWER):
         duty = u["t_on"] / (u["t_on"] + u["t_rest"])
         return u["j_on"] * duty * fe(p, u) * F(1000, 289455)
 
+    def adjusted(x, delta, name):
+        return x[name] + delta[name] if name in delta else x[name]
+
+    def rate(x, delta, u):
+        return adjusted(x, delta, "FE") * (u["j_on"] * u["t_on"] / (u["t_on"] + u["t_rest"]) * F(1000, 289455))
+
     signs = {CONV: 1, HER: -1, WATER: -1, V0: 0}
     observables = (
         ObservableSpec("FE", "1", fe, fe, signs, contract,
@@ -120,11 +146,14 @@ def build_model(water_power=WATER_POWER):
         ObservableSpec("V_cell", "V", voltage, voltage, {CONV: 0, HER: 0, WATER: 0, V0: 1},
                        contract_voltage, "theta_V0+j_on*L_gap/43"),
         ObservableSpec("r_NH3_umol", "umol/s/cm2", rate_umol, monotonic_signs=signs,
-                       equation="j_on*t_on/(t_on+t_rest)*FE*1000/289455"),
+                       equation="j_on*t_on/(t_on+t_rest)*FE*1000/289455", discrepancy_propagation=rate),
         ObservableSpec("r_NH3", "nmol/s/cm2", lambda p, u: 1000 * rate_umol(p, u),
-                       monotonic_signs=signs, equation="1000*r_NH3_umol"),
+                       monotonic_signs=signs, equation="1000*r_NH3_umol",
+                       discrepancy_propagation=lambda x, d, u: 1000 * rate(x, d, u)),
         ObservableSpec("EE", "1", lambda p, u: F(117, 100) * fe(p, u) / voltage(p, u),
-                       monotonic_signs=signs | {V0: -1}, equation="1.17*FE/V_cell"))
+                       monotonic_signs=signs | {V0: -1}, equation="1.17*FE/V_cell",
+                       discrepancy_propagation=lambda x, d, u:
+                           F(117, 100) * adjusted(x, d, "FE") / adjusted(x, d, "V_cell")))
     variables = tuple(OperatingVariable(k, I(l, h), unit) for k, l, h, unit in (
         ("p_gas", 0, 10, "bar"), ("p_liq", 0, 10, "bar"), ("T", 273, 353, "K"),
         ("c_H2O", 0, 30, "mM"), ("L_gap", 1, 4, "mm"), ("j_on", 1, 60, "mA/cm2"),
@@ -140,12 +169,13 @@ def build_model(water_power=WATER_POWER):
                             constraints, (SafetySpec("voltage_limit", "V_cell", "4.5"),), observables,
                             (DOI, "1 M LiBF4/DG, 25 cm2 316 SSC GDE, 30 um pores, PtAu/SSC HOR"),
                             ("SEI aging and transport dynamics omitted",
-                             "Water exponent compared against 300 h data during model selection",
                              "Assumed brackets and operating conditions require source verification"),
-                            ("T=298 K, common pressure=1 bar, 300 h rest=413 s assumed",))
+                            ("T=298 K, common pressure=1 bar",))
 
 
 def grid():
+    yield point(L_gap=2)
+    yield point(L_gap=1, j_on=18, t_on=2, t_rest=1)
     for gap, j in product((1, 2, 4), (6, 12, 18, 24, 30, 40, 60)):
         yield point(L_gap=gap, j_on=j, t_on=2, t_rest=32, c_EtOH=86)
     for ethanol, rest in product((43, 86, 172), (1, 8, 20)):
@@ -157,64 +187,53 @@ def grid():
 def hypotheses(model):
     for label, conv, her in (("HER", I("5.1", "5.2"), I(".245", ".255")),
                              ("clearance", I("3.6", "3.7"), I(".135", ".145"))):
-        bounds = {CONV: conv, HER: her, WATER: I("1.6", "1.8")}
+        bounds = {CONV: conv, HER: her, WATER: I("3.9", "4.1")}
         yield replace(model, name=model.name + " " + label, parameters=tuple(
             replace(p, prior=bounds.get(p.name, p.prior)) for p in model.parameters))
 
 
-def high_current_bound(model, training, holdout):
+def high_current_bound(model, training):
     """Additional analytic bound specialized to the two DG pulses and the high-current point."""
     cycling, controlled = training[:2]
-    high = next(o for o in holdout if o.observation_id == "high_FE")
+    high = point(j_on=60, t_on=1, t_rest="7.79", c_EtOH=172, L_gap=1)
+    challenge = training[2]
     low = (cycling.measured_interval - DELTA["FE"]).lower
     upper = (controlled.measured_interval - DELTA["FE"]).upper
 
-    def load(obs):
-        u = obs.operating_point
+    def load(u):
         return u["j_on"] * u["t_on"] * C_ETOH_REF_MM / (u["t_rest"] * u["c_EtOH"])
 
-    a, k, h = map(load, (cycling, controlled, high))
-    ethanol = F(1, 2) + high.operating_point["c_EtOH"] / (2 * C_ETOH_REF_MM)
+    a, k, h = map(load, (cycling.operating_point, controlled.operating_point, high))
+    ethanol = F(1, 2) + high["c_EtOH"] / (2 * C_ETOH_REF_MM)
     # z = 1/conv. The two training points share B = 1 + her + water_loss.
     # low*(1+a*z) <= upper*(1+k*z), B >= 1/(upper*(1+k*z)).
     z_max = (upper - low) / (low * a - upper * k)
-    water = next(p for p in model.parameters if p.name == WATER)
-    loss = water.prior.upper * (high.operating_point["c_H2O"] / 18) ** WATER_POWER
+    # The 21 mM challenge bounds water loss jointly with z at the controlled pulse.
+    wet_min = (challenge.measured_interval - DELTA["FE"]).lower
+    ratio = (high["c_H2O"] / challenge.operating_point["c_H2O"]) ** WATER_POWER
+    her_min = next(p.prior.lower for p in model.parameters if p.name == HER)
+    if load(challenge.operating_point) != k or challenge.operating_point["c_EtOH"] != C_ETOH_REF_MM:
+        raise ValueError("unmatched water challenge")
     if not (h > k > 0 and z_max > 0 and ethanol >= 1
             and all(o.operating_point["c_EtOH"] == C_ETOH_REF_MM for o in (cycling, controlled))
-            and all(o.operating_point["c_H2O"] == high.operating_point["c_H2O"]
+            and all(o.operating_point["c_H2O"] == high["c_H2O"]
                     for o in (cycling, controlled))):
         raise ValueError("inapplicable DG pulse bound")
 
     def denominator(z):
+        loss = ratio * (1 / (wet_min * (1 + k * z)) - 1 - her_min)
         return (1 + h * z) * (ethanol / (upper * (1 + k * z)) - (ethanol - 1) * (1 + loss))
 
     # The rational term (1+h*z)/(1+k*z) is concave for h>k; its affine
     # correction preserves concavity. A lower bound occurs at an endpoint.
+    if ethanol / upper <= (ethanol - 1) * ratio / wet_min:
+        raise ValueError("concavity condition failed")
     minimum = min(denominator(F(0)), denominator(z_max))
     if minimum <= 0:
         raise ValueError("nonpositive denominator bound")
     ceiling = 1 / minimum + DELTA["FE"].upper
-    return dict(upper_with_delta=str(ceiling), inconsistent=ceiling < high.measured_interval.lower)
-
-
-def discrepancy_sensitivity(report):
-    def adjusted(e):
-        u = e.operating_point
-        fe = e.intervals["FE"] + DELTA["FE"]
-        voltage = e.intervals["V_cell"] + DELTA["V_cell"]
-        rate = fe * (u["j_on"] * u["t_on"] / (u["t_on"] + u["t_rest"]) * F(10**6, 289455))
-        return fe, voltage, rate
-
-    baseline = adjusted(report.baseline_eval)[2].upper
-    candidates = []
-    for e in report.dominating_candidates:
-        fe, voltage, rate = adjusted(e)
-        if fe.lower >= F(1, 2) and voltage.upper <= F("4.5") and rate.lower > baseline:
-            candidates.append(dict(point={k: str(v) for k, v in e.operating_point.items()},
-                                   baseline_best=str(baseline), worst_rate=str(rate.lower),
-                                   worst_FE=str(fe.lower), max_V=str(voltage.upper)))
-    return sorted(candidates, key=lambda row: F(row["worst_rate"]), reverse=True)
+    return dict(upper_with_delta=str(ceiling), inconsistent=ceiling < F(".58"),
+                scope="cross-structure extrapolation only, assuming matched water")
 
 
 def run(out, *, live_openalex=False, formalchem_root=None):
@@ -222,18 +241,17 @@ def run(out, *, live_openalex=False, formalchem_root=None):
 
     model = build_model()
     training, holdout = observations()
-    bound = high_current_bound(model, training, holdout)
-    high_fe = I(0, F(bound["upper_with_delta"]) - DELTA["FE"].upper)
-    result = run_v2_pipeline(model, training, holdout_prediction_bounds={"high_FE": high_fe}, discrepancy_delta=DELTA, holdout_observations=holdout,
+    bound = high_current_bound(model, training)
+    result = run_v2_pipeline(model, training, external_references=external_references(),
+        discrepancy_delta=DELTA, holdout_observations=holdout,
         candidate_points=grid(), baseline_point=point(), objective_name="r_NH3", failure_observable="FE",
-        failure_threshold=F(2, 5), extra_min_bounds={"FE": F(1, 2)}, out_dir=out, budget=InversionBudget(max_leaves=2048),
+        failure_threshold=F(2, 5), extra_min_bounds={"FE": F(1, 2)}, out_dir=out, budget=InversionBudget(max_leaves=4096),
         oed_models=tuple(hypotheses(model)), oed_observable="FE", formalchem_root=formalchem_root)
     if "lab" in result:
-        diagnostics = dict(high_FE=bound,
-                           discrepancy_adjusted=discrepancy_sensitivity(result["optimization"]))
+        diagnostics = dict(high_FE=bound)
         result["diagnostics"] = diagnostics
         (Path(out) / "diagnostics.json").write_text(json.dumps(diagnostics, indent=2))
-        result["roundtrip"] = lab_roundtrip(model, result["lab"]["system_ref"], live_openalex)
+        result["roundtrip"] = lab_roundtrip(model, result, live_openalex)
         (Path(out) / "roundtrip.json").write_text(json.dumps(result["roundtrip"], indent=2))
     return result
 
@@ -246,19 +264,23 @@ from formalchemlab.assumptions import AssumptionLedger
 from formalchemlab.bridge.formalchemgen_sidecar import (
     read_system_ref_v2, reconcile_system_ref_with_protocol, emit_discovery_feedback)
 from formalchemlab.bridge.pair_evidence import collect_pair_evidence_openalex
-from formalchemlab.contracts import sha256_anchor
+from formalchemlab.contracts import sha256_anchor, validate_contract
 from formalchemlab.engines.protocols import electrochem_cell as ec
 
 request = json.loads(Path("request.json").read_text())
 ref, counter = (read_system_ref_v2(request[k]) for k in ("ref", "counter"))
+for record in request["records"]:
+    validate_contract(record, system_id="li-nrr")
+settings = request["settings"]
+current, duration = settings["current_density_A_cm2"], settings["t_on"]
 steps = [ec.electrolyte_dosing("1"), ec.electrode_conditioning("60"),
-         ec.chronopotentiometry("0.006", "60"), ec.safe_cell_shutdown()]
+         ec.chronopotentiometry(current, duration), ec.safe_cell_shutdown()]
 def protocol(salt):
     return ec.compile_protocol(steps, system_id="li-nrr", spec_id="cell", cert_id="static",
         contract_id=salt, provenance_tier="simulated_benchmark", domain_profile="li_nrr",
-        operating_setpoints=dict(current_density_A_cm2="0.006", temperature_K="298",
+        operating_setpoints=dict(current_density_A_cm2=current, temperature_K=settings["T"],
                                  feed_electrolyte=salt + "/DG"),
-        cell_voltage_V=("3.65", "4.35"), voltage_ceiling_V="4.5", horizon_s=60, dwell_s=1,
+        cell_voltage_V=settings["voltage"], voltage_ceiling_V="4.5", horizon_s=duration, dwell_s=1,
         feed_material_ids=[salt, "DG"], electrode_material_ids=["PtAu_HOR", "SSC"],
         max_transmembrane_dp_bar="1/25")[2]
 
@@ -294,13 +316,34 @@ ledger = AssumptionLedger(dict(schema="assumption_ledger@2", ledger_id="simulate
     operating_windows=[], hypotheses=[], delta_bound=packet["delta_bound"]))
 packet["assumption_ledger_ref"] = ledger.reference
 packet = json.loads(emit_discovery_feedback(packet, ledger))
-Path("response.json").write_text(json.dumps(dict(actual=actual, counterfactual=review, feedback=packet)))
+Path("response.json").write_text(json.dumps(dict(actual=actual, counterfactual=review, feedback=packet,
+                                               records=request["records"], settings=settings)))
 """
 
 
-def lab_roundtrip(model, ref, live=False):
+def lab_roundtrip(model, result, live=False):
     from formalchemgen.lab_bridge import export_system_ref_v2, ingest_discovery_feedback_v2
 
+    from formalchemgen.lab_bridge import export_experiment_observation_v2, import_experiment_observation_v2
+
+    ref = result["lab"]["system_ref"]
+    report = result["optimization"]
+    best = next(iter(report.dominating_candidates), next((e for e in report.evaluations if e.admissible), None))
+    if best is None:
+        return dict(status="not_run", reason="no admissible candidate for Lab protocol")
+    u, voltage = best.operating_point, best.intervals["V_cell"]
+    settings = dict(current_density_A_cm2=str(u["j_on"] / 1000), t_on=str(u["t_on"]), T=str(u["T"]),
+                    voltage=[str(voltage.lower), str(voltage.upper)])
+    simulated = []
+    params = {k: v.mid for k, v in result["feasible_set"].inner[0].items()}
+    for i, row in enumerate(result["next_calibration_experiments"]):
+        point = row["operating_point"]
+        value = model.observable("FE").evaluate_point(params, point)
+        simulated.append(Observation(f"simulation-{i}", "FE", point, I(value, value), "1",
+            "simulated_benchmark", "hard_bound", None, "unpublished simulation", "generated",
+            row["purpose"], evidence_tier="simulated_benchmark", conditions_meta=META))
+    records = [export_experiment_observation_v2(o, model, system_id="li-nrr",
+               provenance_tier="simulated_benchmark") for o in simulated]
     root = Path(os.environ.get("FORMALCHEMLAB_ROOT", Path(__file__).resolve().parents[3] / "FormalChemLab"))
     python = Path(os.environ.get("FORMALCHEMLAB_PYTHON", root / ".venv/bin/python")).absolute()
     if not python.is_file():
@@ -310,10 +353,15 @@ def lab_roundtrip(model, ref, live=False):
     other = export_system_ref_v2(counter, cert_result=None, screen_status="unknown")
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory)
-        (path / "request.json").write_text(json.dumps(dict(ref=ref, counter=other, live=live)))
+        (path / "request.json").write_text(json.dumps(dict(ref=ref, counter=other, live=live,
+                                                          settings=settings, records=records)))
         subprocess.run([python, "-B", "-c", _LAB], cwd=path, timeout=90, check=True,
                        env=dict(os.environ, PYTHONPATH=str(root.resolve() / "src")))
         response = json.loads((path / "response.json").read_text())
+    imported = tuple(import_experiment_observation_v2(r, conditions_meta=META) for r in response["records"])
+    if imported != tuple(simulated):
+        raise ValueError("observation round-trip mismatch")
+    result["imported_observations"] = imported
     ingestion = ingest_discovery_feedback_v2(response["feedback"], system_ref=other)
     return dict(status="ok", live=live, ingestion=ingestion, **response)
 
@@ -331,20 +379,27 @@ def summary(result):
     diagnostics = result["diagnostics"]
     output.update(high_FE_ceiling=float(F(diagnostics["high_FE"]["upper_with_delta"])),
                   high_FE_inconsistent=diagnostics["high_FE"]["inconsistent"],
-                  discrepancy_adjusted=[{k: (v if k == "point" else float(F(v))) for k, v in row.items()}
-                                        for row in diagnostics["discrepancy_adjusted"]],
+                  evidence_stage=result["evidence_stage"], recommendation_status=result["recommendation_status"],
+                  recommended_operating_point=result["recommended_operating_point"],
+                  calibration=[dict(purpose=e["purpose"], point={k: str(v) for k, v in e["operating_point"].items()})
+                               for e in result["next_calibration_experiments"]],
+                  external_comparisons=[r.to_canonical_dict() for r in report.external_comparisons],
+                  protocol=lab.get("settings"), simulated_records=len(lab.get("records", [])),
+                  theta_w=s.outer_hull[WATER].to_canonical_dict(), baseline_safe=report.baseline_eval.admissible,
                   holdout={r.observation_id: [float(r.predicted_interval.lower),
                   float(r.predicted_interval.upper), r.consistent] for r in result["holdout"]},
                   baseline_best=float(report.baseline_eval.objective_interval.upper),
                   winners=len(report.dominating_candidates), kinetic=len(report.kinetic_failure_controls),
                   hardware=len(report.hardware_infeasible_controls), oed_gap=float(oed.max_gap),
-                  oed_point={k: str(v) for k, v in oed.recommended_point.items()},
+                  oed_point={k: str(v) for k, v in (oed.recommended_point or {}).items()},
                   lean=cert.cert_status, axioms=cert.axioms_by_theorem, lint=cert.lint_warnings,
-                  lab=lab["status"], blocked=lab.get("ingestion", {}).get("has_blocking_falsification"))
+                  lab=lab["status"], blocked=lab.get("ingestion", {}).get("has_blocking_falsification"),
+                  pair_status=next((e["status"] for e in lab.get("ingestion", {}).get("incompatibility_evidence", [])
+                                    if e["pair_id"] == "LiNTf2::PtAu_HOR"), None))
     if best:
         output.update(worst_rate_nmol=float(best.objective_interval.lower),
                       worst_FE=float(best.intervals["FE"].lower), max_V=float(best.intervals["V_cell"].upper),
-                      recommended={k: str(v) for k, v in best.operating_point.items()})
+                      diagnostic_point={k: str(v) for k, v in best.operating_point.items()})
     return output
 
 

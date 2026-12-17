@@ -76,6 +76,14 @@ class ObservableSpec(CanonicalMixin):
     monotonic_signs: Mapping[str, int] | None = None
     contract_box: Callable | None = None
     equation: str = ""
+    discrepancy_propagation: Callable[[Mapping[str, RatInterval], Mapping[str, RatInterval],
+                                       Mapping[str, Fraction]], RatInterval] | None = None
+
+    def predict(self, model_intervals, delta, point):
+        if self.discrepancy_propagation is not None:
+            return self.discrepancy_propagation(model_intervals, delta, point)
+        value = model_intervals[self.name]
+        return value + delta[self.name] if self.name in delta else value
 
     def __post_init__(self):
         if self.monotonic_signs is not None:
@@ -163,8 +171,25 @@ class Observation(CanonicalMixin):
     dataset_doi: str
     dataset_license: str
     source: str
+    batch_id: str = ""
+    evidence_tier: str = "literature"
+    evidence_strength: str = "single_trace"
+    blank_verified: bool = False
+    duration_s: Fraction | None = None
+    conditions_meta: Mapping[str, str] = ()
 
     def __post_init__(self):
         object.__setattr__(self, "operating_point", exact_point(self.operating_point))
         if self.coverage_factor is not None:
             object.__setattr__(self, "coverage_factor", to_fraction(self.coverage_factor))
+        if self.evidence_tier not in ("literature", "wet_lab_local", "simulated_benchmark"):
+            raise ValueError("invalid evidence tier")
+        if self.evidence_strength not in ("replicate_measured", "descriptive_spread", "single_trace"):
+            raise ValueError("invalid evidence strength")
+        if type(self.blank_verified) is not bool or not isinstance(self.batch_id, str):
+            raise ValueError("invalid batch or blank metadata")
+        if self.duration_s is not None:
+            object.__setattr__(self, "duration_s", to_fraction(self.duration_s))
+        object.__setattr__(self, "conditions_meta", items_view(self.conditions_meta))
+        if not all(isinstance(v, str) and v.strip() for v in self.conditions_meta.values()):
+            raise ValueError("use explicit unknown for missing conditions")
