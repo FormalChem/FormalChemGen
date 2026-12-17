@@ -23,7 +23,7 @@ The complete `v1.2.0` codebase remains permanently preserved in git history on `
 
 ## 2. Layered Acyclic Module Inventory
 
-`formalchemgen/` comprises **5 non-upward acyclic layers and 15 modules (2,441 lines)**:
+`formalchemgen/` comprises **5 non-upward acyclic layers and 15 modules (2,445 lines)**:
 
 | Layer | Module | Lines | Responsibility |
 | --- | --- | ---: | --- |
@@ -39,13 +39,15 @@ The complete `v1.2.0` codebase remains permanently preserved in git history on `
 | 3 | `formalchemgen/cert.py` | 320 | Lean `v4.36.0` `Statement`/`Proof` synthesis, lexical guard, `CollectAxioms` audit, Mathlib linter check, and hash-locked `verify_certificate` |
 | 3 | `formalchemgen/lab_bridge.py` | 580 | `FormalChemLab` JSON contract validation and bidirectional codecs (`system_ref@2` 16-key extended format, `experiment_observation@2`, `discovery_feedback@2`, `model_discrepancy_cert@1`, `observable_observation@1`, `parameter_interval@1`, `discrimination_task@1`, `discrimination_result@1`), v2 exporters/importers, and `ingest_discovery_feedback_v2` |
 | 4 | `formalchemgen/workflow.py` | 105 | End-to-end `run_v2_pipeline` orchestrating condition audit, inversion, holdout validation, 4-stage evidence qualification, discrepancy-propagated optimization, optional OED, Lean certification, and Lab JSON emission |
-| 4 | `formalchemgen/cli.py` | 33 | CLI entry points: `doctor`, `demo-nature2024`, `validate-lab-contract` |
+| 4 | `formalchemgen/cli.py` | 37 | CLI entry points: `doctor`, `demo-nature2024`, `demo-co2rr2021`, `validate-lab-contract` |
 | 4 | `formalchemgen/__main__.py` | 4 | `python -m formalchemgen` dispatcher |
 | 4 | `formalchemgen/__init__.py` | 4 | Package version facade (`__version__`) |
 
 Verification and example artifacts:
 - `benchmarks/v2_core_benchmark.py` (237 lines): deterministic end-to-end verification suite covering P1–P3 invariants, Lean certification, and process-isolated `FormalChemLab` round-trip.
+- `benchmarks/v2_co2rr_benchmark.py` (99 lines): cross-domain CO₂RR verification suite covering non-monotone volcano inversion, 3 same-electrode holdouts, salt-solubility and cross-cathode counterfactuals, Lean 4 CO₂RR stoichiometry, and `FormalChemLab` round-trip.
 - `examples/nature2024_li_nrr_v2/run_case.py` (418 lines): continuous-flow Li-NRR two-stage case (Li, S. et al., *Nature* 629, 92–97, 2024, `10.1038/s41586-024-07276-5`) with external ceiling comparisons, simulated `experiment_observation@2` calibration round-trip, dynamic candidate protocol reconciliation, and optional `--live-openalex` pair-evidence query.
+- `examples/xu2021_co2rr_v2/run_case.py` (367 lines): pulsed anti-salt-precipitation CO₂RR MEA case (Xu, Y. et al., *ACS Energy Lett.* 6, 809–815, 2021, `10.1021/acsenergylett.0c02401`) with Huang 2021 / She 2024 external ceilings, paired same-`θ` increment diagnostic, and `FormalChemLab` round-trip.
 
 ---
 

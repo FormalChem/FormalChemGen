@@ -40,7 +40,7 @@ Maintainers and external contributors—including workflows using AI assistance�
 
 ## 3. Module Stability Tiers (`v2.0.0`)
 
-The package is organized as **5 acyclic layers and 15 modules (2,441 lines)**. Every internal import flows non-upward across the layers (downward or acyclic within a layer); the dependency graph is strictly acyclic. Repository components are classified into three stability tiers:
+The package is organized as **5 acyclic layers and 15 modules (2,445 lines)**. Every internal import flows non-upward across the layers (downward or acyclic within a layer); the dependency graph is strictly acyclic. Repository components are classified into three stability tiers:
 
 | Layer | Modules | Tier |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ Changes to Tier A interfaces require backward compatibility or an explicit versi
 
 ### Tier B — Workflows, CLI, Benchmarks & Reference Cases
 - End-to-end pipeline orchestration and CLI (`formalchemgen/workflow.py`, `formalchemgen/cli.py`, `formalchemgen/__main__.py`, `formalchemgen/__init__.py`).
-- Reference verification suite and worked domain case (`benchmarks/v2_core_benchmark.py`, `examples/nature2024_li_nrr_v2/run_case.py`).
+- Reference verification suites and worked domain cases (`benchmarks/v2_core_benchmark.py`, `benchmarks/v2_co2rr_benchmark.py`, `examples/nature2024_li_nrr_v2/run_case.py`, `examples/xu2021_co2rr_v2/run_case.py`).
 
 Promotion of new solvers, domain cases, or workflow extensions into Tier B requires passing all four review rubrics in [`review/rubrics/`](review/rubrics/README.md) and deterministic benchmark verification.
 

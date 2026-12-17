@@ -13,4 +13,4 @@ dependencies = ["z3-solver>=5.0"]
 formalchemgen = "formalchemgen.cli:main"
 
 [tool.setuptools]
-packages = ["formalchemgen", "examples.nature2024_li_nrr_v2"]
+packages = ["formalchemgen", "examples.nature2024_li_nrr_v2", "examples.xu2021_co2rr_v2"]

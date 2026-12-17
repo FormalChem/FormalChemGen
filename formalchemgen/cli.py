@@ -11,10 +11,11 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="formalchemgen")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("doctor").add_argument("--formalchem-root")
-    demo = commands.add_parser("demo-nature2024")
-    demo.add_argument("--out", type=Path, default=Path("outputs/nature2024"))
-    demo.add_argument("--live-openalex", action="store_true")
-    demo.add_argument("--formalchem-root")
+    for name in ("nature2024", "co2rr2021"):
+        demo = commands.add_parser("demo-" + name)
+        demo.add_argument("--out", type=Path, default=Path("outputs") / name)
+        demo.add_argument("--live-openalex", action="store_true")
+        demo.add_argument("--formalchem-root")
     commands.add_parser("validate-lab-contract").add_argument("path", type=Path)
     args = parser.parse_args(argv)
     if args.command == "doctor":
@@ -26,7 +27,10 @@ def main(argv=None):
         validate_lab_contract(record)
         print(record["schema"], "valid")
     else:
-        from examples.nature2024_li_nrr_v2.run_case import run, summary
+        if args.command == "demo-co2rr2021":
+            from examples.xu2021_co2rr_v2.run_case import run, summary
+        else:
+            from examples.nature2024_li_nrr_v2.run_case import run, summary
         result = run(args.out, live_openalex=args.live_openalex, formalchem_root=args.formalchem_root)
         print(json.dumps(summary(result), indent=2))
         return int("certificate" not in result)
