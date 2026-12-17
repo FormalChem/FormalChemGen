@@ -85,9 +85,9 @@ def propose_local_calibration_plan(report, *, audit_report, oed_result=None, max
     contrasts = [e.operating_point for e in report.evaluations if e.admissible
                  and sum(e.operating_point[k] != v for k, v in base.items()) == 1]
     if report.baseline_eval.admissible:
-        add(base, "Replicate baseline with EIS/HFR and blank control")
+        add(base, "Replicate baseline with calibration check and blank control")
     elif contrasts:
-        add(contrasts.pop(0), "Safe single-factor baseline variant with EIS/HFR and blank control")
+        add(contrasts.pop(0), "Safe single-factor baseline variant with calibration check and blank control")
     if report.kinetic_failure_controls:
         add(report.kinetic_failure_controls[0].operating_point, "Hardware-safe kinetic failure control")
     if oed_result and oed_result.discriminating and any(
