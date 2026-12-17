@@ -13,7 +13,8 @@ from .optimize import design_discriminating_experiment, optimize_operating_windo
 def run_v2_pipeline(model, observations, *, discrepancy_delta, candidate_points, baseline_point,
                     objective_name, failure_observable, failure_threshold, out_dir, holdout_observations=(),
                     extra_min_bounds=None, budget=InversionBudget(), oed_models=None, oed_observable=None,
-                    formalchem_root=None, timeout=180, holdout_prediction_bounds=None, external_references=()):
+                    formalchem_root=None, timeout=180, holdout_prediction_bounds=None, external_references=(),
+                    dominance_mode="uncoupled", paired_refinement_budget=512):
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     training, holdout = tuple(observations), tuple(holdout_observations)
@@ -51,7 +52,8 @@ def run_v2_pipeline(model, observations, *, discrepancy_delta, candidate_points,
     report = optimize_operating_window(model, feasible, points, baseline_point=baseline_point,
         objective_name=objective_name, failure_observable=failure_observable,
         failure_threshold=failure_threshold, extra_min_bounds=extra_min_bounds,
-        external_references=audit.external_references)
+        external_references=audit.external_references, dominance_mode=dominance_mode,
+        paired_refinement_budget=paired_refinement_budget)
     oed = None
     lab = {}
     if oed_models is not None:

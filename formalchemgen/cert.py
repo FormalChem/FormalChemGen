@@ -222,8 +222,13 @@ def _claims(model, report, oed):
             bounds.append(f"{lhs} ≤ {_q(c.rhs)}")
         claims["hardware_bounds_satisfied"] = " ∧\n    ".join(bounds) or "True"
     if report.dominating_candidates:
-        claims["robust_dominance_certified"] = (
-            f"{_q(best.objective_interval.lower)} > {_q(report.baseline_eval.objective_interval.upper)}")
+        if report.dominance_mode == "paired":
+            if best.paired_gain_interval is None or best.paired_gain_interval.lower <= 0:
+                raise ValueError("missing positive paired gain for paired dominance certificate")
+            claims["paired_dominance_certified"] = f"{_q(best.paired_gain_interval.lower)} > {_q(0)}"
+        else:
+            claims["robust_dominance_certified"] = (
+                f"{_q(best.objective_interval.lower)} > {_q(report.baseline_eval.objective_interval.upper)}")
     if report.kinetic_failure_controls:
         upper = report.kinetic_failure_controls[0].intervals[report.failure_observable].upper
         claims["failure_control_certified"] = f"{_q(upper)} < {_q(report.failure_threshold)}"
