@@ -154,9 +154,10 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e .
-      - name: Run doctor and v2 core benchmark
+      - name: Run doctor and v2 core and CO2RR benchmarks
         env:
           CHEMLIB_ROOT: ${{ github.workspace }}/_deps/chemlib
         run: |
           formalchemgen doctor
           python -B benchmarks/v2_core_benchmark.py
+          python -B benchmarks/v2_co2rr_benchmark.py
