@@ -152,12 +152,15 @@ jobs:
           lake build Chemlib Chemlib.Foundations.Stoichiometry Mathlib.Tactic.NormNum
       - name: Install FormalChemGen
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -e .
-      - name: Run doctor and v2 core and CO2RR benchmarks
+          python -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install -e .
+      - name: Run doctor and v2 benchmarks
         env:
           CHEMLIB_ROOT: ${{ github.workspace }}/_deps/chemlib
+          PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          formalchemgen doctor
-          python -B benchmarks/v2_core_benchmark.py
-          python -B benchmarks/v2_co2rr_benchmark.py
+          .venv/bin/formalchemgen doctor
+          .venv/bin/python benchmarks/v2_core_benchmark.py
+          .venv/bin/python benchmarks/v2_co2rr_benchmark.py
+          .venv/bin/python benchmarks/v2_thermal_meoh_benchmark.py
