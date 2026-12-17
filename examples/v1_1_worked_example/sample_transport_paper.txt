@@ -1,9 +1,0 @@
-Transport fixture | dilute solute, steady state, spherical absorber
-
-Stokes–Einstein diffusion in a Newtonian solvent gives D = k_B T / (6 pi eta a) for solute radius a.
-A uniform membrane of area A and thickness L has conductance G_f = D A / L for unit partition coefficient.
-The Smoluchowski limit for a perfectly absorbing sphere of radius R gives G_d = 4 pi D R.
-For a finite surface reaction velocity k_s, Collins–Kimball gives 1/G_p = 1/G_d + 1/(4 pi R^2 k_s).
-At steady state the membrane and particle carry the same flux, J = G_f (C_feed - C_i) = G_p C_i.
-In normalized units C_feed = 6, G_f = 2, G_d = 4 and the surface conductance is 4.
-The finite-rate benchmark has interface concentration C_i = 3 and uptake J = 6.

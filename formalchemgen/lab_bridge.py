@@ -1,6 +1,7 @@
 """FormalChemLab contract validation, interval discrimination and empirical feedback."""
 from __future__ import annotations
 
+from fractions import Fraction
 import hashlib
 import json
 import math
@@ -9,10 +10,10 @@ import tempfile
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
-from .canonical import check_lean_ident
+from .canonical import PACKAGE_VERSION, check_lean_ident
+from .model import Observation
 from .intervals import RatInterval, format_rat, parse_rat
-from .ir import (STATUS_CERT_VERIFIED, ComposedSystem, DiscoveryRun, EmpiricalCandidateStatus,
-                 EmpiricalDiscoveryOverlay, IntervalPrediction, SystemRef)
+STATUS_CERT_VERIFIED = "certificate_verified"
 
 def _matches(pattern):
     return lambda value: isinstance(value, str) and re.fullmatch(pattern, value) is not None
@@ -131,7 +132,8 @@ def _validate_extension(record):
         raise ValueError("expected a list of barriers")
     for row in record["barrier_requirements"]:
         _exact_keys(row, ("constraint_id", "terms", "rhs"))
-        if not _strings([row["constraint_id"]]) or not _RATIONAL(row["rhs"]) or not isinstance(row["terms"], list):
+        if (not _strings([row["constraint_id"]]) or not _RATIONAL(row["rhs"])
+                or not isinstance(row["terms"], list) or len(row["terms"]) < 2):
             raise ValueError("invalid barrier")
         seen = set()
         for term in row["terms"]:
@@ -144,8 +146,11 @@ def _validate_extension(record):
 def validate_lab_contract(record: dict, *, domain_validator=None) -> None:
     """Validate without normalizing external rational strings. An optional validator(record) may raise or return False."""
     schema = record.get("schema") if isinstance(record, dict) else None
-    if schema == "discovery_feedback@2":
-        _feedback_rows(record)
+    if schema in ("discovery_feedback@2", "experiment_observation@2"):
+        if schema == "experiment_observation@2":
+            _validate_experiment(record)
+        else:
+            _feedback_rows(record)
         if domain_validator is not None and domain_validator(record) is False:
             raise ValueError("domain validator rejected the record")
         return
@@ -219,73 +224,6 @@ def evaluate_empirical_verdict(envelope: RatInterval, observations: Sequence[dic
             verdict = "inconsistent_at_coverage"
     return verdict
 
-def _fallback_strings(rows):
-    if isinstance(rows, (str, bytes, Mapping)):
-        raise ValueError("expected a sequence of fallbacks")
-    result = []
-    for row in rows:
-        if isinstance(row, str):
-            result.append(row)
-        elif (isinstance(row, (list, tuple)) and len(row) == 3 and _strings(list(row[:2]))
-              and type(row[2]) in (int, float, str) and math.isfinite(float(row[2]))):
-            result.append(f"{row[0]} ({row[1]}) = {row[2]}")
-        else:
-            raise ValueError("invalid default fallback")
-    return result
-
-
-def _extension(system, cert_status, default_fallbacks, unmodeled_gaps, material_ids):
-    if isinstance(material_ids, (str, bytes, Mapping)) or isinstance(unmodeled_gaps, (str, bytes, Mapping)):
-        raise ValueError("expected sequences of materials and gaps")
-    ids = list(material_ids) if material_ids is not None else [s.name for s in system.species]
-    if not all(map(_MATERIAL, ids)):
-        raise ValueError("invalid material ID")
-    compartments = {p.carrier.partition("@")[2] for _, m in system.nodes
-                    for p in (*m.inputs, *m.outputs) if "@" in p.carrier}
-    barriers, assumptions = [], []
-
-    def rational(value):
-        return f"{value.numerator}/{value.denominator}"
-
-    def collect(node, constraints, *, is_barrier_node=False):
-        for c in constraints:
-            label = c.constraint_id if node is None else f"{node}:{c.constraint_id}"
-            if c.kind == "theorem_assumption":
-                assumptions.append(f"{label}: {c.description}" if c.description else label)
-            elif c.kind == "affine_le" and len(c.terms) >= 2 and (is_barrier_node or node is None):
-                barriers.append(dict(constraint_id=label, terms=[[k, rational(w)] for k, w in c.terms],
-                                     rhs=rational(c.rhs)))
-    collect(None, system.system_constraints)
-    for node, morphism in system.nodes:
-        node_comps = {p.carrier.partition("@")[2] for p in (*morphism.inputs, *morphism.outputs) if "@" in p.carrier}
-        collect(node, morphism.constraints, is_barrier_node=len(node_comps) >= 2)
-    discharge = dict(lean_assumptions=assumptions,
-                     literature_conditions=[f"{k}: {v}" for k, v in system.literature_conditions],
-                     default_fallbacks=_fallback_strings(default_fallbacks),
-                     dropped_declarations=[f"{k}: {v} ({why})" for k, v, why in system.dropped_declarations],
-                     unmodeled_gaps=list(unmodeled_gaps))
-    return dict(material_ids=sorted(set(ids)), compartments=sorted(compartments),
-                barrier_requirements=barriers, assumption_discharge=discharge,
-                claim_scope=_claim(cert_status, discharge))
-
-
-def export_system_ref(ref: SystemRef, *, system: ComposedSystem | None = None, default_fallbacks=(),
-                      unmodeled_gaps=(), material_ids=None, domain_validator=None) -> dict:
-    from . import __version__
-    record = {k: getattr(ref, k) for k in ("system_sha256", "spec_sha256", "name", "domain_tag",
-                                            "module_prefix", "screen_status", "cert_status")}
-    record.update(schema="system_ref@2", system_ref_id="fcg:" + ref.system_sha256,
-                  producer_version=ref.producer_version or __version__,
-                  required_theorems=[name for name, _ in ref.required_theorems])
-    if system is not None:
-        if system.canonical_sha256() != ref.system_sha256:
-            raise ValueError("system does not match reference")
-        record.update(_extension(system, ref.cert_status, default_fallbacks, unmodeled_gaps, material_ids))
-    elif default_fallbacks or unmodeled_gaps or material_ids is not None:
-        raise ValueError("assumption discharge requires the referenced system")
-    validate_lab_contract(record, domain_validator=domain_validator)
-    return record
-
 def _ref_fields(ref):
     if ref["schema"] == "mechanism_ref@1":
         return ref["mechanism_ref_id"], ref["graph_sha256"], ref["family"]
@@ -321,116 +259,6 @@ def _encode_domain(domain):
     return {k: dict(v) if isinstance(v, Mapping) else dict(lower=format_rat(v[0]), upper=format_rat(v[1]), unit=v[2])
             for k, v in domain.items()}
 
-def export_model_discrepancy_cert(system_ref, parameter_intervals, observations, prediction: IntervalPrediction, *,
-                                  cert_id, operating_domain, discrepancy=None, checker_backend="python_interval",
-                                  lean_certificate_path=None, proof_status="not_run", domain_validator=None):
-    ref = export_system_ref(system_ref) if isinstance(system_ref, SystemRef) else system_ref
-    if proof_status == "verified" and (not lean_certificate_path or Path(lean_certificate_path).suffix != ".lean"
-                                       or not Path(lean_certificate_path).is_file()):
-        raise ValueError("verified requires a Lean certificate file")
-    for obs in observations:
-        if (obs["quantity"], obs["unit"]) != (prediction.observable_quantity, prediction.observable_unit):
-            raise ValueError("observation quantity or unit mismatch")
-    if discrepancy and any(getattr(discrepancy, k) != getattr(prediction, k) for k in
-                           ("delta_space", "delta_semantics", "delta_bound", "observable_unit", "observable_quantity")):
-        raise ValueError("discrepancy differs from prediction")
-    domain = _encode_domain(operating_domain)
-    for key, bounds in prediction.operating_condition:
-        if key not in domain or not bounds.contains(_interval(domain[key])):
-            raise ValueError("certificate domain exceeds prediction")
-    envelope = RatInterval(prediction.total_lower, prediction.total_upper)
-    cert = dict(schema="model_discrepancy_cert@1", cert_id=cert_id, mechanism_ref_id=_ref_fields(ref)[0],
-                input_digests=_input_digests(ref, parameter_intervals, observations), domain=domain,
-                observation_ids=[o["observation_id"] for o in observations], delta_bound=format_rat(prediction.delta_bound),
-                delta_space=prediction.delta_space, delta_semantics=prediction.delta_semantics,
-                envelope_L=format_rat(envelope.lower), envelope_H=format_rat(envelope.upper), checker_backend=checker_backend,
-                lean_certificate_path=str(lean_certificate_path) if lean_certificate_path else None, proof_status=proof_status or "not_run",
-                empirical_verdict=evaluate_empirical_verdict(envelope, observations))
-    cert.update({k: format_rat(v) if (v := getattr(discrepancy, k, None)) is not None else None for k in _VECTOR_FIELDS})
-    validate_lab_bundle(ref, parameter_intervals, observations, cert, domain_validator=domain_validator)
-    return cert
-
-def export_competing_ensemble(candidates: Sequence[SystemRef], *, condition_domain, condition_grid,
-                              predictions_by_system, criterion="max_interval_separation", domain_validator=None):
-    refs = [export_system_ref(c, domain_validator=domain_validator) for c in candidates]
-    ids = [r["system_ref_id"] for r in refs]
-    domain = _encode_domain(condition_domain)
-    task = dict(schema="discrimination_task@1", candidate_ref_ids=ids, condition_domain=domain, criterion=criterion)
-    validate_lab_contract(task)
-    series = [predictions_by_system[c.system_sha256] for c in candidates]
-    if not condition_grid or any(len(row) != len(condition_grid) for row in series):
-        raise ValueError("expected one prediction for each candidate and grid condition")
-    separations, scores, witnesses = [], [], []
-    observable = series[0][0]
-    for point, row in zip(condition_grid, zip(*series, strict=True), strict=True):
-        coords = {k: v if isinstance(v, RatInterval) else RatInterval.from_point(v) for k, v in point.items()}
-        if coords.keys() != domain.keys():
-            raise ValueError("grid coordinates differ from domain")
-        witness = _encode_domain({k: (v.lower, v.upper, domain[k]["unit"]) for k, v in coords.items()})
-        _inside(witness, domain)
-        if any((p.observable_quantity, p.observable_unit) != (observable.observable_quantity, observable.observable_unit)
-               or dict(p.operating_condition) != coords for p in row):
-            raise ValueError("predictions refer to different observables or conditions")
-        intervals = [RatInterval(p.total_lower, p.total_upper) for p in row]
-        matrix = [[a.gap(b) for b in intervals] for a in intervals]
-        pairs = [gap for i, values in enumerate(matrix) for gap in values[i + 1:]]
-        scores.append((min((g for g in pairs if g), default=0), sum(pairs)))
-        separations.append(dict(pairwise_separation=[list(map(format_rat, values)) for values in matrix],
-                                min_nonzero_separation=format_rat(scores[-1][0]), total_separation=format_rat(scores[-1][1])))
-        witnesses.append(witness)
-    best = max(range(len(scores)), key=scores.__getitem__)
-    return dict(discrimination_task=task, ensemble=dict(candidates=refs, candidate_ref_ids=ids, condition_grid=witnesses,
-                predictions=[[p.to_canonical_dict() for p in row] for row in series], separations=separations,
-                recommended_grid_index=best, recommended_witness_condition=witnesses[best], degenerate_separation=not any(scores[best])))
-
-def apply_falsification_feedback(report: DiscoveryRun, *, discrimination_result, observations=(), discrepancy_certs=(),
-                                 system_refs=(), parameter_intervals_by_ref=None, domain_tag=None, domain_validator=None):
-    _expect(discrimination_result, "discrimination_result@1")
-    by_digest = {c.system_sha256: "fcg:" + c.system_sha256 for c in report.candidates}
-    refs, tags = {}, set()
-    for ref in system_refs:
-        ref = export_system_ref(ref) if isinstance(ref, SystemRef) else ref
-        validate_lab_contract(ref, domain_validator=domain_validator)
-        key, digest, tag = _ref_fields(ref)
-        if digest not in by_digest or key in refs or digest in {v[1] for v in refs.values()}:
-            raise ValueError("unknown or ambiguous system reference")
-        refs[key], by_digest[digest] = (ref, digest), key
-        tags.add(tag)
-    tags.update([domain_tag] if domain_tag else [])
-    if len(tags) != 1:
-        raise ValueError("feedback requires one common domain tag")
-    task = set(discrimination_result["candidate_ref_ids"])
-    if not task.issubset(by_digest.values()) or len(set(by_digest.values())) != len(by_digest):
-        raise ValueError("unknown or ambiguous candidate reference")
-    verdicts = {key: set() for key in by_digest.values()}
-    for obs in observations:
-        _expect(obs, "observable_observation@1", domain_validator)
-    if len({o["observation_id"] for o in observations}) != len(observations):
-        raise ValueError("duplicate observation")
-    for cert in discrepancy_certs:
-        _expect(cert, "model_discrepancy_cert@1")
-        key = cert["mechanism_ref_id"]
-        if key not in refs or key not in task:
-            raise ValueError("discrepancy certificate requires a matching task reference")
-        evidence = [o for o in observations if o["observation_id"] in cert["observation_ids"]]
-        validate_lab_bundle(refs[key][0], (parameter_intervals_by_ref or {}).get(key, ()), evidence, cert, domain_validator=domain_validator)
-        for obs in evidence:
-            _inside(obs["operating_conditions"], discrimination_result["condition_domain"])
-        verdicts[key].add(cert["empirical_verdict"])
-    priority = ("falsified_hard_bound", "inconsistent_at_coverage", "claimed_falsified_unverified", "consistent")
-    statuses = []
-    for c in report.candidates:
-        key = by_digest[c.system_sha256]
-        if key in discrimination_result["falsified_ref_ids"]:
-            verdicts[key].add("claimed_falsified_unverified")
-        status = next((v for v in priority if v in verdicts[key]), "not_evaluated")
-        statuses.append(EmpiricalCandidateStatus(key, status, c.cert_status))
-    groups = [tuple(s.system_ref_id for s in statuses if s.status in group) for group in
-              [(priority[0],), (priority[1],), (priority[2],), ("consistent", "not_evaluated")]]
-    return EmpiricalDiscoveryOverlay(tags.pop(), discrimination_result["schema"], discrimination_result["witness_conditions"],
-                                     statuses, *groups, certificates_untouched=True)
-
-
 _PROVENANCE = (
     "wet_lab", "real_experimental_time_series", "real_dft_benchmark", "real_curated_mechanism",
     "real_ab_initio_md", "real_xdl_protocol", "clean_room_rulebase_benchmark", "simulated_benchmark",
@@ -451,7 +279,7 @@ def _fields(obj, *, optional=None, **required):
     for key, value in obj.items():
         check = checks.get(key)
         if check is None or not (value in check if isinstance(check, tuple) else check(value)):
-            raise ValueError(f"invalid feedback field {key!r}")
+            raise ValueError(f"invalid contract field {key!r}")
     return True
 
 
@@ -556,7 +384,7 @@ def ingest_discovery_feedback_v2(feedback, *, system_ref=None, evidence_cache_pa
         feedback = json.loads(feedback, object_pairs_hook=_unique_object)
     rows = _feedback_rows(feedback)
     if system_ref is not None:
-        ref = export_system_ref(system_ref) if isinstance(system_ref, SystemRef) else system_ref
+        ref = system_ref
         _expect(ref, "system_ref@2")
         if (feedback["candidate_id"], feedback["candidate_revision"]) != (ref["system_ref_id"], ref["system_sha256"]):
             raise ValueError("feedback candidate or revision differs from system reference")
@@ -581,3 +409,172 @@ def ingest_discovery_feedback_v2(feedback, *, system_ref=None, evidence_cache_pa
                 falsified_mechanisms=feedback["falsified_mechanisms"],
                 non_identifiability_witnesses=feedback["non_identifiability_witnesses"],
                 runtime_breach_events=feedback["runtime_breach_events"])
+
+
+def _checked(record):
+    validate_lab_contract(record)
+    return record
+
+
+def export_system_ref_v2(model, *, cert_result, screen_status="pass", evidence_block=None):
+    def rational(x):
+        return f"{x.numerator}/{x.denominator}"
+
+    digest = model.canonical_sha256()
+    if cert_result is not None and cert_result.system_sha256 != digest:
+        raise ValueError("certificate belongs to another model")
+    status = cert_result.cert_status if cert_result else "not_run"
+    barriers = [dict(constraint_id=c.constraint_id, terms=[[k, rational(w)] for k, w in c.terms],
+                     rhs=rational(c.rhs)) for c in model.linear_constraints if c.is_barrier and len(c.terms) >= 2]
+    discharge = dict(lean_assumptions=[], **{k: list(getattr(model, k))
+                                           for k in ("literature_conditions", *_UNRESOLVED)})
+    if evidence_block:
+        discharge["unmodeled_gaps"].append(evidence_block)
+    return _checked(dict(schema="system_ref@2", system_ref_id="fcg:" + digest, system_sha256=digest,
+                         spec_sha256=model.spec_sha256(), domain_tag=model.domain_tag, name=model.name,
+                         module_prefix=cert_result.module_prefix if cert_result else "M" + digest[:12],
+                         required_theorems=list(cert_result.required_theorems) if cert_result else [],
+                         screen_status=screen_status, cert_status=status, producer_version=PACKAGE_VERSION,
+                         material_ids=sorted(set(model.material_ids)), compartments=sorted(set(model.compartments)),
+                         barrier_requirements=barriers, assumption_discharge=discharge,
+                         claim_scope=_claim(status, discharge)))
+
+
+def export_parameter_intervals_v2(system_ref, feasible_set, model):
+    _expect(system_ref, "system_ref@2")
+    if system_ref["system_sha256"] != model.canonical_sha256():
+        raise ValueError("parameter reference mismatch")
+    bounds = feasible_set.outer_hull
+    return [_checked(dict(schema="parameter_interval@1", mechanism_ref_id=system_ref["system_ref_id"],
+                          graph_sha256=system_ref["system_sha256"], parameter=p.name,
+                          lower=str(bounds[p.name].lower), upper=str(bounds[p.name].upper), unit=p.unit,
+                          basis="fitted", provenance=p.provenance + " / outer hull")) for p in model.parameters]
+
+
+def export_observations_v2(observations, model):
+    units = {v.name: v.unit for v in model.operating_vars}
+    result = []
+    for o in observations:
+        if o.unit != model.observable(o.observable_name).unit or o.operating_point.keys() != units.keys():
+            raise ValueError("observation model mismatch")
+        domain = _encode_domain({k: (x, x, units[k]) for k, x in o.operating_point.items()})
+        result.append(_checked(dict(schema="observable_observation@1", observation_id=o.observation_id,
+            quantity=o.observable_name, operating_conditions=domain, value_lower=str(o.measured_interval.lower),
+            value_upper=str(o.measured_interval.upper), unit=o.unit, uncertainty_type=o.uncertainty_type,
+            bound_interpretation=o.bound_interpretation, data_sha256=o.canonical_sha256(),
+            coverage_factor=None if o.coverage_factor is None else str(o.coverage_factor),
+            dataset_doi=o.dataset_doi, dataset_license=o.dataset_license, source=o.source)))
+    return result
+
+
+def export_model_discrepancy_cert_v2(system_ref, parameter_intervals, observations, *, cert_id,
+                                     operating_domain, prediction, discrepancy_delta):
+    envelope = prediction + discrepancy_delta
+    bound = max(abs(discrepancy_delta.lower), abs(discrepancy_delta.upper))
+    record = dict(schema="model_discrepancy_cert@1", cert_id=cert_id,
+                  mechanism_ref_id=system_ref["system_ref_id"], domain=_encode_domain(operating_domain),
+                  input_digests=_input_digests(system_ref, parameter_intervals, observations),
+                  observation_ids=[o["observation_id"] for o in observations], delta_bound=str(bound),
+                  delta_space="linear", delta_semantics="observable_residual",
+                  envelope_L=str(envelope.lower), envelope_H=str(envelope.upper),
+                  checker_backend="python_interval", lean_certificate_path=None, proof_status="not_run",
+                  empirical_verdict=evaluate_empirical_verdict(envelope, observations), **dict.fromkeys(_VECTOR_FIELDS))
+    validate_lab_bundle(system_ref, parameter_intervals, observations, record)
+    return record
+
+
+def export_discrimination_task_v2(refs, oed_result):
+    if not oed_result or not oed_result.discriminating or oed_result.max_gap <= 0:
+        raise ValueError("no discriminating experiment")
+    ids = []
+    for ref in refs:
+        _expect(ref, "system_ref@2")
+        ids.append(ref["system_ref_id"])
+    if tuple(ids) != oed_result.candidate_ref_ids:
+        raise ValueError("OED hypotheses differ from references")
+    domain = _encode_domain({k: (x, x, oed_result.units[k]) for k, x in oed_result.recommended_point.items()})
+    return _checked(dict(schema="discrimination_task@1", candidate_ref_ids=ids, condition_domain=domain,
+                         criterion="max_interval_separation"))
+
+
+def _fraction(value):
+    return Fraction(value["num"], value["den"])
+
+
+def _validate_experiment(record):
+    legacy = _FIELDS["observable_observation@1"]
+    _fields(record, schema=("experiment_observation@2",), system_id=_text, provenance_tier=_PROVENANCE,
+            observation_id=_text, quantity=_text, operating_conditions=lambda x: isinstance(x, dict),
+            value_lower=_exact_rational, value_upper=_exact_rational, unit=_text,
+            uncertainty_type=legacy["uncertainty_type"], bound_interpretation=legacy["bound_interpretation"],
+            coverage_factor=_nullable(_exact_rational), dataset_doi=_text, dataset_license=_text,
+            data_sha256=_DIGEST, source=_text, anomaly_preserved=lambda x: type(x) is bool,
+            evidence_strength=("replicate_measured", "descriptive_spread", "single_trace"),
+            optional=dict(migration_metadata=lambda x: isinstance(x, dict)))
+    if "migration_metadata" in record:
+        meta = record["migration_metadata"]
+        _fields(meta, migrated_from_v1_schema=_LEGACY, migrated_from_v1_sha256=_DIGEST,
+                source_benchmark_id=_nullable(_text), original_status=_nullable(_text),
+                original_provenance_tier=(None, *_PROVENANCE),
+                optional=dict(raw_rational_tokens=lambda x: isinstance(x, list)))
+        for token in meta.get("raw_rational_tokens", []):
+            _fields(token, path=_text, token=_text)
+    for key, limits in record["operating_conditions"].items():
+        if not isinstance(key, str) or "\n" in key:
+            raise ValueError("invalid operating coordinate")
+        _fields(limits, lower=_exact_rational, upper=_exact_rational, unit=_text)
+        RatInterval(_fraction(limits["lower"]), _fraction(limits["upper"]))
+    RatInterval(_fraction(record["value_lower"]), _fraction(record["value_upper"]))
+    factor = record["coverage_factor"]
+    if ((record["bound_interpretation"] == "hard_bound") != (factor is None)
+            or factor is not None and _fraction(factor) <= 0):
+        raise ValueError("invalid coverage factor")
+
+
+def _tier(provenance):
+    if provenance == "wet_lab":
+        return "wet_lab_local"
+    return "literature" if provenance.startswith("real_") else "simulated_benchmark"
+
+
+def export_experiment_observation_v2(obs, model, *, system_id, provenance_tier, anomaly_preserved=True):
+    def rational(x):
+        return dict(num=x.numerator, den=x.denominator)
+
+    if _tier(provenance_tier) != obs.evidence_tier:
+        raise ValueError("incompatible observation provenance")
+    units = {v.name: v.unit for v in model.operating_vars}
+    if obs.operating_point.keys() != units.keys() or model.observable(obs.observable_name).unit != obs.unit:
+        raise ValueError("observation model mismatch")
+    conditions = {k: dict(lower=rational(x), upper=rational(x), unit=units[k])
+                  for k, x in obs.operating_point.items()}
+    return _checked(dict(schema="experiment_observation@2", system_id=system_id, provenance_tier=provenance_tier,
+        observation_id=obs.observation_id, quantity=obs.observable_name, operating_conditions=conditions,
+        value_lower=rational(obs.measured_interval.lower), value_upper=rational(obs.measured_interval.upper),
+        unit=obs.unit, uncertainty_type=obs.uncertainty_type, bound_interpretation=obs.bound_interpretation,
+        coverage_factor=None if obs.coverage_factor is None else rational(obs.coverage_factor),
+        dataset_doi=obs.dataset_doi, dataset_license=obs.dataset_license, data_sha256=obs.canonical_sha256(),
+        source=obs.source, evidence_strength=obs.evidence_strength, anomaly_preserved=anomaly_preserved))
+
+
+def import_experiment_observation_v2(record, *, evidence_tier=None, batch_id="", blank_verified=False,
+                                     duration_s=None, conditions_meta=(), expected_data_sha256=None):
+    _expect(record, "experiment_observation@2")
+    if not record["anomaly_preserved"]:
+        raise ValueError("observations with dropped anomalies are rejected")
+    if expected_data_sha256 is not None and record["data_sha256"] != expected_data_sha256:
+        raise ValueError("observation data digest mismatch")
+    tier = _tier(record["provenance_tier"])
+    if evidence_tier is not None and evidence_tier != tier:
+        raise ValueError("incompatible observation provenance")
+    point = {}
+    for name, bounds in record["operating_conditions"].items():
+        if bounds["lower"] != bounds["upper"]:
+            raise ValueError("observation requires point operating conditions")
+        point[name] = _fraction(bounds["lower"])
+    factor = record["coverage_factor"]
+    return Observation(record["observation_id"], record["quantity"], point,
+        RatInterval(_fraction(record["value_lower"]), _fraction(record["value_upper"])),
+        record["unit"], record["uncertainty_type"], record["bound_interpretation"],
+        None if factor is None else _fraction(factor), record["dataset_doi"], record["dataset_license"],
+        record["source"], batch_id, tier, record["evidence_strength"], blank_verified, duration_s, conditions_meta)
