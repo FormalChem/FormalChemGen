@@ -69,6 +69,10 @@ def monotone_enclosure(evaluate_point, box, monotonic_signs):
 
 @dataclass(frozen=True)
 class ObservableSpec(CanonicalMixin):
+    """Custom discrepancy_propagation in predict must be inclusion-monotone in
+    model_intervals for sound outer-cover and paired enclosures.
+    """
+
     name: str
     unit: str
     evaluate_point: Callable

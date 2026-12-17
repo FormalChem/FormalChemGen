@@ -18,7 +18,7 @@ from formalchemgen.optimize import evaluate_robust
 from formalchemgen.workflow import run_v2_pipeline
 
 DOI = "10.1021/acsenergylett.0c02401"
-FE, SALT, RATE, GAIN = "FE_C2H4", "c_CO3_peak", "j_C2H4_avg", "paired_j_gain"
+FE, SALT, RATE = "FE_C2H4", "c_CO3_peak", "j_C2H4_avg"
 PEAK, LOW, HIGH, ACC = "theta_peak", "theta_low", "theta_high", "theta_salt"
 DELTA = {FE: I("-0.03", "0.03"), SALT: I("-0.5", "0.5")}
 META = dict(cathode_material="Cu_PTFE", anode_material="IrO2_Ti", membrane="Sustainion_37_AEM",
@@ -85,7 +85,6 @@ def scale(u):
 
 
 BASE = point()
-BASE_SCALE = scale(BASE)
 
 
 def build_model():
@@ -121,17 +120,6 @@ def build_model():
         box[ACC] = box[ACC].intersect(admissible / load(u))
         return box if box[ACC] is not None else None
 
-    def gain(p, u):
-        # Factor out the common peak before interval evaluation. The coefficient
-        # can change sign, so a fixed monotonicity sign for the peak is invalid.
-        return p[PEAK] * (scale(u) / denominator(p, u) - BASE_SCALE)
-
-    def adjusted_gain(x, delta, u):
-        if u == BASE:
-            return I(0, 0)  # the reference subtracted from itself
-        error = delta.get(FE, I(0, 0))
-        return x[GAIN] + scale(u) * error - BASE_SCALE * error
-
     signs = {PEAK: 1, LOW: -1, HIGH: -1, ACC: 0}
     observables = (
         ObservableSpec(FE, "1", fe, fe, signs, contract_fe,
@@ -141,10 +129,7 @@ def build_model():
                        equation="theta_salt*(1+(V_op-3.8)/0.8)*t_op/t_regen"),
         ObservableSpec(RATE, "mA/cm2", lambda p, u: scale(u) * fe(p, u), monotonic_signs=signs,
                        equation="172*(1+(V_op-3.8)/0.8)*t_op/(t_op+t_regen)*FE_C2H4",
-                       discrepancy_propagation=lambda x, d, u: scale(u) * (x[FE] + d.get(FE, I(0, 0)))),
-        ObservableSpec(GAIN, "mA/cm2", gain, gain,
-                       equation="j_C2H4_avg-172*(60/90)*theta_peak; shared theta, independent FE errors",
-                       discrepancy_propagation=adjusted_gain))
+                       discrepancy_propagation=lambda x, d, u: scale(u) * (x[FE] + d.get(FE, I(0, 0)))))
     variables = tuple(OperatingVariable(k, I(lo, hi), unit) for k, lo, hi, unit in (
         ("V_op", "3.4", "4.2", "V"), ("t_op", 10, 300, "s"), ("t_regen", 5, 120, "s"),
         ("p_gas", 0, 10, "bar"), ("p_liq", 0, 10, "bar"), ("T", 273, 333, "K")))
@@ -183,7 +168,8 @@ def hypotheses(model):
 def pipeline(model, training, holdout, out, formalchem_root=None):
     return run_v2_pipeline(model, training, external_references=external_references(),
         discrepancy_delta=DELTA, holdout_observations=holdout, candidate_points=grid(),
-        baseline_point=BASE, objective_name=GAIN, failure_observable=FE, failure_threshold=F(".4"),
+        baseline_point=BASE, objective_name=RATE, failure_observable=FE, failure_threshold=F(".4"),
+        dominance_mode="paired", paired_refinement_budget=2048,
         extra_min_bounds={FE: F(".45")}, out_dir=out, budget=InversionBudget(max_leaves=4096),
         oed_models=tuple(hypotheses(model)), oed_observable=FE, formalchem_root=formalchem_root)
 
@@ -224,25 +210,35 @@ from formalchemlab.bridge.pair_evidence import collect_pair_evidence_openalex
 from formalchemlab.contracts import sha256_anchor, validate_contract
 from formalchemlab.engines.protocols import electrochem_cell as ec
 
+if not hasattr(ec, "pulsed_chronoamperometry"):
+    Path("response.json").write_text(json.dumps(dict(
+        status="not_run", reason="Lab pulsed_chronoamperometry primitive unavailable")))
+    raise SystemExit(0)
+
 request = json.loads(Path("request.json").read_text())
 ref, counter = (read_system_ref_v2(request[k]) for k in ("ref", "counter"))
 for record in request["records"]:
     validate_contract(record, system_id="co2rr")
 settings = request["settings"]
-current, duration = settings["current_density_A_cm2"], settings["t_op"]
 steps = [ec.electrolyte_dosing("1"), ec.electrode_conditioning("60"),
-         ec.chronopotentiometry(current, duration), ec.safe_cell_shutdown()]
+         ec.pulsed_chronoamperometry(settings["V_op"], settings["t_op"], settings["V_regen"],
+                                    settings["t_regen"], settings["cycles"]),
+         ec.safe_cell_shutdown()]
 def protocol(salt):
     return ec.compile_protocol(steps, system_id="co2rr", spec_id="cell", cert_id="static",
         contract_id=salt, provenance_tier="simulated_benchmark", domain_profile="co2rr_mea",
-        operating_setpoints=dict(current_density_A_cm2=current, temperature_K=settings["T"],
-                                 feed_electrolyte=salt),
-        cell_voltage_V=settings["voltage"], voltage_ceiling_V="4.2", horizon_s=duration, dwell_s=1,
+        operating_setpoints=dict(temperature_K=settings["T"], feed_electrolyte=salt),
+        measured_telemetry_channels=("cell_voltage_V", "current_density_A_cm2"),
+        cell_voltage_V=(settings["V_regen"], settings["V_op"]), voltage_ceiling_V="4.2",
+        horizon_s=settings["horizon_s"], dwell_s="1",
+        runtime_assumptions=("cell_voltage_V envelope bounds allowed operating and regeneration potentials, "
+                             "not a continuous time trajectory",),
         feed_material_ids=["CO2", salt], electrode_material_ids=["Cu_PTFE", "IrO2_Ti"],
-        max_transmembrane_dp_bar="1/20")[2]
+        max_transmembrane_dp_bar="1/20")
 
-actual = reconcile_system_ref_with_protocol(ref, protocol("KHCO3"))
-ag = protocol("KOH")
+spec, _, handoff = protocol("KHCO3")
+actual = reconcile_system_ref_with_protocol(ref, handoff)
+_, _, ag = protocol("KOH")
 challenge = reconcile_system_ref_with_protocol(counter, ag)
 challenge["incompatibility_evidence"] = [row for row in challenge["incompatibility_evidence"]
                                          if row["pair_id"] == "Cu_PTFE::KOH"]
@@ -276,6 +272,7 @@ ledger = AssumptionLedger(dict(schema="assumption_ledger@2", ledger_id="simulate
 packet["assumption_ledger_ref"] = ledger.reference
 packet = json.loads(emit_discovery_feedback(packet, ledger))
 Path("response.json").write_text(json.dumps(dict(actual=actual, counterfactual=review, feedback=packet,
+                                               protocol=spec, handoff=handoff,
                                                records=request["records"], settings=settings, pair=evidence["collected"][0])))
 """
 
@@ -291,9 +288,11 @@ def lab_roundtrip(model, result, live=False):
     if best is None:
         return dict(status="not_run", reason="no admissible candidate for Lab protocol")
     u = best.operating_point
-    settings = dict(current_density_A_cm2=str(j_op(u) / 1000), t_op=str(u["t_op"]), T=str(u["T"]),
-                    voltage=[str(u["V_op"])] * 2, t_regen=str(u["t_regen"]), V_regen=META["V_regen_V"],
-                    scope="Static operating phase only; regeneration is metadata")
+    settings = dict(V_op=str(u["V_op"]), V_regen=META["V_regen_V"], T=str(u["T"]),
+                    t_op=str(u["t_op"]), t_regen=str(u["t_regen"]), cycles="1",
+                    horizon_s=str(u["t_op"] + u["t_regen"]), voltage=[META["V_regen_V"], str(u["V_op"])],
+                    nominal_current_density_A_cm2=str(j_op(u) / 1000),
+                    scope="Dual-potential pulsed chronoamperometry (operating + regeneration phases)")
     simulated = []
     params = {k: v.mid for k, v in result["feasible_set"].inner[0].items()}
     for i, row in enumerate(result["next_calibration_experiments"]):
@@ -318,6 +317,8 @@ def lab_roundtrip(model, result, live=False):
         subprocess.run([python, "-B", "-c", _LAB], cwd=path, timeout=90, check=True,
                        env=dict(os.environ, PYTHONPATH=str(root.resolve() / "src")))
         response = json.loads((path / "response.json").read_text())
+    if response.get("status") == "not_run":
+        return response
     imported = tuple(import_experiment_observation_v2(r, conditions_meta=META) for r in response["records"])
     if imported != tuple(simulated):
         raise ValueError("observation round-trip mismatch")
@@ -363,5 +364,6 @@ def summary(result):
     if report.dominating_candidates:
         best = report.dominating_candidates[0]
         output.update(diagnostic_point={k: str(v) for k, v in best.operating_point.items()},
+                      paired_gain_interval=best.paired_gain_interval.to_canonical_dict(),
                       intervals={k: [float(v.lower), float(v.upper)] for k, v in best.intervals.items()})
     return output

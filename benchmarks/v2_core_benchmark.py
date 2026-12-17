@@ -14,7 +14,7 @@ from formalchemgen.intervals import RatInterval as I
 from formalchemgen.inversion import InversionBudget, invert_parameters
 from formalchemgen.lab_bridge import (export_discrimination_task_v2, export_experiment_observation_v2,
                                       import_experiment_observation_v2, validate_lab_contract)
-from formalchemgen.optimize import design_discriminating_experiment, evaluate_robust
+from formalchemgen.optimize import design_discriminating_experiment, evaluate_robust, optimize_operating_window
 from formalchemgen.workflow import run_v2_pipeline
 from formalchemgen.model import LinearConstraint, monotone_enclosure
 
@@ -61,6 +61,9 @@ def check_cover(model, feasible):
 
 def check_report(result):
     report = result["optimization"]
+    assert report.dominance_mode == "uncoupled"
+    assert "robust_dominance_certified" in result["certificate"].required_theorems
+    assert "paired_dominance_certified" not in result["certificate"].required_theorems
     assert not result["holdout"]
     assert result["evidence_stage"] == "literature_only"
     assert result["recommendation_status"] == "blocked_pending_local_validation"
@@ -99,6 +102,27 @@ def check_report(result):
     assert {"gas_over", "water_limit"} <= {k for e in rejected for k in e.unsat_core}
     oed = result["oed"]
     assert oed.discriminating and oed.max_gap == oed.interval_a.gap(oed.interval_b) > 0
+
+
+def check_paired(model, result):
+    # Use an admissible baseline so its self-comparison exercises independent residuals.
+    baseline = point(L_gap=2)
+    candidate = result["optimization"].dominating_candidates[0].operating_point
+    options = dict(baseline_point=baseline, objective_name="r_NH3", failure_observable="FE",
+                   failure_threshold=F(2, 5), extra_min_bounds={"FE": F(1, 2)})
+    feasible = result["feasible_set"]
+    try:
+        optimize_operating_window(model, feasible, (), dominance_mode="bogus", **options)
+    except ValueError as exc:
+        assert str(exc) == "invalid dominance_mode"
+    else:
+        raise AssertionError("invalid dominance mode accepted")
+    report = optimize_operating_window(model, feasible, [baseline, candidate], dominance_mode="paired", **options)
+    reference, best = report.evaluations
+    assert report.dominance_mode == "paired" and report.dominating_candidates == (best,)
+    assert reference.admissible and reference.paired_gain_interval.lower < 0 < reference.paired_gain_interval.upper
+    assert best.operating_point != baseline and best.paired_gain_interval.lower > 0
+    print("Li-NRR paired gain:", best.paired_gain_interval, flush=True)
 
 
 def check_certificate(model, result):
@@ -225,6 +249,7 @@ def main():
         print(json.dumps(summary(result), sort_keys=True), flush=True)
         check_cover(model, result["feasible_set"])
         check_report(result)
+        check_paired(model, result)
         check_certificate(model, result)
         check_lab(result)
         subprocess.run([sys.executable, "-m", "formalchemgen", "validate-lab-contract",

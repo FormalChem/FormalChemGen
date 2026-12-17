@@ -23,7 +23,7 @@ The complete `v1.2.0` codebase remains permanently preserved in git history on `
 
 ## 2. Layered Acyclic Module Inventory
 
-`formalchemgen/` comprises **5 non-upward acyclic layers and 15 modules (2,445 lines)**:
+`formalchemgen/` comprises **5 non-upward acyclic layers and 15 modules (2,568 lines)**:
 
 | Layer | Module | Lines | Responsibility |
 | --- | --- | ---: | --- |
@@ -31,23 +31,23 @@ The complete `v1.2.0` codebase remains permanently preserved in git history on `
 | 0 | `formalchemgen/units.py` | 99 | 7D SI exact rational dimensional algebra |
 | 0 | `formalchemgen/intervals.py` | 299 | Closed pure-`Fraction` interval arithmetic (`RatInterval`), outward rounding, transcendental enclosures, `Budget` |
 | 0 | `formalchemgen/lean_backend.py` | 230 | Read-only zero-`lake` discovery and SHA-256 anchoring of compiled `Chemlib` / `ChemPaperLib` `.olean` modules |
-| 1 | `formalchemgen/model.py` | 195 | Frozen mechanistic model schema (`Species`, `Reaction`, `ParameterSpec`, `OperatingVariable`, `LinearConstraint`, `ObservableSpec` with `discrepancy_propagation`, `SafetySpec`, `MechanisticModel`, batch/metadata-enriched `Observation`) and exact `monotone_enclosure` |
+| 1 | `formalchemgen/model.py` | 199 | Frozen mechanistic model schema (`Species`, `Reaction`, `ParameterSpec`, `OperatingVariable`, `LinearConstraint`, `ObservableSpec` with inclusion-monotone `discrepancy_propagation`, `SafetySpec`, `MechanisticModel`, batch/metadata-enriched `Observation`) and exact `monotone_enclosure` |
 | 1 | `formalchemgen/audit.py` | 98 | Cross-experiment condition-difference auditing (`audit_experiment_conditions`), external ceiling records (`ExternalReference`, `ExternalReferenceComparison`), and local calibration planning (`propose_local_calibration_plan`) |
 | 1 | `formalchemgen/constraints.py` | 61 | Exact rational Z3 `QF_LRA` screening (`screen_operating_point`, `screen_box_linear_relaxation`) with subset-minimal `unsat_core` |
 | 2 | `formalchemgen/inversion.py` | 189 | Exact rational SIVIA (`invert_parameters`) with fixed-point contractor loop, strict 3-state `FeasibleParameterSet`, and `validate_out_of_sample` |
-| 2 | `formalchemgen/optimize.py` | 123 | Discrepancy-propagated robust evaluation (`evaluate_robust`), operating-window optimization with external reference comparisons (`optimize_operating_window`), and max-gap OED rejecting zero-gap designs (`design_discriminating_experiment`) |
-| 3 | `formalchemgen/cert.py` | 320 | Lean `v4.36.0` `Statement`/`Proof` synthesis, lexical guard, `CollectAxioms` audit, Mathlib linter check, and hash-locked `verify_certificate` |
+| 2 | `formalchemgen/optimize.py` | 234 | Discrepancy-propagated robust evaluation (`evaluate_robust`), exact branch-and-bound paired gain (`evaluate_paired_gain`), operating-window optimization in `"uncoupled"` or `"paired"` mode with external reference comparisons (`optimize_operating_window`), and max-gap OED rejecting zero-gap designs (`design_discriminating_experiment`) |
+| 3 | `formalchemgen/cert.py` | 325 | Lean `v4.36.0` `Statement`/`Proof` synthesis (`robust_dominance_certified` vs `paired_dominance_certified`), lexical guard, `CollectAxioms` audit, Mathlib linter check, and hash-locked `verify_certificate` |
 | 3 | `formalchemgen/lab_bridge.py` | 580 | `FormalChemLab` JSON contract validation and bidirectional codecs (`system_ref@2` 16-key extended format, `experiment_observation@2`, `discovery_feedback@2`, `model_discrepancy_cert@1`, `observable_observation@1`, `parameter_interval@1`, `discrimination_task@1`, `discrimination_result@1`), v2 exporters/importers, and `ingest_discovery_feedback_v2` |
-| 4 | `formalchemgen/workflow.py` | 105 | End-to-end `run_v2_pipeline` orchestrating condition audit, inversion, holdout validation, 4-stage evidence qualification, discrepancy-propagated optimization, optional OED, Lean certification, and Lab JSON emission |
+| 4 | `formalchemgen/workflow.py` | 107 | End-to-end `run_v2_pipeline` orchestrating condition audit, inversion, holdout validation, 4-stage evidence qualification, discrepancy-propagated optimization (`dominance_mode`), optional OED, Lean certification, and Lab JSON emission |
 | 4 | `formalchemgen/cli.py` | 37 | CLI entry points: `doctor`, `demo-nature2024`, `demo-co2rr2021`, `validate-lab-contract` |
 | 4 | `formalchemgen/__main__.py` | 4 | `python -m formalchemgen` dispatcher |
-| 4 | `formalchemgen/__init__.py` | 4 | Package version facade (`__version__`) |
+| 4 | `formalchemgen/__init__.py` | 5 | Package version and public paired-gain export (`__version__`, `evaluate_paired_gain`) |
 
 Verification and example artifacts:
-- `benchmarks/v2_core_benchmark.py` (237 lines): deterministic end-to-end verification suite covering P1–P3 invariants, Lean certification, and process-isolated `FormalChemLab` round-trip.
-- `benchmarks/v2_co2rr_benchmark.py` (99 lines): cross-domain CO₂RR verification suite covering non-monotone volcano inversion, 3 same-electrode holdouts, salt-solubility and cross-cathode counterfactuals, Lean 4 CO₂RR stoichiometry, and `FormalChemLab` round-trip.
+- `benchmarks/v2_core_benchmark.py` (262 lines): deterministic end-to-end verification suite covering P1–P3 invariants, paired dominance checks, Lean certification, and process-isolated `FormalChemLab` round-trip.
+- `benchmarks/v2_co2rr_benchmark.py` (128 lines): cross-domain CO₂RR verification suite covering non-monotone volcano inversion, 3 same-electrode holdouts, native paired dominance on `j_C2H4_avg`, salt-solubility and cross-cathode counterfactuals, Lean 4 CO₂RR stoichiometry and `paired_dominance_certified`, and `FormalChemLab` dual-potential `pulsed_chronoamperometry` round-trip.
 - `examples/nature2024_li_nrr_v2/run_case.py` (418 lines): continuous-flow Li-NRR two-stage case (Li, S. et al., *Nature* 629, 92–97, 2024, `10.1038/s41586-024-07276-5`) with external ceiling comparisons, simulated `experiment_observation@2` calibration round-trip, dynamic candidate protocol reconciliation, and optional `--live-openalex` pair-evidence query.
-- `examples/xu2021_co2rr_v2/run_case.py` (367 lines): pulsed anti-salt-precipitation CO₂RR MEA case (Xu, Y. et al., *ACS Energy Lett.* 6, 809–815, 2021, `10.1021/acsenergylett.0c02401`) with Huang 2021 / She 2024 external ceilings, paired same-`θ` increment diagnostic, and `FormalChemLab` round-trip.
+- `examples/xu2021_co2rr_v2/run_case.py` (369 lines): pulsed anti-salt-precipitation CO₂RR MEA case (Xu, Y. et al., *ACS Energy Lett.* 6, 809–815, 2021, `10.1021/acsenergylett.0c02401`) with Huang 2021 / She 2024 external ceilings, native `dominance_mode="paired"` optimization on `j_C2H4_avg`, and `FormalChemLab` `pulsed_chronoamperometry` round-trip.
 
 ---
 
@@ -74,7 +74,7 @@ Verification and example artifacts:
 ### 3.3 Z3 Screening, Discrepancy Propagation & OED Soundness (`constraints.py`, `optimize.py`)
 - Z3 (`QF_LRA`, `unsat_core=True`) screens exact linear variable bounds, `model.linear_constraints`, and optional linear outer relaxations over a parameter box. Z3 `unsat` is a sound infeasibility certificate (shrunk by deletion to a subset-minimal `unsat_core`); Z3 `sat` **never** certifies nonlinear safety.
 - `evaluate_robust` computes both `model_intervals` (exact outer cover over `feasible_set.outer`) and `intervals` (**propagating `discrepancy_delta`** via each observable's `discrepancy_propagation` hook or additive `delta[name]`).
-- Every `SafetySpec` bound, `extra_min_bounds`, strict dominance check (`J_worst(u) > J_best(u_baseline)`), kinetic failure control (`obs_hi(u) < failure_threshold`), and OED separation (`gap(Y_A(u), Y_B(u))`) is evaluated on the **discrepancy-propagated `intervals`**.
+- Every `SafetySpec` bound, `extra_min_bounds`, strict dominance check (`"uncoupled"` `J_worst(u) > J_best(u_baseline)` or `"paired"` `evaluate_paired_gain` over shared parameter boxes $\theta$ with independent worst-case discrepancies $\delta_u, \delta_0 \in \Delta$, without any `[0, 0]` self-comparison special case), kinetic failure control (`obs_hi(u) < failure_threshold`), and OED separation (`gap(Y_A(u), Y_B(u))`) is evaluated on the **discrepancy-propagated `intervals`**.
 - `design_discriminating_experiment` returns `discriminating = False` and `recommended_point = None` whenever no jointly admissible point achieves `max_gap > 0` after discrepancy propagation; downstream `export_discrimination_task_v2` rejects non-discriminating results and `cert.py` omits `oed_separation_certified`.
 
 ### 3.4 Four-Stage Evidence Qualification & Out-of-Sample Validation (`workflow.py`, `inversion.py`)
@@ -93,7 +93,7 @@ Verification and example artifacts:
 `certify_v2_run` generates three immutable files in `out_dir`:
 
 1. `<Prefix>Statement.lean`: Pure proposition definitions (`def ... : Prop := ...`) over `Chemlib.Foundations.Stoichiometry` (for `ElementBalanced`) and `Mathlib.Tactic.NormNum` (`ℚ` inequalities).
-2. `<Prefix>Proof.lean`: Proves each required theorem (`stoichiometry_balanced`, and when applicable `hardware_bounds_satisfied` for an admissible target, `robust_dominance_certified`, `failure_control_certified`, and `oed_separation_certified` when `oed.discriminating`) referencing the statement definitions.
+2. `<Prefix>Proof.lean`: Proves each required theorem (`stoichiometry_balanced`, and when applicable `hardware_bounds_satisfied` for an admissible target, `robust_dominance_certified` in `"uncoupled"` mode or `paired_dominance_certified` in `"paired"` mode, `failure_control_certified`, and `oed_separation_certified` when `oed.discriminating`) referencing the statement definitions.
 3. `certificate_manifest.json`: Anchors `system_sha256`, `statement_sha256`, `proof_sha256`, `lean_toolchain`, `core_olean_sha256`, `lake_manifest_sha256`, `imported_module_olean_sha256`, and `required_theorems`.
 
 Verification (`verify_certificate`) enforces symlink rejection (`O_NOFOLLOW`), canonical statement regeneration, lexical safety guarding (`check_proof_source_safety`), isolated Lean `v4.36.0` compilation (`-DautoImplicit=false -DrelaxedAutoImplicit=false`), kernel `Lean.Util.CollectAxioms` auditing (`{propext, Classical.choice, Quot.sound}` only), and zero warnings under `-Dweak.linter.mathlibStandardSet=true`.
