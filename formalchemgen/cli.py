@@ -56,11 +56,13 @@ def main(argv=None):
     commands.add_parser("validate-lab-contract").add_argument("path", type=Path)
     init = commands.add_parser("init-project", help="Create an editable JSON and CSV project")
     init.add_argument("dir", type=Path)
-    init.add_argument("--template", choices=("minimal", "thermal_meoh"), default="minimal")
+    init.add_argument("--template", choices=("minimal", "electrochem", "thermal_meoh"), default="minimal")
     run = commands.add_parser("run", help="Run a project and write HTML and Markdown reports")
     run.add_argument("project_dir", type=Path)
     run.add_argument("--out", type=Path, help="Output directory (default: PROJECT_DIR/outputs)")
-    run.add_argument("--json", action="store_true", help="Print the canonical result instead of a summary")
+    output = run.add_mutually_exclusive_group()
+    output.add_argument("--summary", action="store_true", help="Print the terminal summary (default)")
+    output.add_argument("--json", action="store_true", help="Print the canonical result instead of a summary")
     runners = [run]
     for name in ("nature2024", "co2rr2021", "meoh2025"):
         demo = commands.add_parser("demo-" + name)

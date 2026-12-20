@@ -23,7 +23,7 @@ The complete `v1.2.0` codebase remains permanently preserved in git history on `
 
 ## 2. Layered Acyclic Module Inventory
 
-`formalchemgen/` comprises **5 non-upward acyclic layers and 17 modules (5,943 lines)**:
+`formalchemgen/` comprises **5 non-upward acyclic layers and 17 modules (5,995 lines)**:
 
 | Layer | Module | Lines | Responsibility |
 | --- | --- | ---: | --- |
@@ -39,9 +39,9 @@ The complete `v1.2.0` codebase remains permanently preserved in git history on `
 | 3 | `formalchemgen/cert.py` | 325 | Lean `v4.36.0` `Statement`/`Proof` synthesis (`robust_dominance_certified` vs `paired_dominance_certified`), lexical guard, `CollectAxioms` audit, Mathlib linter check, and hash-locked `verify_certificate` |
 | 3 | `formalchemgen/lab_bridge.py` | 580 | `FormalChemLab` JSON contract validation and bidirectional codecs (`system_ref@2` 16-key extended format, `experiment_observation@2`, `discovery_feedback@2`, `model_discrepancy_cert@1`, `observable_observation@1`, `parameter_interval@1`, `discrimination_task@1`, `discrimination_result@1`), v2 exporters/importers, and `ingest_discovery_feedback_v2` |
 | 4 | `formalchemgen/workflow.py` | 113 | End-to-end `run_v2_pipeline` orchestrating condition audit, inversion, holdout validation, 4-stage evidence qualification, discrepancy-propagated optimization (`dominance_mode`), optional OED, optional `skip_lean` gate (`blocked_pending_lean_certification`), Lean certification, and Lab JSON emission |
-| 4 | `formalchemgen/io_spec.py` | 632 | Exact token-level AST formula compiler (`compile_formula`, recursive derived `discrepancy_propagation`), strict JSON/CSV project loader (`load_project`, `run_project`), and starter project scaffolder (`init_project` with `minimal` and `thermal_meoh` templates) |
+| 4 | `formalchemgen/io_spec.py` | 682 | Exact token-level AST formula compiler (`compile_formula`, recursive derived `discrepancy_propagation`), strict JSON/CSV project loader (`load_project`, `run_project`), and starter project scaffolder (`init_project` with `minimal`, `electrochem` and `thermal_meoh` templates) |
 | 4 | `formalchemgen/report.py` | 2681 | Pure-stdlib deterministic offline interactive HTML (`report.html`, CSP-hardened, SVG interval chart, filterable/sortable paginated explorer), Markdown (`report.md`), and concise terminal summary (`format_terminal_summary`) |
-| 4 | `formalchemgen/cli.py` | 92 | CLI entry points: `doctor`, `init-project`, `run`, `demo-nature2024`, `demo-co2rr2021`, `demo-meoh2025`, `validate-lab-contract` (supporting `--skip-lean`, `--summary`, `--json`, and automatic report emission) |
+| 4 | `formalchemgen/cli.py` | 94 | CLI entry points: `doctor`, `init-project`, `run`, `demo-nature2024`, `demo-co2rr2021`, `demo-meoh2025`, `validate-lab-contract` (supporting `--skip-lean`, `--summary`/`--json`, and automatic report emission) |
 | 4 | `formalchemgen/__main__.py` | 4 | `python -m formalchemgen` dispatcher |
 | 4 | `formalchemgen/__init__.py` | 6 | Package version and public API facade (`__version__`, `evaluate_paired_gain`, `compile_formula`, `init_project`, `load_project`, `run_project`) |
 
@@ -49,11 +49,13 @@ Verification, documentation, and example artifacts:
 - `benchmarks/v2_core_benchmark.py` (262 lines): deterministic end-to-end verification suite covering P1–P3 invariants, paired dominance checks, Lean certification, and process-isolated `FormalChemLab` round-trip.
 - `benchmarks/v2_co2rr_benchmark.py` (128 lines): cross-domain CO₂RR verification suite covering non-monotone volcano inversion, 3 same-electrode holdouts, native paired dominance on `j_C2H4_avg`, salt-solubility and cross-cathode counterfactuals, Lean 4 CO₂RR stoichiometry and `paired_dominance_certified`, and `FormalChemLab` dual-potential `pulsed_chronoamperometry` round-trip.
 - `benchmarks/v2_thermal_meoh_benchmark.py` (141 lines): non-electrochemical fixed-bed thermal CO₂-to-methanol verification suite covering neutral gas-phase Lean 4 stoichiometry, converged 4D SIVIA with 4× GHSV holdout, Cu-sintering bed-temperature safety wall, cross-calcination audit rejection, and `FormalChemLab` `reactor_thermal` fixed-bed round-trip with `CuMn_Al2O3::SO2` sulfur-poisoning counterfactual.
-- `benchmarks/v2_usability_benchmark.py` (204 lines): Lean-free verification suite covering exact token-level formula compilation, recursive discrepancy propagation parity against Li-NRR and thermal MeOH, strict JSON/CSV rejection diagnostics, `--skip-lean` trust boundary, `init-project` + `run` CLI workflows, and deterministic XSS-escaped `report.html` / `report.md` generation.
+- `benchmarks/v2_usability_benchmark.py` (205 lines): Lean-free verification suite covering exact token-level formula compilation, recursive discrepancy propagation parity against Li-NRR and thermal MeOH, strict JSON/CSV rejection diagnostics, `--skip-lean` trust boundary, `init-project` + `run` CLI workflows, and deterministic XSS-escaped `report.html` / `report.md` generation.
 - `examples/nature2024_li_nrr_v2/run_case.py` (421 lines): continuous-flow Li-NRR two-stage case (Li, S. et al., *Nature* 629, 92–97, 2024, `10.1038/s41586-024-07276-5`) with external ceiling comparisons, simulated `experiment_observation@2` calibration round-trip, dynamic candidate protocol reconciliation, and optional `live_openalex` / `skip_lean` arguments (exposed via `formalchemgen demo-nature2024`).
 - `examples/xu2021_co2rr_v2/run_case.py` (372 lines): pulsed anti-salt-precipitation CO₂RR MEA case (Xu, Y. et al., *ACS Energy Lett.* 6, 809–815, 2021, `10.1021/acsenergylett.0c02401`) with Huang 2021 / She 2024 external ceilings, native `dominance_mode="paired"` optimization on `j_C2H4_avg`, `FormalChemLab` `pulsed_chronoamperometry` round-trip, and optional `skip_lean` (exposed via `formalchemgen demo-co2rr2021`).
 - `examples/cma2025_thermal_meoh_v2/run_case.py` (431 lines): non-electrochemical fixed-bed thermal CO₂ hydrogenation to methanol case (`CMA 400` `CuMn/Al2O3`, *ACS Omega* `10.1021/acsomega.5c11195`, `PMC12902845`) with `CMA 600` / Wang 2017 external ceilings, `FormalChemLab` `reactor_thermal` fixed-bed round-trip, and optional `skip_lean` (exposed via `formalchemgen demo-meoh2025`).
-- `docs/quickstart_custom_system.md` (223 lines): custom-system onboarding guide covering both the 5-minute zero-Python JSON/CSV workflow and full Python + Lean `v4.36.0` integration.
+- `docs/quickstart_custom_system.md` (224 lines): custom-system onboarding guide covering both the zero-Python JSON/CSV workflow with the `minimal`, `electrochem` and `thermal_meoh` templates and full Python + Lean `v4.36.0` integration.
+- `docs/worked_cases.md` (74 lines): end-to-end reference for the Li-NRR, pulsed CO₂RR and fixed-bed thermal methanol worked cases, preserving exact rational results, DOIs, holdout intervals, Lean theorem counts and `FormalChemLab` round-trip details.
+- `docs/README.md` (65 lines): Diátaxis documentation hub indexing tutorials, worked examples, architecture and contract references, governance documents, and the preserved `v0.1`–`v1.1` architecture archives.
 
 ---
 

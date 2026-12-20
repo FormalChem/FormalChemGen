@@ -72,7 +72,8 @@ jobs:
               *pathlib.Path("examples").rglob("*.py"),
               pathlib.Path("README.md"),
               pathlib.Path("GOVERNANCE.md"),
-              pathlib.Path("docs/architecture_v2.0.md"),
+              *pathlib.Path(".").glob("README.zh-CN.md"),
+              *pathlib.Path("docs").rglob("*.md"),
               pathlib.Path("pyproject.toml"),
               pathlib.Path("CITATION.cff"),
           ]

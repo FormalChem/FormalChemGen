@@ -157,9 +157,9 @@ def check_cli(root, template):
     reports = []
     for index in range(2):
         out = project / str(index)
-        flags = ["--json"] if index == 1 else []
+        flags = ["--json"] if index == 1 else ["--summary"]
         stdout = cli("run", project, "--skip-lean", "--out", out, *flags)
-        if flags:
+        if "--json" in flags:
             result = json.loads(stdout)
             assert result["feasible_set"]["status"] == "feasible" and result["certificate"] is None
         else:
@@ -183,14 +183,15 @@ def main():
         check_propagation(root)
         check_loader(root)
         check_release(root)
-        for template in ("minimal", "thermal_meoh"):
+        templates = ("minimal", "electrochem", "thermal_meoh")
+        for template in templates:
             check_cli(root, template)
         out = root / "demo"
         assert cli("demo-meoh2025", "--skip-lean", "--summary", "--out", out).strip()
         assert all((out / name).is_file() for name in ("report.html", "report.md"))
         print("demo-meoh2025 --skip-lean --summary passed", flush=True)
         if args.with_lean or os.environ.get("CHEMLIB_ROOT") or (resolve_formalchem_root() / "lean-toolchain").is_file():
-            for template in ("minimal", "thermal_meoh"):
+            for template in templates:
                 project = init_project(root / ("lean_" + template), template=template)
                 result = run_project(project, out_dir=project / "out")
                 assert result["certificate"].cert_status == "certificate_verified"
