@@ -14,7 +14,7 @@ def run_v2_pipeline(model, observations, *, discrepancy_delta, candidate_points,
                     objective_name, failure_observable, failure_threshold, out_dir, holdout_observations=(),
                     extra_min_bounds=None, budget=InversionBudget(), oed_models=None, oed_observable=None,
                     formalchem_root=None, timeout=180, holdout_prediction_bounds=None, external_references=(),
-                    dominance_mode="uncoupled", paired_refinement_budget=512):
+                    dominance_mode="uncoupled", paired_refinement_budget=512, skip_lean: bool = False):
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     training, holdout = tuple(observations), tuple(holdout_observations)
@@ -70,13 +70,19 @@ def run_v2_pipeline(model, observations, *, discrepancy_delta, candidate_points,
         (out / "oed.json").write_text(oed.canonical_json())
     (out / "optimization.json").write_text(report.canonical_json())
     (out / "holdout.json").write_text(json.dumps([r.to_canonical_dict() for r in rows], indent=2))
-    cert = certify_v2_run(model, report, oed_result=oed, out_dir=out / "lean",
-                          formalchem_root=formalchem_root, timeout=timeout)
+    cert = None
+    if not skip_lean:
+        cert = certify_v2_run(model, report, oed_result=oed, out_dir=out / "lean",
+                              formalchem_root=formalchem_root, timeout=timeout)
     if status == "certified_recommendation" and not report.dominating_candidates:
         status = "blocked_no_dominating_candidate"
+    if skip_lean and status == "certified_recommendation":
+        status = "blocked_pending_lean_certification"
     released = status == "certified_recommendation"
     recommendation = report.dominating_candidates[0].operating_point if released else None
-    plan = () if released else propose_local_calibration_plan(report, audit_report=audit, oed_result=oed)
+    plan = ()
+    if not released and status != "blocked_pending_lean_certification":
+        plan = propose_local_calibration_plan(report, audit_report=audit, oed_result=oed)
     result.update(evidence_stage=stage, recommendation_status=status, recommended_operating_point=recommendation,
                   diagnostic_candidates=() if released else report.dominating_candidates,
                   next_calibration_experiments=plan)

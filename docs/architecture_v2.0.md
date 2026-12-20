@@ -23,7 +23,7 @@ The complete `v1.2.0` codebase remains permanently preserved in git history on `
 
 ## 2. Layered Acyclic Module Inventory
 
-`formalchemgen/` comprises **5 non-upward acyclic layers and 15 modules (2,575 lines)**:
+`formalchemgen/` comprises **5 non-upward acyclic layers and 17 modules (5,943 lines)**:
 
 | Layer | Module | Lines | Responsibility |
 | --- | --- | ---: | --- |
@@ -38,18 +38,22 @@ The complete `v1.2.0` codebase remains permanently preserved in git history on `
 | 2 | `formalchemgen/optimize.py` | 234 | Discrepancy-propagated robust evaluation (`evaluate_robust`), exact branch-and-bound paired gain (`evaluate_paired_gain`), operating-window optimization in `"uncoupled"` or `"paired"` mode with external reference comparisons (`optimize_operating_window`), and max-gap OED rejecting zero-gap designs (`design_discriminating_experiment`) |
 | 3 | `formalchemgen/cert.py` | 325 | Lean `v4.36.0` `Statement`/`Proof` synthesis (`robust_dominance_certified` vs `paired_dominance_certified`), lexical guard, `CollectAxioms` audit, Mathlib linter check, and hash-locked `verify_certificate` |
 | 3 | `formalchemgen/lab_bridge.py` | 580 | `FormalChemLab` JSON contract validation and bidirectional codecs (`system_ref@2` 16-key extended format, `experiment_observation@2`, `discovery_feedback@2`, `model_discrepancy_cert@1`, `observable_observation@1`, `parameter_interval@1`, `discrimination_task@1`, `discrimination_result@1`), v2 exporters/importers, and `ingest_discovery_feedback_v2` |
-| 4 | `formalchemgen/workflow.py` | 107 | End-to-end `run_v2_pipeline` orchestrating condition audit, inversion, holdout validation, 4-stage evidence qualification, discrepancy-propagated optimization (`dominance_mode`), optional OED, Lean certification, and Lab JSON emission |
-| 4 | `formalchemgen/cli.py` | 44 | CLI entry points: `doctor`, `demo-nature2024`, `demo-co2rr2021`, `demo-meoh2025`, `validate-lab-contract` |
+| 4 | `formalchemgen/workflow.py` | 113 | End-to-end `run_v2_pipeline` orchestrating condition audit, inversion, holdout validation, 4-stage evidence qualification, discrepancy-propagated optimization (`dominance_mode`), optional OED, optional `skip_lean` gate (`blocked_pending_lean_certification`), Lean certification, and Lab JSON emission |
+| 4 | `formalchemgen/io_spec.py` | 632 | Exact token-level AST formula compiler (`compile_formula`, recursive derived `discrepancy_propagation`), strict JSON/CSV project loader (`load_project`, `run_project`), and starter project scaffolder (`init_project` with `minimal` and `thermal_meoh` templates) |
+| 4 | `formalchemgen/report.py` | 2681 | Pure-stdlib deterministic offline interactive HTML (`report.html`, CSP-hardened, SVG interval chart, filterable/sortable paginated explorer), Markdown (`report.md`), and concise terminal summary (`format_terminal_summary`) |
+| 4 | `formalchemgen/cli.py` | 92 | CLI entry points: `doctor`, `init-project`, `run`, `demo-nature2024`, `demo-co2rr2021`, `demo-meoh2025`, `validate-lab-contract` (supporting `--skip-lean`, `--summary`, `--json`, and automatic report emission) |
 | 4 | `formalchemgen/__main__.py` | 4 | `python -m formalchemgen` dispatcher |
-| 4 | `formalchemgen/__init__.py` | 5 | Package version and public paired-gain export (`__version__`, `evaluate_paired_gain`) |
+| 4 | `formalchemgen/__init__.py` | 6 | Package version and public API facade (`__version__`, `evaluate_paired_gain`, `compile_formula`, `init_project`, `load_project`, `run_project`) |
 
-Verification and example artifacts:
+Verification, documentation, and example artifacts:
 - `benchmarks/v2_core_benchmark.py` (262 lines): deterministic end-to-end verification suite covering P1–P3 invariants, paired dominance checks, Lean certification, and process-isolated `FormalChemLab` round-trip.
 - `benchmarks/v2_co2rr_benchmark.py` (128 lines): cross-domain CO₂RR verification suite covering non-monotone volcano inversion, 3 same-electrode holdouts, native paired dominance on `j_C2H4_avg`, salt-solubility and cross-cathode counterfactuals, Lean 4 CO₂RR stoichiometry and `paired_dominance_certified`, and `FormalChemLab` dual-potential `pulsed_chronoamperometry` round-trip.
 - `benchmarks/v2_thermal_meoh_benchmark.py` (141 lines): non-electrochemical fixed-bed thermal CO₂-to-methanol verification suite covering neutral gas-phase Lean 4 stoichiometry, converged 4D SIVIA with 4× GHSV holdout, Cu-sintering bed-temperature safety wall, cross-calcination audit rejection, and `FormalChemLab` `reactor_thermal` fixed-bed round-trip with `CuMn_Al2O3::SO2` sulfur-poisoning counterfactual.
-- `examples/nature2024_li_nrr_v2/run_case.py` (418 lines): continuous-flow Li-NRR two-stage case (Li, S. et al., *Nature* 629, 92–97, 2024, `10.1038/s41586-024-07276-5`) with external ceiling comparisons, simulated `experiment_observation@2` calibration round-trip, dynamic candidate protocol reconciliation, and optional `--live-openalex` pair-evidence query.
-- `examples/xu2021_co2rr_v2/run_case.py` (369 lines): pulsed anti-salt-precipitation CO₂RR MEA case (Xu, Y. et al., *ACS Energy Lett.* 6, 809–815, 2021, `10.1021/acsenergylett.0c02401`) with Huang 2021 / She 2024 external ceilings, native `dominance_mode="paired"` optimization on `j_C2H4_avg`, and `FormalChemLab` `pulsed_chronoamperometry` round-trip.
-- `examples/cma2025_thermal_meoh_v2/run_case.py` (428 lines): non-electrochemical fixed-bed thermal CO₂ hydrogenation to methanol case (`CMA 400` `CuMn/Al2O3`, *ACS Omega* `10.1021/acsomega.5c11195`, `PMC12902845`) with `CMA 600` / Wang 2017 external ceilings and `FormalChemLab` `reactor_thermal` fixed-bed round-trip.
+- `benchmarks/v2_usability_benchmark.py` (204 lines): Lean-free verification suite covering exact token-level formula compilation, recursive discrepancy propagation parity against Li-NRR and thermal MeOH, strict JSON/CSV rejection diagnostics, `--skip-lean` trust boundary, `init-project` + `run` CLI workflows, and deterministic XSS-escaped `report.html` / `report.md` generation.
+- `examples/nature2024_li_nrr_v2/run_case.py` (421 lines): continuous-flow Li-NRR two-stage case (Li, S. et al., *Nature* 629, 92–97, 2024, `10.1038/s41586-024-07276-5`) with external ceiling comparisons, simulated `experiment_observation@2` calibration round-trip, dynamic candidate protocol reconciliation, and optional `live_openalex` / `skip_lean` arguments (exposed via `formalchemgen demo-nature2024`).
+- `examples/xu2021_co2rr_v2/run_case.py` (372 lines): pulsed anti-salt-precipitation CO₂RR MEA case (Xu, Y. et al., *ACS Energy Lett.* 6, 809–815, 2021, `10.1021/acsenergylett.0c02401`) with Huang 2021 / She 2024 external ceilings, native `dominance_mode="paired"` optimization on `j_C2H4_avg`, `FormalChemLab` `pulsed_chronoamperometry` round-trip, and optional `skip_lean` (exposed via `formalchemgen demo-co2rr2021`).
+- `examples/cma2025_thermal_meoh_v2/run_case.py` (431 lines): non-electrochemical fixed-bed thermal CO₂ hydrogenation to methanol case (`CMA 400` `CuMn/Al2O3`, *ACS Omega* `10.1021/acsomega.5c11195`, `PMC12902845`) with `CMA 600` / Wang 2017 external ceilings, `FormalChemLab` `reactor_thermal` fixed-bed round-trip, and optional `skip_lean` (exposed via `formalchemgen demo-meoh2025`).
+- `docs/quickstart_custom_system.md` (223 lines): custom-system onboarding guide covering both the 5-minute zero-Python JSON/CSV workflow and full Python + Lean `v4.36.0` integration.
 
 ---
 
@@ -85,8 +89,8 @@ Verification and example artifacts:
   - `"local_validation_failed"` (`recommendation_status = "blocked_holdout_mismatch"`): any in-regime holdout observation is inconsistent.
   - `"literature_only"` (`recommendation_status = "blocked_pending_local_validation"`): all training observations are `evidence_tier == "literature"`.
   - `"needs_local_calibration"` (`recommendation_status = "blocked_pending_local_validation"`): missing qualified local replicate/blank training data, missing independent local holdout (`evidence_tier == "wet_lab_local"` with a non-empty `batch_id` distinct from all training batches), or non-empty unresolved model assumptions (`unmodeled_gaps`, `default_fallbacks`, `dropped_declarations`).
-  - `"recommendation_candidate"` (`recommendation_status = "certified_recommendation"` if a dominating candidate exists, else `"blocked_no_dominating_candidate"`): qualified local replicate/blank calibration + independent holdout pass + zero unresolved model assumptions.
-- Only `"certified_recommendation"` populates `recommended_operating_point`; all blocked stages set `recommended_operating_point = None`, record `evidence_block` into `system_ref@2.assumption_discharge.unmodeled_gaps` (keeping `claim_scope = "partial_model_only"`), and emit `next_calibration_experiments`.
+  - `"recommendation_candidate"` (`recommendation_status = "certified_recommendation"` if a dominating candidate exists and Lean verification ran, `"blocked_no_dominating_candidate"` if no candidate dominates, or `"blocked_pending_lean_certification"` when `skip_lean=True`): qualified local replicate/blank calibration + independent holdout pass + zero unresolved model assumptions.
+- Only `"certified_recommendation"` populates `recommended_operating_point`; all blocked stages set `recommended_operating_point = None`, record `evidence_block` into `system_ref@2.assumption_discharge.unmodeled_gaps` (keeping `claim_scope = "partial_model_only"`), and emit `next_calibration_experiments` (empty when the sole blocker is `blocked_pending_lean_certification`).
 
 ---
 

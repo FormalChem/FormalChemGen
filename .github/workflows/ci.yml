@@ -40,7 +40,7 @@ jobs:
               "model": 1, "audit": 1, "constraints": 1,
               "inversion": 2, "optimize": 2,
               "cert": 3, "lab_bridge": 3,
-              "workflow": 4, "cli": 4, "__main__": 4, "__init__": 4,
+              "workflow": 4, "io_spec": 4, "report": 4, "cli": 4, "__main__": 4, "__init__": 4,
           }
           mods = {p.stem for p in root.glob("*.py")}
           assert mods == set(layers), f"unexpected module set: {mods ^ set(layers)}"
@@ -113,6 +113,11 @@ jobs:
           print("Lean-free solver and contract checks passed")
           PY
 
+      - name: Check project templates and command-line reports
+        run: |
+          python -m compileall -q examples/cma2025_thermal_meoh_v2 benchmarks/v2_usability_benchmark.py
+          python benchmarks/v2_usability_benchmark.py
+
   lean-and-benchmark:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -164,3 +169,4 @@ jobs:
           .venv/bin/python benchmarks/v2_core_benchmark.py
           .venv/bin/python benchmarks/v2_co2rr_benchmark.py
           .venv/bin/python benchmarks/v2_thermal_meoh_benchmark.py
+          .venv/bin/python benchmarks/v2_usability_benchmark.py --with-lean

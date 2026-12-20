@@ -2,7 +2,7 @@
 
 **FormalChemGen** is an exact rational engine for **Set-Membership Parameter Inversion**, **Z3-Constrained Robust Operating-Window Optimization**, **Discriminating Optimal Experimental Design (OED)**, and **Lean 4 (`v4.36.0`) Mathematical Certification** of mechanistic chemical systems. It is built on [**FormalChem/chemlib**](https://github.com/FormalChem/chemlib) (consumed strictly read-only) and interoperates with **`FormalChemLab`** exclusively through immutable, content-addressed JSON contracts.
 
-> **Status (`v2.0.0` — Set-Membership Inference, Condition Auditing, Discrepancy-Propagated Robust Optimization & Lab Calibration Bridge):** `v2.0.0` is a major architectural shift from the `v1.x` catalog-grafting / evolutionary discovery line (the complete `v1.2.0` codebase remains preserved on `main` history). Rather than recombining partial rate-law fragments across papers, `FormalChemGen v2.0.0` audits cross-experiment condition differences before inversion, inverts experimental intervals via exact rational SIVIA with monotone/HC4 contraction, propagates model discrepancy $\delta$ directly into safety bounds, robust dominance, and OED separation, blocks formal recommendations until local replicate/blank-verified data pass independent holdout validation, compiles machine-checked Lean `v4.36.0` certificates (`CollectAxioms` standard 3 axioms, zero `sorry`, zero linter warnings), and exchanges immutable JSON contracts (`system_ref@2`, `experiment_observation@2`, `discovery_feedback@2`, etc.) with `FormalChemLab`. The core package spans **5 acyclic layers and 15 modules (2,575 lines)**.
+> **Status (`v2.0.0` — Set-Membership Inference, Condition Auditing, Discrepancy-Propagated Robust Optimization & Lab Calibration Bridge):** `v2.0.0` is a major architectural shift from the `v1.x` catalog-grafting / evolutionary discovery line (the complete `v1.2.0` codebase remains preserved on `main` history). Rather than recombining partial rate-law fragments across papers, `FormalChemGen v2.0.0` audits cross-experiment condition differences before inversion, inverts experimental intervals via exact rational SIVIA with monotone/HC4 contraction, propagates model discrepancy $\delta$ directly into safety bounds, robust dominance, and OED separation, blocks formal recommendations until local replicate/blank-verified data pass independent holdout validation, compiles machine-checked Lean `v4.36.0` certificates (`CollectAxioms` standard 3 axioms, zero `sorry`, zero linter warnings), and exchanges immutable JSON contracts (`system_ref@2`, `experiment_observation@2`, `discovery_feedback@2`, etc.) with `FormalChemLab`. The core package spans **5 acyclic layers and 17 modules (5,943 lines)**, including a zero-Python declarative JSON/CSV workflow (`io_spec.py`), fast `--skip-lean` exploratory mode, and offline interactive HTML/Markdown diagnostic reports (`report.py`).
 
 ---
 
@@ -23,6 +23,7 @@
 - **Four-Stage Evidence Qualification (`workflow.py`):** Classifies each run into `literature_only`, `needs_local_calibration`, `local_validation_failed`, or `recommendation_candidate`. Only `recommendation_candidate` (requiring local `wet_lab_local` + `replicate_measured` + `blank_verified` calibration data, an independent holdout pass, and zero unresolved model gaps) releases a formal `recommended_operating_point`; all earlier stages emit `recommended_operating_point = None`, `diagnostic_candidates`, and `next_calibration_experiments`.
 - **Lean `v4.36.0` Rational Certification (`cert.py`, `lean_backend.py`):** Synthesizes separated `Statement.lean` and `Proof.lean` modules plus a SHA-256-locked `certificate_manifest.json`, compiles against read-only prebuilt `chemlib` `.olean` artifacts, verifies `Chemlib.Foundations.Stoichiometry.ElementBalanced` alongside exact rational theorems for hardware bounds, uncoupled (`robust_dominance_certified`) or paired (`paired_dominance_certified`) dominance, failure controls, and (when `oed.discriminating`) OED separation, audits every local declaration with `Lean.Util.CollectAxioms` (allowing only `propext`, `Classical.choice`, `Quot.sound`), and enforces zero warnings under `-Dweak.linter.mathlibStandardSet=true`.
 - **Zero-Coupling `FormalChemLab` JSON Contracts (`lab_bridge.py`):** Exports, imports, and validates the full 16-key `system_ref@2` sidecar, `experiment_observation@2` (bidirectional local-calibration interchange), `discovery_feedback@2` (including `incompatibility_evidence` keyed by `pair_id`), `parameter_interval@1`, `observable_observation@1`, `model_discrepancy_cert@1`, `discrimination_task@1`, and `discrimination_result@1`.
+- **Declarative JSON/CSV Onboarding, Fast `--skip-lean` Mode & Interactive Reports (`io_spec.py`, `report.py`, `cli.py`):** Lets researchers scaffold (`formalchemgen init-project`), edit `model.json` + `observations.csv` + `run_config.json`, and run (`formalchemgen run <dir> --skip-lean`) in seconds with zero Python code or local Lean installation required. Numeric formula literals are tokenized directly to exact `Fraction` (never binary `float`), derived observables propagate `discrepancy_delta` recursively, `--skip-lean` strictly enforces `claim_scope = "partial_model_only"` / `blocked_pending_lean_certification` (never releasing a formal recommendation without Lean), and every CLI run emits a self-contained offline interactive `report.html` (CSP-hardened, filterable/sortable operating-window explorer, SVG interval chart, prior-vs-posterior parameter bars, bench action plan) plus `report.md`. See [docs/quickstart_custom_system.md](docs/quickstart_custom_system.md).
 
 ---
 
@@ -36,8 +37,8 @@ FormalChemGen maintains a strict zero-overlap separation across the FormalChem e
 - **`FormalChemLab` (Experimental Data, Protocol Safety & Counter-Evidence Companion):** Interoperates strictly through immutable content-addressed JSON sidecars (`system_ref@2`, `experiment_observation@2`, `discovery_feedback@2`, `model_discrepancy_cert@1`, `discrimination_task@1`, etc.) with zero runtime import coupling.
 
 ```text
-Layer 4 — Workflow Facade & CLI
-  workflow.py · cli.py · __main__.py · __init__.py
+Layer 4 — Workflow Facade, Declarative I/O, Interactive Reports & CLI
+  workflow.py · io_spec.py · report.py · cli.py · __main__.py · __init__.py
        │
 Layer 3 — Lean 4 Certification & FormalChemLab JSON Bridge
   cert.py · lab_bridge.py
@@ -74,7 +75,20 @@ Point the engine at a prebuilt `chemlib` checkout with Lean `v4.36.0` on `PATH` 
 export CHEMLIB_ROOT=/path/to/chemlib
 ```
 
-### 2. Verify the Environment
+### 2. Try Your Own System in 5 Minutes (Zero Python & No Lean Required)
+
+```bash
+# Scaffold a starter project ("minimal" or "thermal_meoh"):
+formalchemgen init-project my_catalyst --template thermal_meoh
+
+# Run fast exploratory diagnosis + generate interactive report.html & report.md:
+formalchemgen run my_catalyst --skip-lean --out outputs/my_catalyst
+# Open outputs/my_catalyst/report.html in any browser (100% offline, zero CDN)
+```
+
+For full schema rules, formula syntax, CSV columns, and moving from `--skip-lean` to full Lean `v4.36.0` certification, see [docs/quickstart_custom_system.md](docs/quickstart_custom_system.md).
+
+### 3. Verify the Lean Environment (For Formal Certification)
 
 ```bash
 formalchemgen doctor
@@ -82,30 +96,36 @@ formalchemgen doctor
 
 Prints a JSON record confirming the Lean `v4.36.0` toolchain, core `Chemlib.olean` SHA-256 digest, and `Foundations.Stoichiometry.olean` SHA-256 digest.
 
-### 3. Run the Deterministic Core Benchmark
+### 4. Run the Deterministic Benchmarks
 
 ```bash
+# Lean-free usability, formula compiler, CSV/JSON & report verification (< 5s):
+python benchmarks/v2_usability_benchmark.py
+
+# Full Lean v4.36.0 + FormalChemLab verification suites:
 python benchmarks/v2_core_benchmark.py
+python benchmarks/v2_co2rr_benchmark.py
+python benchmarks/v2_thermal_meoh_benchmark.py
 ```
 
-Verifies exact monotone enclosure vs naive interval overestimation, SIVIA + HC4 contraction and soundness, strict three-state falsification (`feasible` / `indeterminate` / `falsified`), Z3 minimal `unsat_core` + discrepancy-propagated nonlinear `SafetySpec` rejection, zero-gap OED rejection, all four evidence qualification stages, unmodeled varying-condition rejection, real Lean `v4.36.0` compilation with 3-axiom audit and tamper rejection, and process-isolated `FormalChemLab` JSON round-trip (`system_ref@2`, `experiment_observation@2`, dynamic candidate protocol reconciliation, and `discovery_feedback@2`) when a sibling `FormalChemLab/.venv/bin/python` or `FORMALCHEMLAB_PYTHON` is present.
+Verifies exact token-level formula compilation, recursive discrepancy propagation, `--skip-lean` trust boundaries, deterministic XSS-escaped interactive HTML/Markdown reports, exact monotone enclosure vs naive interval overestimation, SIVIA + HC4 contraction and soundness, strict three-state falsification (`feasible` / `indeterminate` / `falsified`), Z3 minimal `unsat_core` + discrepancy-propagated nonlinear `SafetySpec` rejection, zero-gap OED rejection, all four evidence qualification stages, unmodeled varying-condition rejection, real Lean `v4.36.0` compilation with 3-axiom audit and tamper rejection, and process-isolated `FormalChemLab` JSON round-trip (`system_ref@2`, `experiment_observation@2`, dynamic candidate protocol reconciliation, and `discovery_feedback@2`) when a sibling `FormalChemLab/.venv/bin/python` or `FORMALCHEMLAB_PYTHON` is present.
 
-### 4. Run the End-to-End Domain Cases (Li-NRR, CO₂RR & Thermal CO₂-to-Methanol)
+### 5. Run the End-to-End Domain Cases (Li-NRR, CO₂RR & Thermal CO₂-to-Methanol)
+
+Every `demo-*` command writes `report.html` and `report.md` into `--out`, accepts `--skip-lean` (fast exploration without Lean), and accepts `--summary` (concise human-readable terminal summary instead of default JSON):
 
 ```bash
 # Case 1 — Li-NRR (Li et al., Nature 2024):
-formalchemgen demo-nature2024 --out outputs/nature2024-v2
+formalchemgen demo-nature2024 --out outputs/nature2024-v2 --summary
 formalchemgen demo-nature2024 --live-openalex --out outputs/nature2024-v2
 
 # Case 2 — CO2RR pulsed anti-salt-precipitation MEA (Xu et al., ACS Energy Lett. 2021):
-formalchemgen demo-co2rr2021 --out outputs/co2rr2021
+formalchemgen demo-co2rr2021 --out outputs/co2rr2021 --summary
 formalchemgen demo-co2rr2021 --live-openalex --out outputs/co2rr2021
-python benchmarks/v2_co2rr_benchmark.py
 
 # Case 3 — Non-electrochemical fixed-bed thermal CO2 hydrogenation to methanol (ACS Omega, CMA 400):
-formalchemgen demo-meoh2025 --out outputs/meoh2025
+formalchemgen demo-meoh2025 --skip-lean --summary --out outputs/meoh2025
 formalchemgen demo-meoh2025 --live-openalex --out outputs/meoh2025
-python benchmarks/v2_thermal_meoh_benchmark.py
 
 # Validate any exported Lab contract file:
 formalchemgen validate-lab-contract outputs/nature2024-v2/system_ref.json
@@ -154,6 +174,7 @@ formalchemgen validate-lab-contract outputs/nature2024-v2/system_ref.json
 
 ## Governance, Review & Historical Releases
 
+- Custom-system onboarding guide: [docs/quickstart_custom_system.md](docs/quickstart_custom_system.md)
 - Architecture specification: [docs/architecture_v2.0.md](docs/architecture_v2.0.md) (historical specs preserved in `docs/architecture_v0.{1,2,3}.md`, `v1.0.md`, `v1.1.md`)
 - Governance & module stability tiers: [GOVERNANCE.md](GOVERNANCE.md)
 - Decision controls & AI policy: [DECISION_MAKING.md](DECISION_MAKING.md), [AI-POLICY.md](AI-POLICY.md)

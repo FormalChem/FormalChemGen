@@ -219,13 +219,14 @@ def hypotheses(model):
             replace(p, prior=bounds.get(p.name, p.prior)) for p in model.parameters))
 
 
-def pipeline(model, training, holdout, out, formalchem_root=None):
+def pipeline(model, training, holdout, out, formalchem_root=None, skip_lean=False):
     return run_v2_pipeline(model, training, external_references=external_references(),
         discrepancy_delta=DELTA, holdout_observations=holdout, candidate_points=grid(),
         baseline_point=BASE, objective_name=STY, failure_observable=S_MEOH,
         failure_threshold=MIN_SELECTIVITY, extra_min_bounds={S_MEOH: MIN_SELECTIVITY},
         dominance_mode="uncoupled", out_dir=out, budget=InversionBudget(min_width_ratio=F(1, 32)),
-        oed_models=tuple(hypotheses(model)), oed_observable=S_MEOH, formalchem_root=formalchem_root)
+        oed_models=tuple(hypotheses(model)), oed_observable=S_MEOH, formalchem_root=formalchem_root,
+        skip_lean=skip_lean)
 
 
 def table3_residuals():
@@ -387,10 +388,10 @@ def lab_roundtrip(model, result, live=False):
     return dict(status="ok", live=live, ingestion=ingestion, **response)
 
 
-def run(out, *, live_openalex=False, formalchem_root=None):
+def run(out, *, live_openalex=False, formalchem_root=None, skip_lean=False):
     model = build_model()
     training, holdout = observations()
-    result = pipeline(model, training, holdout, out, formalchem_root)
+    result = pipeline(model, training, holdout, out, formalchem_root, skip_lean=skip_lean)
     if "lab" in result:
         result["diagnostics"] = diagnostics(model, training, result)
         result["roundtrip"] = lab_roundtrip(model, result, live_openalex)
@@ -418,7 +419,9 @@ def summary(result):
                   sintering_violations=sum(bool(e.safety_violations) for e in report.evaluations),
                   z3_rejections=[e.unsat_core for e in report.evaluations if e.unsat_core],
                   oed_gap=str(oed.max_gap), oed_point={k: str(v) for k, v in (oed.recommended_point or {}).items()},
-                  lean=cert.cert_status, axioms=cert.axioms_by_theorem, lint=cert.lint_warnings,
+                  lean="not_run" if cert is None else cert.cert_status,
+                  axioms={} if cert is None else cert.axioms_by_theorem,
+                  lint=[] if cert is None else cert.lint_warnings,
                   lab=lab["status"], protocol=lab.get("settings"), simulated_records=len(lab.get("records", [])),
                   live=lab.get("live"), pair_status=lab.get("pair", {}).get("status"))
     if report.dominating_candidates:
