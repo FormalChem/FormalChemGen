@@ -236,7 +236,7 @@ def high_current_bound(model, training):
                 scope="cross-structure extrapolation only, assuming matched water")
 
 
-def run(out, *, live_openalex=False, formalchem_root=None):
+def run(out, *, live_openalex=False, formalchem_root=None, skip_lean=False):
     from formalchemgen.workflow import run_v2_pipeline
 
     model = build_model()
@@ -246,7 +246,8 @@ def run(out, *, live_openalex=False, formalchem_root=None):
         discrepancy_delta=DELTA, holdout_observations=holdout,
         candidate_points=grid(), baseline_point=point(), objective_name="r_NH3", failure_observable="FE",
         failure_threshold=F(2, 5), extra_min_bounds={"FE": F(1, 2)}, out_dir=out, budget=InversionBudget(max_leaves=4096),
-        oed_models=tuple(hypotheses(model)), oed_observable="FE", formalchem_root=formalchem_root)
+        oed_models=tuple(hypotheses(model)), oed_observable="FE", formalchem_root=formalchem_root,
+        skip_lean=skip_lean)
     if "lab" in result:
         diagnostics = dict(high_FE=bound)
         result["diagnostics"] = diagnostics
@@ -392,7 +393,9 @@ def summary(result):
                   winners=len(report.dominating_candidates), kinetic=len(report.kinetic_failure_controls),
                   hardware=len(report.hardware_infeasible_controls), oed_gap=float(oed.max_gap),
                   oed_point={k: str(v) for k, v in (oed.recommended_point or {}).items()},
-                  lean=cert.cert_status, axioms=cert.axioms_by_theorem, lint=cert.lint_warnings,
+                  lean="not_run" if cert is None else cert.cert_status,
+                  axioms={} if cert is None else cert.axioms_by_theorem,
+                  lint=[] if cert is None else cert.lint_warnings,
                   lab=lab["status"], blocked=lab.get("ingestion", {}).get("has_blocking_falsification"),
                   pair_status=next((e["status"] for e in lab.get("ingestion", {}).get("incompatibility_evidence", [])
                                     if e["pair_id"] == "LiNTf2::PtAu_HOR"), None))
