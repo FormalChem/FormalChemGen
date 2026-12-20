@@ -556,6 +556,56 @@ def _minimal():
     return model, config, rows
 
 
+def _electrochem():
+    # Net full-cell reactions pair CO production and competing HER with OER.
+    # Simulated at theta_fe=0.9, theta_V0=2.4 V. The rate uses 2 F per mol CO
+    # with F approximated by 96485 C/mol and mA converted to umol/s.
+    fe_signs = {"theta_fe": 1, "theta_V0": 0}
+    model = dict(
+        name="Continuous-flow CO2 reduction to CO", domain_tag="electrochem",
+        material_ids=["CO2", "H2O", "Ag", "IrO2"], compartments=["cathode", "anode"],
+        species=[dict(name="CO2", composition={"C": 1, "O": 2}), dict(name="CO", composition={"C": 1, "O": 1}),
+                 dict(name="H2O", composition={"H": 2, "O": 1}), dict(name="H2", composition={"H": 2}),
+                 dict(name="O2", composition={"O": 2})],
+        reactions=[dict(name="CO2_reduction", reactants={"CO2": 2}, products={"CO": 2, "O2": 1}),
+                   dict(name="water_electrolysis", reactants={"H2O": 2}, products={"H2": 2, "O2": 1})],
+        parameters=[dict(name="theta_fe", prior=["0.5", "0.98"], unit="1", provenance="simulated prior"),
+                    dict(name="theta_V0", prior=["2", "3"], unit="V", provenance="simulated prior")],
+        operating_vars=[dict(name="j_mA_cm2", bounds=["10", "90"], unit="mA/cm2"),
+                        dict(name="gap_mm", bounds=["1", "4"], unit="mm"),
+                        dict(name="c_feed_mM", bounds=["20", "30"], unit="mM")],
+        linear_constraints=[dict(constraint_id="feed_limit", terms={"j_mA_cm2": 1, "c_feed_mM": -4}, rhs="0")],
+        safety_specs=[dict(constraint_id="voltage_limit", observable_name="V_cell", upper_bound="4.5")],
+        observables=[dict(name="FE", unit="1", formula="theta_fe / (1 + j_mA_cm2 / (4 * c_feed_mM))",
+                          monotonic_signs=fe_signs),
+                     dict(name="V_cell", unit="V", formula="theta_V0 + j_mA_cm2 * (5 + 5 * gap_mm) / 1000",
+                          monotonic_signs={"theta_fe": 0, "theta_V0": 1}),
+                     dict(name="r_prod", unit="umol/(s*cm2)", formula="1000 * j_mA_cm2 * FE / (2 * 96485)",
+                          monotonic_signs=fe_signs)],
+        discrepancy_delta={"FE": ["-0.01", "0.01"], "V_cell": ["-0.05", "0.05"],
+                           "r_prod": ["-0.001", "0.001"]},
+        literature_conditions=[], unmodeled_gaps=[], default_fallbacks=[], dropped_declarations=[])
+    config = dict(
+        baseline_point=dict(j_mA_cm2="30", gap_mm="1", c_feed_mM="30"), objective_name="r_prod",
+        failure_observable="FE", failure_threshold="0.55", extra_min_bounds={"FE": "0.55"},
+        candidate_grid=dict(j_mA_cm2=["10", "30", "60", "90"], gap_mm=["1", "4"], c_feed_mM=["20", "30"]),
+        budget={"min_width_ratio": "1/32"},
+        external_references=[dict(reference_id="sim_mea", label="Simulated zero-gap cell", observable_name="r_prod",
+                                  measured_interval=["0.4", "0.5"], unit="umol/(s*cm2)",
+                                  regime_kind="cross_structure_ceiling", changed_factors=["gas-fed zero-gap MEA"],
+                                  duration_s=None, replicates=None, blank_verified=False, source="Simulation")])
+    rows = [dict(observation_id=f"sim_{j}_{obs}", split=split, observable=obs, unit=unit,
+                 value=value, plus_minus=spread, j_mA_cm2=j, gap_mm=gap, c_feed_mM="30",
+                 uncertainty_type="simulated_benchmark", bound_interpretation="hard_bound",
+                 batch_id=f"batch_{j}", evidence_tier="simulated_benchmark", evidence_strength="single_trace",
+                 blank_verified="false", dataset_doi="unpublished simulation", dataset_license="generated",
+                 source="Simulated CO2 flow cell")
+            for split, j, gap, fe, voltage in (("train", "30", "1", "0.72", "2.7"),
+                                              ("holdout", "60", "2", "0.60", "3.3"))
+            for obs, unit, value, spread in (("FE", "1", fe, "0.01"), ("V_cell", "V", voltage, "0.03"))]
+    return model, config, rows
+
+
 def _thermal_case():
     # Older editable installations may expose only the first two examples.
     import examples
@@ -612,7 +662,7 @@ def _thermal_meoh():
 
 def init_project(target_dir, *, template="minimal") -> Path:
     """Create an editable three-file project without overwriting existing content."""
-    templates = {"minimal": _minimal, "thermal_meoh": _thermal_meoh}
+    templates = {"minimal": _minimal, "electrochem": _electrochem, "thermal_meoh": _thermal_meoh}
     if template not in templates:
         raise ValueError(f"unknown template: {template}")
     root = Path(target_dir)

@@ -20,6 +20,7 @@ formalchemgen init-project my_catalyst --template minimal
 Templates:
 
 - `minimal` — a one-variable catalytic isomerization (A to B) with a single parameter pair, one observable and three simulated rows. Good for checking the toolchain end to end.
+- `electrochem` — a continuous-flow CO2 reduction to CO system (Ag cathode / IrO2 anode), with two parameters (`theta_fe`, `theta_V0`), three operating variables (`j_mA_cm2`, `gap_mm`, `c_feed_mM`), one linear feed constraint, a `4.5 V` cell-voltage safety bound, a derived production-rate observable (`r_prod`) and one simulated external zero-gap MEA reference. Good for studying a coupled voltage/selectivity trade-off.
 - `thermal_meoh` — the fixed-bed CO2-to-methanol system from the worked example (`CMA 400`, CuMn/Al2O3), including the Table 3 observations, the discrepancy bounds, the external reference ceilings and a compact candidate list (`candidate_points`).
 
 The command creates an editable directory with exactly three files:
@@ -74,7 +75,7 @@ my_catalyst/
 formalchemgen run my_catalyst --skip-lean --out outputs/my_catalyst
 ```
 
-The command writes all JSON artifacts (`audit.json`, `inversion.json`, `optimization.json`, `holdout.json`, `decision.json`, ...) plus the human-facing reports:
+The command prints a concise human-readable terminal summary by default; pass `--json` to print the canonical result instead (`--summary` is the explicit default and is mutually exclusive with `--json`; for the `demo-*` commands, the default is the compact JSON summary and `--summary` selects the human-readable terminal summary). Feasible runs write all JSON artifacts (`audit.json`, `inversion.json`, `optimization.json`, `holdout.json`, `decision.json`, ...) alongside the human-facing reports (runs that terminate early at inversion as `indeterminate` or `falsified` write `audit.json`, `inversion.json`, and both reports):
 
 - `outputs/my_catalyst/report.html` — self-contained, offline, interactive diagnostic report (inline SVG interval chart, filterable/searchable/sortable operating-window explorer, prior-vs-posterior parameter bars, holdout table, verification provenance). No external scripts, fonts or network requests.
 - `outputs/my_catalyst/report.md` — the same content as a concise Markdown summary.
