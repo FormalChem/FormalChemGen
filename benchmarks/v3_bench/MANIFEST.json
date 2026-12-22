@@ -163,7 +163,7 @@
     "thermal_meoh_public_benchmark.json": {
       "construction": "observations and hypotheses at v2.0.0 (47b5a81)",
       "doi": "10.1021/acsomega.5c11195",
-      "sha256": "cfa79413ec7324a9c99475ebe87ab73a7b5d191db0249c6480f7937fbc0a5fb4",
+      "sha256": "2668da297fefc24c35a0d9a4c289a163e400bf3e85350d52f511f7c33c7a36d7",
       "source": "examples/cma2025_thermal_meoh_v2/run_case.py",
       "source_license": "CC-BY-NC-ND 4.0",
       "splits": {
@@ -189,7 +189,6 @@
       "upstream": "chemlib v0.20.0"
     }
   },
-  "license": "Apache-2.0",
   "policy": "No tuning on heldout. Labels are for offline scoring only.",
   "protocol": {
     "max_candidates": 64,
@@ -212,6 +211,8 @@
     "python": "3.12.16",
     "z3-solver": "5.5.0.0"
   },
+  "source_data_license_note": "See per-file source_license entries; external literature datasets retain their upstream license status",
   "stop": "no eligible improvement over baseline in any required problem type",
+  "suite_code_and_synthetic_license": "Apache-2.0",
   "tie": "relative difference < 1/20 at the first unequal metric"
 }

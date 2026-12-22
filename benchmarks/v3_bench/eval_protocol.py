@@ -107,14 +107,17 @@ def run_abc(routes, validate, *, reason_feedback=BUDGET.reason_feedback):
 
 
 def unfiltered(cases):
-    """Seeded permutation of all templates, always admitted, without validator feedback."""
-    templates = [c["candidate"] for c in cases]
+    """Admit the seeded sample without filtering. Unsampled cases count as unrecovered."""
+    templates = [(c["id"], c["candidate"]) for c in cases]
 
     def propose(rng, remaining, previous):
-        return rng.sample(templates, len(templates)) if remaining == BUDGET.max_candidates else []
+        if remaining != BUDGET.max_candidates:
+            return []
+        return rng.sample(templates, min(remaining, len(templates)))
 
     trial = run_task(propose, lambda batch: [()] * len(batch), reason_feedback=False)
-    return {c["id"]: True for c in cases}, trial["cpu_ms"]
+    selected = {key for key, _ in trial["history"][0][0]}
+    return {key: key in selected for key, _ in templates}, trial["cpu_ms"]
 
 
 def classification(cases, admitted):

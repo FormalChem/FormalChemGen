@@ -182,14 +182,14 @@ def bilateral(example, thermal):
         observable = example.S_MEOH
         settings = [example.point(T_K=t, T_cool_K=t-10, P_bar=p, GHSV=28000)
                     for t, p in ((548, 50), (528, 50), (548, 80), (548, 85), (548, 90))]
-        projection = dict(card_id=card, requested_outputs=["X_CO2_equilibrium"],
+        projection = dict(card_id=card, requested_outputs=[observable],
                           field_mapping={"T_K": "temperature_K", "P_bar": "pressure_bar"},
                           constants={"H2_CO2_ratio": str(example.H2_CO2)}, pressure_max_bar=80)
     else:
         card = "co2rr_cu_faradaic_efficiency_audit"
         observable = example.FE
         settings = [example.point(V_op=v) for v in ("3.8", "4.0", "4.2")]
-        projection = dict(card_id=card, requested_outputs=["FE_C2H4"],
+        projection = dict(card_id=card, requested_outputs=[observable],
                           field_mapping={"V_op": "cell_voltage_V", "t_op": "pulse_on_s",
                                          "t_regen": "regeneration_s", "T": "temperature_K"},
                           fraction_bounds=[0, 1])
@@ -237,7 +237,10 @@ def build():
                 "chemhyp_hallubench_v0_heldout.json": hallu("heldout"),
                 "co2rr_pulsed_public_benchmark.json": bilateral(xu, False),
                 "thermal_meoh_public_benchmark.json": bilateral(meoh, True)}
-    manifest = dict(license="Apache-2.0", build="python -B benchmarks/v3_bench/build_bench.py",
+    manifest = dict(suite_code_and_synthetic_license="Apache-2.0",
+                    source_data_license_note=("See per-file source_license entries; external literature "
+                                              "datasets retain their upstream license status"),
+                    build="python -B benchmarks/v3_bench/build_bench.py",
                     reference_runtime={"python": "3.12.16", "z3-solver": "5.5.0.0",
                                        "formalchemgen_examples": "47b5a81"},
                     canonical_json="UTF-8, sort_keys=True, separators=(',', ':'), allow_nan=False",

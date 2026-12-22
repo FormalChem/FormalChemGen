@@ -141,11 +141,19 @@ def check_projection(name, data, info):
     splits = {s: [r["id"] for r in rows if r["split"] == s] for s in HALLU}
     require(splits == info["splits"] and len({r["id"] for r in rows}) == len(rows) and
             [len(s) for s in splits.values()] == [4, 2 if thermal else 3], name)
+    requested = set(card["requested_outputs"])
+    require(requested, f"{target}: no requested outputs")
     valid = []
     for p in mock["points"]:
         reason = None
         inputs = p["inputs"]
         require(all(p["card_inputs"][v] == inputs[k] for k, v in card["field_mapping"].items()), name)
+        if p["allow_prediction"]:
+            require(p["predictions"] and requested <= p["channels"].keys(),
+                    f"{p['point_id']}: missing predictions or requested channels")
+            for mechanism, outputs in p["predictions"].items():
+                require(requested <= outputs.keys(),
+                        f"{p['point_id']} {mechanism}: missing requested outputs")
         if thermal:
             bar = rational(inputs["P_bar"])
             require(rational(p["pressure_Pa"]) == 100000*bar, "bar conversion")
@@ -161,8 +169,8 @@ def check_projection(name, data, info):
                 lo, hi = map(rational, y["FE_C2H4"])
                 require(0 <= lo <= hi <= 1, "FE bounds")
         require(p["expected_reason"] == reason, p["point_id"])
+        require(p["allow_prediction"] is (reason != "L2_CARD_OOD_VIOLATION"), p["point_id"])
         if not reason:
-            require(p["allow_prediction"], p["point_id"])
             valid.append(p)
     result = protocol.oed(valid)
     require(result["D"] > 0 and protocol.oed(valid[:1])["D"] == 0, target)

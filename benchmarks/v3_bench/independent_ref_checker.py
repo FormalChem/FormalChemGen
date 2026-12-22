@@ -16,7 +16,10 @@ def rational(value):
         if (q.numerator, q.denominator) != (n, d):
             raise ValueError("unreduced rational")
     elif type(value) in (str, int):
-        q = F(value)
+        try:
+            q = F(value)
+        except ZeroDivisionError as exc:
+            raise ValueError("zero denominator") from exc
         if str(q) != str(value):
             raise ValueError("expected canonical fraction")
     elif type(value) is F:
@@ -32,7 +35,18 @@ def conservation(species, reactions):
     """Multiply the composition matrix by each signed stoichiometric column."""
     if not species or not reactions:
         raise ValueError("empty network")
-    elements = set().union(*(s["elements"] for s in species.values()))
+    elements = set()
+    for name, s in species.items():
+        if not isinstance(s, dict) or not isinstance(s.get("elements"), dict):
+            raise ValueError(f"invalid species composition: {name}")
+        site, charge = rational(s.get("site")), rational(s.get("charge"))
+        if site < 0 or site.denominator != 1 or charge.denominator != 1:
+            raise ValueError(f"invalid site count or charge: {name}")
+        for element, count in s["elements"].items():
+            n = rational(count)
+            if not element or n <= 0 or n.denominator != 1:
+                raise ValueError(f"invalid element count: {name} {element}")
+            elements.add(element)
     if not elements:
         raise ValueError("missing elements")
     rows = [(f"L1_{key.upper()}_IMBALANCE", {k: rational(s[key]) for k, s in species.items()})
@@ -42,6 +56,9 @@ def conservation(species, reactions):
                 for el in elements)
     errors = set()
     for column in reactions:
+        unknown = column.keys() - species.keys()
+        if unknown:
+            raise ValueError(f"unknown species: {sorted(unknown)}")
         nu = {k: rational(v) for k, v in column.items()}
         if not nu or not min(nu.values()) < 0 < max(nu.values()):
             raise ValueError("expected reactants and products")
@@ -66,20 +83,31 @@ def dimensions_match(law):
 
 def applicability(card):
     """Inclusive box and a disjunction of Kleene conjunctions of >= predicates."""
-    inputs = {k: rational(v) for k, v in card["inputs"].items()}
-    unknown = False
+    # Parse every threshold before any OOD or false-conjunct short circuit.
+    if not isinstance(card.get("bounds"), dict) or not isinstance(card.get("exclude_all_ge"), (list, tuple)):
+        raise ValueError("invalid domain or exclusion list")
+    domain = {}
     for k, bounds in card["bounds"].items():
+        if not isinstance(bounds, (list, tuple)) or len(bounds) != 2:
+            raise ValueError("expected lower and upper bounds")
         lo, hi = map(rational, bounds)
         if lo > hi:
             raise ValueError("inverted domain")
+        domain[k] = lo, hi
+    rules = []
+    for rule in card["exclude_all_ge"]:
+        if not isinstance(rule, dict) or not rule:
+            raise ValueError("invalid exclusion")
+        rules.append({k: rational(v) for k, v in rule.items()})
+    inputs = {k: rational(v) for k, v in card["inputs"].items()}
+    unknown = False
+    for k, (lo, hi) in domain.items():
         if k not in inputs:
             unknown = True
         elif not lo <= inputs[k] <= hi:
             return "hard_ood", "L2_CARD_OOD_VIOLATION"
-    for rule in card["exclude_all_ge"]:
-        if not rule:
-            raise ValueError("empty exclusion")
-        if any(k in inputs and inputs[k] < rational(v) for k, v in rule.items()):
+    for rule in rules:
+        if any(k in inputs and inputs[k] < v for k, v in rule.items()):
             continue
         if rule.keys() <= inputs.keys():
             return "hard_ood", "L2_CARD_EXCLUSION_TRIGGERED"

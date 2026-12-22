@@ -332,7 +332,7 @@
       },
       "pressure_max_bar": 80,
       "requested_outputs": [
-        "X_CO2_equilibrium"
+        "S_MeOH"
       ]
     }
   },
