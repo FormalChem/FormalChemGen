@@ -18,19 +18,26 @@ import time
 import textwrap
 
 from .canonical import CanonicalMixin, check_lean_ident, to_fraction
-from .lean_backend import detect_lean_library_backend, import_line
+from .lean_backend import detect_lean_library_backend, import_line, resolve_formalchem_root
 
 _compile_admission = ContextVar("lean_compile_admission", default=lambda: float("inf"))
 
-def resolve_formalchem_root(formalchem_root=None) -> Path:
-    root = formalchem_root if formalchem_root is not None else (
-        os.environ.get("CHEMLIB_ROOT") or os.environ.get("FORMALCHEM_ROOT"))
-    if root is not None:
-        return Path(root).expanduser().resolve()
-    parent = Path(__file__).resolve().parents[2]
-    if (parent / "chemlib/.lake/build/lib/lean/Chemlib.olean").is_file():
-        return parent / "chemlib"
-    return parent / "FormalChem"
+
+class ForbiddenLeanSource(ValueError):
+    """A declaration, axiom or piece of syntax is outside the proof policy."""
+
+
+class LeanLintWarning(ValueError):
+    """A warning disqualifies the certificate."""
+
+
+def resolve_imports(backend, modules: Sequence[str]):
+    """Resolve exact physical paths. Manifest keys never depend on namespace inference."""
+    names = sorted(set(modules))
+    if any(not m.startswith(("Chemlib.", "FormalChem.")) for m in names):
+        raise ValueError("expected qualified chemistry module paths")
+    lines = [import_line(m, backend=backend) for m in names]
+    return lines, {m: backend.module_olean_sha256(m) for m in names}
 
 
 def preflight_lean_env(formalchem_root: Path, *, expected_lean_version: str = "4.36.0") -> dict:
@@ -152,7 +159,8 @@ run_cmd do
 def _lean_run(env, build, args, timeout, stdin=None):
     timeout = min(timeout, _compile_admission.get()())
     paths = os.pathsep.join(map(str, (build, *env["library_paths"])))
-    return subprocess.run([env["lean_bin"], "-DautoImplicit=false", "-DrelaxedAutoImplicit=false", *args],
+    jobs = ["-j1"] if env.get("single_thread") else []
+    return subprocess.run([env["lean_bin"], *jobs, "-DautoImplicit=false", "-DrelaxedAutoImplicit=false", *args],
                           env=dict(os.environ, LEAN_PATH=paths, ELAN_TOOLCHAIN=env["lean_toolchain"]),
                           cwd=build, input=stdin, text=True, capture_output=True, timeout=timeout)
 
@@ -239,11 +247,14 @@ def _claims(model, report, oed):
     return claims
 
 
-def _sources(model, report, oed, env):
+def _sources(model, report, oed, env, *, extra_modules=()):
     digest = model.canonical_sha256()
     prefix = check_lean_ident("M" + digest[:12])
     module = "Foundations.Stoichiometry"
-    imports = [import_line(module, backend=env["backend"]), "import Mathlib.Tactic.NormNum"]
+    backend = env["backend"]
+    main = backend.qualify_module(module)
+    extra, hashes = resolve_imports(backend, [m for m in extra_modules if m != main])
+    imports = ["import " + main, *extra, "import Mathlib.Tactic.NormNum"]
     statements = list(imports)
     proofs = [f"import {prefix}Statement"]
     pairs = []
@@ -263,7 +274,7 @@ def _sources(model, report, oed, env):
             raise ValueError(guard.message)
     manifest = dict(system_sha256=digest, module_prefix=prefix, required_theorems=pairs,
                     statement_sha256=sha256(statement).hexdigest(), proof_sha256=sha256(proof).hexdigest(),
-                    imported_module_olean_sha256={module: env["backend"].module_olean_sha256(module)},
+                    imported_module_olean_sha256={module: backend.module_olean_sha256(module), **hashes},
                     axiom_profile="standard_only", **{k: env[k] for k in (
                         "core_olean_sha256", "alpha_olean_sha256", "lake_manifest_sha256", "lean_toolchain")})
     files = {prefix + "Statement.lean": statement, prefix + "Proof.lean": proof,
@@ -271,27 +282,18 @@ def _sources(model, report, oed, env):
     return manifest, files
 
 
-def verify_certificate(model, opt_report, *, oed_result=None, out_dir, formalchem_root=None,
-                       timeout=180):
-    """Regenerate from trusted inputs and compile only byte-identical sources."""
-    start = time.monotonic_ns()
-    directory = Path(out_dir)
-    if directory.is_symlink():
-        raise ValueError("symlink certificate directory")
-    env = preflight_lean_env(resolve_formalchem_root(formalchem_root))
-    manifest, files = _sources(model, opt_report, oed_result, env)
-    for name, data in files.items():
-        if _read_source(directory / name) != data:
-            raise ValueError(f"certificate hash lock mismatch: {name}")
-    prefix = manifest["module_prefix"]
-    pairs = manifest["required_theorems"]
+def _compile_and_audit(env, files, prefix, pairs, timeout):
+    """Compile guarded bytes in a fresh directory and check every local constant."""
     with tempfile.TemporaryDirectory() as temp:
         build = Path(temp)
         for name, data in files.items():
             if name.endswith(".lean"):
                 output = _compile(env, build, name, data, timeout, lint=True)
                 for line in output.splitlines():
-                    if json.loads(line).get("severity") in ("warning", "error"):
+                    severity = json.loads(line).get("severity")
+                    if severity == "warning":
+                        raise LeanLintWarning(line)
+                    if severity == "error":
                         raise ValueError(line)
         audit = _audit_source(prefix + "Statement", prefix + "Proof", pairs)
         run = _lean_run(env, build, ["--json", "--stdin"], timeout, audit)
@@ -299,11 +301,33 @@ def verify_certificate(model, opt_report, *, oed_result=None, out_dir, formalche
         infos = [m["data"] for m in messages if m.get("severity") == "information"]
         if (run.returncode or len(infos) != 3 or len(messages) != 3
                 or infos[:2] != ["declarations checked", "types checked"]):
-            raise ValueError(run.stdout + run.stderr or "incomplete kernel audit")
+            diagnostic = run.stdout + run.stderr
+            if "forbidden axiom" in diagnostic or "forbidden declaration" in diagnostic:
+                raise ForbiddenLeanSource(diagnostic)
+            raise ValueError(diagnostic or "incomplete kernel audit")
         axioms = {n: tuple(sorted(ax)) for n, ax in json.loads(infos[2])}
         required = tuple(n for n, _ in pairs)
         if sorted(axioms) != sorted(required):
             raise ValueError("missing theorem axiom report")
+    return axioms
+
+
+def verify_certificate(model, opt_report, *, oed_result=None, out_dir, formalchem_root=None,
+                       timeout=180, extra_modules=()):
+    """Regenerate from trusted inputs and compile only byte-identical sources."""
+    start = time.monotonic_ns()
+    directory = Path(out_dir)
+    if directory.is_symlink():
+        raise ValueError("symlink certificate directory")
+    env = preflight_lean_env(resolve_formalchem_root(formalchem_root))
+    manifest, files = _sources(model, opt_report, oed_result, env, extra_modules=extra_modules)
+    for name, data in files.items():
+        if _read_source(directory / name) != data:
+            raise ValueError(f"certificate hash lock mismatch: {name}")
+    prefix = manifest["module_prefix"]
+    pairs = manifest["required_theorems"]
+    axioms = _compile_and_audit(env, files, prefix, pairs, timeout)
+    required = tuple(n for n, _ in pairs)
     return CertificateResult("certificate_verified", prefix, required, manifest["proof_sha256"],
                              str(directory / "certificate_manifest.json"),
                              str(directory / (prefix + "Statement.lean")),
@@ -311,15 +335,17 @@ def verify_certificate(model, opt_report, *, oed_result=None, out_dir, formalche
                              (time.monotonic_ns() - start) // 10**6, manifest["system_sha256"])
 
 
-def certify_v2_run(model, opt_report, *, oed_result=None, out_dir, formalchem_root=None, timeout=180):
+def certify_v2_run(model, opt_report, *, oed_result=None, out_dir, formalchem_root=None, timeout=180,
+                   extra_modules=()):
     root, directory = resolve_formalchem_root(formalchem_root), Path(out_dir).resolve()
     if any(directory.is_relative_to(p.resolve()) for p in (root, root.parent / "chemlib", root.parent / "FormalChem")):
         raise ValueError("certificate destination inside upstream library")
-    _, files = _sources(model, opt_report, oed_result, preflight_lean_env(root))
+    extra_modules = tuple(extra_modules)
+    _, files = _sources(model, opt_report, oed_result, preflight_lean_env(root), extra_modules=extra_modules)
     directory.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=directory) as temp:
         for name, data in files.items():
             (Path(temp) / name).write_bytes(data)
             (Path(temp) / name).replace(directory / name)
     return verify_certificate(model, opt_report, oed_result=oed_result, out_dir=directory,
-                              formalchem_root=root, timeout=timeout)
+                              formalchem_root=root, timeout=timeout, extra_modules=extra_modules)
