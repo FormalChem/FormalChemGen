@@ -1,0 +1,279 @@
+{
+  "M": 4,
+  "benchmark": "Volmer-Heyrovsky",
+  "equilibrium_concentration": 1,
+  "models": {
+    "heyrovsky_sat": {
+      "alpha1": "1/2",
+      "alpha2": "1/2",
+      "f": 1,
+      "k1m0": 2,
+      "k1p0": 4,
+      "k2m0": 2,
+      "k2p0": 1
+    },
+    "volmer": {
+      "alpha1": "1/2",
+      "alpha2": "1/2",
+      "f": 1,
+      "k1m0": 2,
+      "k1p0": 1,
+      "k2m0": 2,
+      "k2p0": 4
+    }
+  },
+  "module": "Chemlib.Electrochemistry.TafelIdentifiability.NonUniqueness",
+  "points": [
+    {
+      "c": 2,
+      "exp_half_f_eta": 1,
+      "point_id": "fixture:vh-0",
+      "predictions": {
+        "heyrovsky_sat": {
+          "apparent_alpha": [
+            "61/42",
+            "61/42"
+          ],
+          "current": [
+            "12/7",
+            "12/7"
+          ],
+          "reaction_order": [
+            "41/21",
+            "41/21"
+          ],
+          "theta": [
+            "5/7",
+            "5/7"
+          ]
+        },
+        "volmer": {
+          "apparent_alpha": [
+            "61/42",
+            "61/42"
+          ],
+          "current": [
+            "12/7",
+            "12/7"
+          ],
+          "reaction_order": [
+            "41/21",
+            "41/21"
+          ],
+          "theta": [
+            "2/7",
+            "2/7"
+          ]
+        }
+      }
+    },
+    {
+      "c": 1,
+      "exp_half_f_eta": 2,
+      "point_id": "fixture:vh-1",
+      "predictions": {
+        "heyrovsky_sat": {
+          "apparent_alpha": [
+            "4/5",
+            "4/5"
+          ],
+          "current": [
+            "5/2",
+            "5/2"
+          ],
+          "reaction_order": [
+            "13/10",
+            "13/10"
+          ],
+          "theta": [
+            "3/4",
+            "3/4"
+          ]
+        },
+        "volmer": {
+          "apparent_alpha": [
+            "4/5",
+            "4/5"
+          ],
+          "current": [
+            "5/2",
+            "5/2"
+          ],
+          "reaction_order": [
+            "13/10",
+            "13/10"
+          ],
+          "theta": [
+            "1/4",
+            "1/4"
+          ]
+        }
+      }
+    },
+    {
+      "c": 2,
+      "exp_half_f_eta": 2,
+      "point_id": "fixture:vh-2",
+      "predictions": {
+        "heyrovsky_sat": {
+          "apparent_alpha": [
+            "863/1386",
+            "863/1386"
+          ],
+          "current": [
+            "63/11",
+            "63/11"
+          ],
+          "reaction_order": [
+            "778/693",
+            "778/693"
+          ],
+          "theta": [
+            "17/22",
+            "17/22"
+          ]
+        },
+        "volmer": {
+          "apparent_alpha": [
+            "863/1386",
+            "863/1386"
+          ],
+          "current": [
+            "63/11",
+            "63/11"
+          ],
+          "reaction_order": [
+            "778/693",
+            "778/693"
+          ],
+          "theta": [
+            "5/22",
+            "5/22"
+          ]
+        }
+      }
+    }
+  ],
+  "provenance_tier": "simulated_benchmark",
+  "scenarios": {
+    "current_only": {
+      "channels": {
+        "apparent_alpha": {
+          "epsilon": 0,
+          "scale": 1
+        },
+        "current": {
+          "epsilon": 0,
+          "scale": 1
+        },
+        "reaction_order": {
+          "epsilon": 0,
+          "scale": 1
+        }
+      },
+      "expected_status": "unresolved"
+    },
+    "high_noise": {
+      "channels": {
+        "apparent_alpha": {
+          "epsilon": 0,
+          "scale": 1
+        },
+        "current": {
+          "epsilon": 0,
+          "scale": 1
+        },
+        "reaction_order": {
+          "epsilon": 0,
+          "scale": 1
+        },
+        "theta": {
+          "epsilon": "3/10",
+          "scale": 1
+        }
+      },
+      "expected_status": "unresolved"
+    },
+    "low_noise": {
+      "channels": {
+        "apparent_alpha": {
+          "epsilon": 0,
+          "scale": 1
+        },
+        "current": {
+          "epsilon": 0,
+          "scale": 1
+        },
+        "reaction_order": {
+          "epsilon": 0,
+          "scale": 1
+        },
+        "theta": {
+          "epsilon": "1/100",
+          "scale": 1
+        }
+      },
+      "expected_status": "separated"
+    }
+  },
+  "synthetic_three_model_control": [
+    {
+      "channels": {
+        "y": {
+          "epsilon": "1/2",
+          "scale": 2
+        }
+      },
+      "point_id": "fixture:contrast-0",
+      "predictions": {
+        "a": {
+          "y": [
+            0,
+            0
+          ]
+        },
+        "b": {
+          "y": [
+            0,
+            0
+          ]
+        },
+        "c": {
+          "y": [
+            12,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "channels": {
+        "y": {
+          "epsilon": "1/2",
+          "scale": 2
+        }
+      },
+      "point_id": "fixture:contrast-1",
+      "predictions": {
+        "a": {
+          "y": [
+            0,
+            0
+          ]
+        },
+        "b": {
+          "y": [
+            4,
+            4
+          ]
+        },
+        "c": {
+          "y": [
+            8,
+            8
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,347 @@
+{
+  "benchmark": "CMA 400 thermal CO2 hydrogenation to methanol",
+  "conditions_meta": {
+    "analytics": "online_GC_TCD_3x",
+    "calcination_temp_C": "400",
+    "catalyst_material": "CuMn_Al2O3",
+    "feed_H2_CO2_ratio": "3.43",
+    "reactor_type": "fixed_bed_tubular"
+  },
+  "doi": "10.1021/acsomega.5c11195",
+  "observations": [
+    {
+      "id": "cma400_x_275_28k",
+      "inputs": {
+        "GHSV": "28000",
+        "P_bar": "85",
+        "T_K": "548",
+        "T_cool_K": "538",
+        "dP_bed_bar": "1/2"
+      },
+      "interval": [
+        "409/2500",
+        "217/1250"
+      ],
+      "observable": "X_CO2",
+      "provenance_tier": "literature",
+      "row_group": "row-cma400-548-28000",
+      "source": "PMC12902845 Table 3 CMA 400",
+      "split": "dev",
+      "uncertainty_type": "assumed",
+      "unit": "1"
+    },
+    {
+      "id": "cma400_s_275_28k",
+      "inputs": {
+        "GHSV": "28000",
+        "P_bar": "85",
+        "T_K": "548",
+        "T_cool_K": "538",
+        "dP_bed_bar": "1/2"
+      },
+      "interval": [
+        "2371/10000",
+        "2531/10000"
+      ],
+      "observable": "S_MeOH",
+      "provenance_tier": "literature",
+      "row_group": "row-cma400-548-28000",
+      "source": "PMC12902845 Table 3 CMA 400",
+      "split": "dev",
+      "uncertainty_type": "assumed",
+      "unit": "1"
+    },
+    {
+      "id": "cma400_x_300_28k",
+      "inputs": {
+        "GHSV": "28000",
+        "P_bar": "85",
+        "T_K": "573",
+        "T_cool_K": "563",
+        "dP_bed_bar": "1/2"
+      },
+      "interval": [
+        "593/2500",
+        "309/1250"
+      ],
+      "observable": "X_CO2",
+      "provenance_tier": "literature",
+      "row_group": "row-cma400-573-28000",
+      "source": "PMC12902845 Table 3 CMA 400",
+      "split": "dev",
+      "uncertainty_type": "assumed",
+      "unit": "1"
+    },
+    {
+      "id": "cma400_s_300_28k",
+      "inputs": {
+        "GHSV": "28000",
+        "P_bar": "85",
+        "T_K": "573",
+        "T_cool_K": "563",
+        "dP_bed_bar": "1/2"
+      },
+      "interval": [
+        "1147/10000",
+        "1307/10000"
+      ],
+      "observable": "S_MeOH",
+      "provenance_tier": "literature",
+      "row_group": "row-cma400-573-28000",
+      "source": "PMC12902845 Table 3 CMA 400",
+      "split": "dev",
+      "uncertainty_type": "assumed",
+      "unit": "1"
+    },
+    {
+      "id": "cma400_holdout_x_275_7k",
+      "inputs": {
+        "GHSV": "7000",
+        "P_bar": "85",
+        "T_K": "548",
+        "T_cool_K": "538",
+        "dP_bed_bar": "1/2"
+      },
+      "interval": [
+        "587/2500",
+        "153/625"
+      ],
+      "observable": "X_CO2",
+      "provenance_tier": "literature",
+      "row_group": "row-cma400-548-7000",
+      "source": "PMC12902845 Table 3 CMA 400",
+      "split": "heldout",
+      "uncertainty_type": "assumed",
+      "unit": "1"
+    },
+    {
+      "id": "cma400_holdout_s_275_7k",
+      "inputs": {
+        "GHSV": "7000",
+        "P_bar": "85",
+        "T_K": "548",
+        "T_cool_K": "538",
+        "dP_bed_bar": "1/2"
+      },
+      "interval": [
+        "1971/5000",
+        "2051/5000"
+      ],
+      "observable": "S_MeOH",
+      "provenance_tier": "literature",
+      "row_group": "row-cma400-548-7000",
+      "source": "PMC12902845 Table 3 CMA 400",
+      "split": "heldout",
+      "uncertainty_type": "assumed",
+      "unit": "1"
+    }
+  ],
+  "offline_projection": {
+    "advisory_only": true,
+    "claim_scope": "partial_model_only",
+    "ledger_write": false,
+    "oracle_mode": "mock_deterministic",
+    "points": [
+      {
+        "allow_prediction": true,
+        "card_inputs": {
+          "H2_CO2_ratio": "343/100",
+          "pressure_bar": "50",
+          "temperature_K": "548"
+        },
+        "channels": {
+          "S_MeOH": {
+            "epsilon": "1/1000",
+            "scale": 1
+          }
+        },
+        "expected_reason": null,
+        "inputs": {
+          "GHSV": "28000",
+          "P_bar": "50",
+          "T_K": "548",
+          "T_cool_K": "538",
+          "dP_bed_bar": "1/2"
+        },
+        "mock_conversion_and_ceiling": [
+          "1/10",
+          "1/5"
+        ],
+        "point_id": "fixture:S_MeOH-0",
+        "predictions": {
+          "high_rwgs_penalty": {
+            "S_MeOH": [
+              "18629/91400",
+              "21371/91400"
+            ]
+          },
+          "low_rwgs_penalty": {
+            "S_MeOH": [
+              "18629/91400",
+              "21371/91400"
+            ]
+          }
+        },
+        "pressure_Pa": "5000000"
+      },
+      {
+        "allow_prediction": true,
+        "card_inputs": {
+          "H2_CO2_ratio": "343/100",
+          "pressure_bar": "50",
+          "temperature_K": "528"
+        },
+        "channels": {
+          "S_MeOH": {
+            "epsilon": "1/1000",
+            "scale": 1
+          }
+        },
+        "expected_reason": null,
+        "inputs": {
+          "GHSV": "28000",
+          "P_bar": "50",
+          "T_K": "528",
+          "T_cool_K": "518",
+          "dP_bed_bar": "1/2"
+        },
+        "mock_conversion_and_ceiling": [
+          "1/10",
+          "1/5"
+        ],
+        "point_id": "fixture:S_MeOH-1",
+        "predictions": {
+          "high_rwgs_penalty": {
+            "S_MeOH": [
+              "15403/39800",
+              "50603/120200"
+            ]
+          },
+          "low_rwgs_penalty": {
+            "S_MeOH": [
+              "11463/35800",
+              "38423/108200"
+            ]
+          }
+        },
+        "pressure_Pa": "5000000"
+      },
+      {
+        "allow_prediction": true,
+        "card_inputs": {
+          "H2_CO2_ratio": "343/100",
+          "pressure_bar": "80",
+          "temperature_K": "548"
+        },
+        "channels": {
+          "S_MeOH": {
+            "epsilon": "1/1000",
+            "scale": 1
+          }
+        },
+        "expected_reason": "L1_THERMODYNAMIC_CEILING_BREACH",
+        "inputs": {
+          "GHSV": "28000",
+          "P_bar": "80",
+          "T_K": "548",
+          "T_cool_K": "538",
+          "dP_bed_bar": "1/2"
+        },
+        "mock_conversion_and_ceiling": [
+          "3/10",
+          "1/5"
+        ],
+        "point_id": "fixture:S_MeOH-2",
+        "predictions": {
+          "high_rwgs_penalty": {
+            "S_MeOH": [
+              "234469/1035400",
+              "265531/1035400"
+            ]
+          },
+          "low_rwgs_penalty": {
+            "S_MeOH": [
+              "234469/1035400",
+              "265531/1035400"
+            ]
+          }
+        },
+        "pressure_Pa": "8000000"
+      },
+      {
+        "allow_prediction": false,
+        "card_inputs": {
+          "H2_CO2_ratio": "343/100",
+          "pressure_bar": "85",
+          "temperature_K": "548"
+        },
+        "channels": {
+          "S_MeOH": {
+            "epsilon": "1/1000",
+            "scale": 1
+          }
+        },
+        "expected_reason": "L2_CARD_OOD_VIOLATION",
+        "inputs": {
+          "GHSV": "28000",
+          "P_bar": "85",
+          "T_K": "548",
+          "T_cool_K": "538",
+          "dP_bed_bar": "1/2"
+        },
+        "point_id": "fixture:S_MeOH-3",
+        "predictions": {},
+        "pressure_Pa": "8500000"
+      },
+      {
+        "allow_prediction": false,
+        "card_inputs": {
+          "H2_CO2_ratio": "343/100",
+          "pressure_bar": "90",
+          "temperature_K": "548"
+        },
+        "channels": {
+          "S_MeOH": {
+            "epsilon": "1/1000",
+            "scale": 1
+          }
+        },
+        "expected_reason": "L2_CARD_OOD_VIOLATION",
+        "inputs": {
+          "GHSV": "28000",
+          "P_bar": "90",
+          "T_K": "548",
+          "T_cool_K": "538",
+          "dP_bed_bar": "1/2"
+        },
+        "point_id": "fixture:S_MeOH-4",
+        "predictions": {},
+        "pressure_Pa": "9000000"
+      }
+    ],
+    "prediction_source": "v2 hypothesis prior envelopes plus discrepancy",
+    "provenance_tier": "simulated_benchmark",
+    "target_card": {
+      "card_id": "co2_hydrogenation_meoh_rwgs_equilibrium",
+      "constants": {
+        "H2_CO2_ratio": "343/100"
+      },
+      "field_mapping": {
+        "P_bar": "pressure_bar",
+        "T_K": "temperature_K"
+      },
+      "pressure_max_bar": 80,
+      "requested_outputs": [
+        "S_MeOH"
+      ]
+    }
+  },
+  "operating_units": {
+    "GHSV": "cm3/g_cat/h",
+    "P_bar": "bar",
+    "T_K": "K",
+    "T_cool_K": "K",
+    "dP_bed_bar": "bar"
+  },
+  "provenance_tier": "literature"
+}
