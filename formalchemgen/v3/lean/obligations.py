@@ -92,7 +92,7 @@ def _claims(record):
         name = f"obligation{i}"
         if constraint == ELEMENT_BALANCED:
             parts = _element_balance(name, species, selected, counts)
-        elif (constraint == POSITIVE_BALANCING and len(selected) == 1
+        elif (constraint == POSITIVE_BALANCING and "reaction" in bindings and len(selected) == 1
               and selected[0]["reactants"] and selected[0]["products"]):
             parts = _positive_balance(name, species, selected[0], counts)
         else:
@@ -125,6 +125,7 @@ def _sources(candidate, claims, env):
         files[prefix + suffix + ".lean"] = source.encode()
     manifest = dict(candidate_sha256=candidate.candidate_sha256, module_prefix=prefix,
                     required_theorems=pairs, obligation_ids=ids, imported_module_olean_sha256=hashes,
+                    core_olean_sha256=env["core_olean_sha256"], alpha_olean_sha256=env["alpha_olean_sha256"],
                     lean_toolchain=env["lean_toolchain"], lake_manifest_sha256=env["lake_manifest_sha256"],
                     axiom_profile="standard_only")
     files["certificate_manifest.json"] = (json.dumps(manifest, sort_keys=True, indent=2) + "\n").encode()
@@ -133,7 +134,10 @@ def _sources(candidate, claims, env):
 
 def _save_or_compare(directory, root, files):
     """Never replace supplied evidence or write into the upstream Lake projects."""
-    target = Path(directory).resolve()
+    raw_dir = Path(directory)
+    if raw_dir.is_symlink():
+        raise ValueError("certificate destination must not be a symlink")
+    target = raw_dir.resolve()
     if any(target.is_relative_to(p.resolve()) for p in (root, root.parent / "chemlib", root.parent / "FormalChem")):
         raise ValueError("certificate destination inside upstream library")
     target.mkdir(parents=True, exist_ok=True)
