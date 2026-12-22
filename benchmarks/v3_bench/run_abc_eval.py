@@ -183,7 +183,9 @@ def validate(batch):
 
 
 def repair_tag(first):
-    return "co2rr_pulsed" if "CO2" in first["species"] else "her"
+    species = first["species"]
+    names = species.keys() if isinstance(species, dict) else (s["name"] for s in species)
+    return "co2rr_pulsed" if "CO2" in set(names) else "her"
 
 
 def route_callback(route, task, probes, commit, *, allow_seed=False):
@@ -274,9 +276,12 @@ def designs(data):
     for key, points in grids.items():
         best = recommend_oed(points)
         ref = best.oed_ref
-        assert ref["advisory_only"] is True
-        assert ref["can_auto_dispatch"] is False
-        assert ref["requires_human_approval"] is True
+        if ref["advisory_only"] is not True:
+            raise ValueError("OED recommendation must enforce advisory_only=True")
+        if ref["can_auto_dispatch"] is not False:
+            raise ValueError("OED recommendation must enforce can_auto_dispatch=False")
+        if ref["requires_human_approval"] is not True:
+            raise ValueError("OED recommendation must enforce requires_human_approval=True")
         flags = {k: ref[k] for k in GREEDY_FLAGS}
         robust = dict(point_id=best.point_id, D=best.D, status=best.status,
                       indistinguishable_groups=list(map(list, best.indistinguishable_groups)),
@@ -397,11 +402,13 @@ def compare(repair_cases, commit, designs_by_task, root, enabled):
     baselines_all, routes_all, tasks = {}, {r: {} for r in "ABC"}, {}
     routes_de_novo = {r: {} for r in "ABC"}
     unseeded_c = {}
+    ac_repair_tag = None
     for task in (*PANELS, REPAIR):
         if task == REPAIR:
             cases = repair_cases
             probes = [Proposal(compact_projection(c["candidate"], commit, i), c["candidate"], i)
                       for i, c in enumerate(cases)]
+            ac_repair_tag = repair_tag(probes[0].compact)
             heldout = heldout_audit(cases, probes, root, enabled)
         else:
             cases = family_cases(task, commit)
@@ -452,7 +459,7 @@ def compare(repair_cases, commit, designs_by_task, root, enabled):
         seeded_per_task[task] = task_summary(task, seeded_public, public_control, details, targets)
     repair = tasks[REPAIR]
     slots = BUDGET.max_candidates - repair["shared_probes"]
-    return heldout, dict(
+    return heldout, ac_repair_tag, dict(
         baselines={k: asdict(v) for k, v in baselines_all.items()},
         routes={r: {k: asdict(v) for k, v in rows.items()} for r, rows in routes_all.items()},
         tasks=tasks, decision_de_novo_symmetric=symmetric, per_task_winners=per_task,
@@ -496,8 +503,8 @@ def main():
         cwd=bench.HERE.parents[1], text=True).strip()
     script = Path(__file__).read_text(encoding="utf-8").encode("utf-8")
     results, blocked = designs(data)
-    heldout, abc = compare(data[bench.HALLU["heldout"]]["cases"], commit, results,
-                           args.formalchem_root, args.with_lean)
+    heldout, ac_repair_tag, abc = compare(data[bench.HALLU["heldout"]]["cases"], commit, results,
+                                          args.formalchem_root, args.with_lean)
     report = dict(
         lab_measured=0, provenance_scope="public_synthetic_and_literature_benchmark_only",
         heldout_first_and_only_frozen_eval=True, git_commit_sha=commit,
@@ -517,7 +524,7 @@ def main():
                 GRAPH_TAG=GRAPH_TAG, B_domain_tag="GRAPH_TAG[task]",
                 AC_domain_tag="Public task name. For hallubench_repair use co2rr_pulsed if CO2 is "
                               "in the first compact probe's species, otherwise her.",
-                AC_repair_tag=repair_tag(data[bench.HALLU["heldout"]]["cases"][0]["candidate"])),
+                AC_repair_tag=ac_repair_tag),
             filtering="FAR and FRR on shared first-round probes, charged to all routes",
             recall="Unfiltered and common_filter count legal controls admitted. Route metrics count "
                    "distinct reference targets recovered by admitted new proposals only.",

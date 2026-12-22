@@ -6,7 +6,7 @@
         "D": "2473/52250",
         "FAR": 1,
         "FRR": 0,
-        "cpu_ms": "9/800",
+        "cpu_ms": "17/1600",
         "proof_coverage": 0,
         "recall": 1,
         "steps": 1
@@ -15,7 +15,7 @@
         "D": 0,
         "FAR": 1,
         "FRR": 0,
-        "cpu_ms": "991/30000",
+        "cpu_ms": "199/6000",
         "proof_coverage": 0,
         "recall": 1,
         "steps": 1
@@ -24,7 +24,7 @@
         "D": "289/550",
         "FAR": 1,
         "FRR": 0,
-        "cpu_ms": "47/3000",
+        "cpu_ms": "83/6000",
         "proof_coverage": 0,
         "recall": 1,
         "steps": 1
@@ -33,7 +33,7 @@
         "D": "402364/13457375",
         "FAR": 1,
         "FRR": 0,
-        "cpu_ms": "41/4000",
+        "cpu_ms": "39/4000",
         "proof_coverage": 0,
         "recall": 1,
         "steps": 1
@@ -46,7 +46,7 @@
             "D": "2473/52250",
             "FAR": 0,
             "FRR": 0,
-            "cpu_ms": "14293/1000",
+            "cpu_ms": "29386/2125",
             "proof_coverage": 1,
             "recall": 1,
             "steps": 3
@@ -55,7 +55,7 @@
             "D": "289/550",
             "FAR": 0,
             "FRR": 0,
-            "cpu_ms": "20171/3000",
+            "cpu_ms": "34039/6000",
             "proof_coverage": 1,
             "recall": 1,
             "steps": 3
@@ -64,7 +64,7 @@
             "D": "402364/13457375",
             "FAR": 0,
             "FRR": 0,
-            "cpu_ms": "46679/3400",
+            "cpu_ms": "8759/680",
             "proof_coverage": 1,
             "recall": 1,
             "steps": 3
@@ -75,7 +75,7 @@
             "D": "2473/52250",
             "FAR": 0,
             "FRR": 0,
-            "cpu_ms": "88171/12000",
+            "cpu_ms": "10427/1500",
             "proof_coverage": 1,
             "recall": "1/4",
             "steps": 1
@@ -84,7 +84,7 @@
             "D": "289/550",
             "FAR": 0,
             "FRR": 0,
-            "cpu_ms": "87221/10000",
+            "cpu_ms": "76417/10000",
             "proof_coverage": 1,
             "recall": "2/3",
             "steps": 1
@@ -93,7 +93,7 @@
             "D": "402364/13457375",
             "FAR": 0,
             "FRR": 0,
-            "cpu_ms": "17383/2400",
+            "cpu_ms": "27423/4000",
             "proof_coverage": 1,
             "recall": "1/2",
             "steps": 1
@@ -104,7 +104,7 @@
             "D": "2473/52250",
             "FAR": 0,
             "FRR": 0,
-            "cpu_ms": "8427/4000",
+            "cpu_ms": "8197/4000",
             "proof_coverage": 0,
             "recall": 0,
             "steps": 1
@@ -113,7 +113,7 @@
             "D": "289/550",
             "FAR": 0,
             "FRR": 0,
-            "cpu_ms": "12563/6000",
+            "cpu_ms": "46/25",
             "proof_coverage": 0,
             "recall": 0,
             "steps": 1
@@ -122,7 +122,7 @@
             "D": "402364/13457375",
             "FAR": 0,
             "FRR": 0,
-            "cpu_ms": "8867/4000",
+            "cpu_ms": "15761/8000",
             "proof_coverage": 0,
             "recall": 0,
             "steps": 1
@@ -186,21 +186,21 @@
       "co2rr_pulsed": {
         "routes": {
           "A": {
-            "cpu_ms": "14293/1000",
+            "cpu_ms": "29386/2125",
             "recall": 1,
             "recovered": 4,
             "steps": 3,
             "total": 4
           },
           "B": {
-            "cpu_ms": "88171/12000",
+            "cpu_ms": "10427/1500",
             "recall": "1/4",
             "recovered": 1,
             "steps": 1,
             "total": 4
           },
           "C": {
-            "cpu_ms": "8427/4000",
+            "cpu_ms": "8197/4000",
             "recall": 0,
             "recovered": 0,
             "steps": 1,
@@ -214,21 +214,21 @@
       "her": {
         "routes": {
           "A": {
-            "cpu_ms": "20171/3000",
+            "cpu_ms": "34039/6000",
             "recall": 1,
             "recovered": 3,
             "steps": 3,
             "total": 3
           },
           "B": {
-            "cpu_ms": "87221/10000",
+            "cpu_ms": "76417/10000",
             "recall": "2/3",
             "recovered": 2,
             "steps": 1,
             "total": 3
           },
           "C": {
-            "cpu_ms": "12563/6000",
+            "cpu_ms": "46/25",
             "recall": 0,
             "recovered": 0,
             "steps": 1,
@@ -242,21 +242,21 @@
       "thermal_meoh": {
         "routes": {
           "A": {
-            "cpu_ms": "46679/3400",
+            "cpu_ms": "8759/680",
             "recall": 1,
             "recovered": 4,
             "steps": 3,
             "total": 4
           },
           "B": {
-            "cpu_ms": "17383/2400",
+            "cpu_ms": "27423/4000",
             "recall": "1/2",
             "recovered": 2,
             "steps": 1,
             "total": 4
           },
           "C": {
-            "cpu_ms": "8867/4000",
+            "cpu_ms": "15761/8000",
             "recall": 0,
             "recovered": 0,
             "steps": 1,
@@ -287,21 +287,21 @@
         "co2rr_pulsed": {
           "routes": {
             "A": {
-              "cpu_ms": "14293/1000",
+              "cpu_ms": "29386/2125",
               "recall": 1,
               "recovered": 4,
               "steps": 3,
               "total": 4
             },
             "B": {
-              "cpu_ms": "88171/12000",
+              "cpu_ms": "10427/1500",
               "recall": "1/4",
               "recovered": 1,
               "steps": 1,
               "total": 4
             },
             "C": {
-              "cpu_ms": "15313/6000",
+              "cpu_ms": "14207/6000",
               "recall": 1,
               "recovered": 4,
               "steps": 2,
@@ -315,21 +315,21 @@
         "her": {
           "routes": {
             "A": {
-              "cpu_ms": "20171/3000",
+              "cpu_ms": "34039/6000",
               "recall": 1,
               "recovered": 3,
               "steps": 3,
               "total": 3
             },
             "B": {
-              "cpu_ms": "87221/10000",
+              "cpu_ms": "76417/10000",
               "recall": "2/3",
               "recovered": 2,
               "steps": 1,
               "total": 3
             },
             "C": {
-              "cpu_ms": "599/250",
+              "cpu_ms": "18551/8000",
               "recall": "2/3",
               "recovered": 2,
               "steps": 2,
@@ -343,21 +343,21 @@
         "thermal_meoh": {
           "routes": {
             "A": {
-              "cpu_ms": "46679/3400",
+              "cpu_ms": "8759/680",
               "recall": 1,
               "recovered": 4,
               "steps": 3,
               "total": 4
             },
             "B": {
-              "cpu_ms": "17383/2400",
+              "cpu_ms": "27423/4000",
               "recall": "1/2",
               "recovered": 2,
               "steps": 1,
               "total": 4
             },
             "C": {
-              "cpu_ms": "30127/12000",
+              "cpu_ms": "26519/12000",
               "recall": 1,
               "recovered": 4,
               "steps": 2,
@@ -376,7 +376,7 @@
           "D": "2473/52250",
           "FAR": 0,
           "FRR": 0,
-          "cpu_ms": "14293/1000",
+          "cpu_ms": "29386/2125",
           "proof_coverage": 1,
           "recall": 1,
           "steps": 3
@@ -385,7 +385,7 @@
           "D": 0,
           "FAR": 0,
           "FRR": 0,
-          "cpu_ms": "118457/64000",
+          "cpu_ms": "55599/32000",
           "proof_coverage": 1,
           "recall": 0,
           "steps": 3
@@ -394,7 +394,7 @@
           "D": "289/550",
           "FAR": 0,
           "FRR": 0,
-          "cpu_ms": "20171/3000",
+          "cpu_ms": "34039/6000",
           "proof_coverage": 1,
           "recall": 1,
           "steps": 3
@@ -403,7 +403,7 @@
           "D": "402364/13457375",
           "FAR": 0,
           "FRR": 0,
-          "cpu_ms": "46679/3400",
+          "cpu_ms": "8759/680",
           "proof_coverage": 1,
           "recall": 1,
           "steps": 3
@@ -414,7 +414,7 @@
           "D": "2473/52250",
           "FAR": 0,
           "FRR": 0,
-          "cpu_ms": "88171/12000",
+          "cpu_ms": "10427/1500",
           "proof_coverage": 1,
           "recall": "1/4",
           "steps": 1
@@ -423,7 +423,7 @@
           "D": 0,
           "FAR": 0,
           "FRR": 0,
-          "cpu_ms": "59513/64000",
+          "cpu_ms": "6869/8000",
           "proof_coverage": 1,
           "recall": 0,
           "steps": 1
@@ -432,7 +432,7 @@
           "D": "289/550",
           "FAR": 0,
           "FRR": 0,
-          "cpu_ms": "87221/10000",
+          "cpu_ms": "76417/10000",
           "proof_coverage": 1,
           "recall": "2/3",
           "steps": 1
@@ -441,7 +441,7 @@
           "D": "402364/13457375",
           "FAR": 0,
           "FRR": 0,
-          "cpu_ms": "17383/2400",
+          "cpu_ms": "27423/4000",
           "proof_coverage": 1,
           "recall": "1/2",
           "steps": 1
@@ -452,7 +452,7 @@
           "D": "2473/52250",
           "FAR": 0,
           "FRR": 0,
-          "cpu_ms": "15313/6000",
+          "cpu_ms": "14207/6000",
           "proof_coverage": 1,
           "recall": 1,
           "steps": 2
@@ -461,7 +461,7 @@
           "D": 0,
           "FAR": 0,
           "FRR": 0,
-          "cpu_ms": "15079/64000",
+          "cpu_ms": "991/4000",
           "proof_coverage": 1,
           "recall": 1,
           "steps": 2
@@ -470,7 +470,7 @@
           "D": "289/550",
           "FAR": 0,
           "FRR": 0,
-          "cpu_ms": "599/250",
+          "cpu_ms": "18551/8000",
           "proof_coverage": 1,
           "recall": "2/3",
           "steps": 2
@@ -479,7 +479,7 @@
           "D": "402364/13457375",
           "FAR": 0,
           "FRR": 0,
-          "cpu_ms": "30127/12000",
+          "cpu_ms": "26519/12000",
           "proof_coverage": 1,
           "recall": 1,
           "steps": 2
@@ -498,7 +498,7 @@
         "D": 0,
         "FAR": 0,
         "FRR": 0,
-        "cpu_ms": "15079/64000",
+        "cpu_ms": "991/4000",
         "proof_coverage": 1,
         "recall": 1,
         "steps": 2
@@ -662,7 +662,7 @@
               "structural_sha256": "d3c9d6e2a1d41d1bc45f58d26e33dbf350ad52bb6e2b163707d2fbefcbedcd5b",
               "tool_versions": {
                 "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
-                "formalchem_commit": "c6ba1b915a6a51d5820a8019ee6906f53d2cbc61",
+                "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
                 "lean_toolchain": "leanprover/lean4:v4.36.0",
                 "random_seed": 20261222,
                 "z3_version": null
@@ -754,7 +754,7 @@
               "structural_sha256": "5cf318516e6effc1ae8a7e5a6e9bed5d56ead3233b75c6751f26a9149a2cc8aa",
               "tool_versions": {
                 "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
-                "formalchem_commit": "c6ba1b915a6a51d5820a8019ee6906f53d2cbc61",
+                "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
                 "lean_toolchain": "leanprover/lean4:v4.36.0",
                 "random_seed": 20261222,
                 "z3_version": null
@@ -843,7 +843,7 @@
               "structural_sha256": "322f8529860f0276c2ba59b3825272a3646ae120927afc219abab86aa9ea1df8",
               "tool_versions": {
                 "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
-                "formalchem_commit": "c6ba1b915a6a51d5820a8019ee6906f53d2cbc61",
+                "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
                 "lean_toolchain": "leanprover/lean4:v4.36.0",
                 "random_seed": 20261222,
                 "z3_version": null
@@ -940,7 +940,7 @@
               "structural_sha256": "d3c9d6e2a1d41d1bc45f58d26e33dbf350ad52bb6e2b163707d2fbefcbedcd5b",
               "tool_versions": {
                 "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
-                "formalchem_commit": "c6ba1b915a6a51d5820a8019ee6906f53d2cbc61",
+                "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
                 "lean_toolchain": "leanprover/lean4:v4.36.0",
                 "random_seed": 20261222,
                 "z3_version": null
@@ -1020,7 +1020,7 @@
               "structural_sha256": "5cf318516e6effc1ae8a7e5a6e9bed5d56ead3233b75c6751f26a9149a2cc8aa",
               "tool_versions": {
                 "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
-                "formalchem_commit": "c6ba1b915a6a51d5820a8019ee6906f53d2cbc61",
+                "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
                 "lean_toolchain": "leanprover/lean4:v4.36.0",
                 "random_seed": 20261222,
                 "z3_version": null
@@ -1113,7 +1113,7 @@
               "structural_sha256": "f290623b3b8d3e1028f738fbec8ac94706205b3997d31abfaecd8452ba5b117c",
               "tool_versions": {
                 "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
-                "formalchem_commit": "c6ba1b915a6a51d5820a8019ee6906f53d2cbc61",
+                "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
                 "lean_toolchain": "leanprover/lean4:v4.36.0",
                 "random_seed": 20261222,
                 "z3_version": null
@@ -1237,7 +1237,7 @@
               "structural_sha256": "6fb1f4be5a3f8bb9aa98e42d775b17d4ed125aa192c368872bea43ae76c40d43",
               "tool_versions": {
                 "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
-                "formalchem_commit": "c6ba1b915a6a51d5820a8019ee6906f53d2cbc61",
+                "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
                 "lean_toolchain": "leanprover/lean4:v4.36.0",
                 "random_seed": 20261222,
                 "z3_version": null
@@ -1332,7 +1332,7 @@
               "structural_sha256": "5cf318516e6effc1ae8a7e5a6e9bed5d56ead3233b75c6751f26a9149a2cc8aa",
               "tool_versions": {
                 "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
-                "formalchem_commit": "c6ba1b915a6a51d5820a8019ee6906f53d2cbc61",
+                "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
                 "lean_toolchain": "leanprover/lean4:v4.36.0",
                 "random_seed": 20261222,
                 "z3_version": null
@@ -1404,7 +1404,7 @@
               "structural_sha256": "9115f7e92bd11c83cc932deb4a7f4132b4631ca5f3368245f63a028f10702c88",
               "tool_versions": {
                 "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
-                "formalchem_commit": "c6ba1b915a6a51d5820a8019ee6906f53d2cbc61",
+                "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
                 "lean_toolchain": "leanprover/lean4:v4.36.0",
                 "random_seed": 20261222,
                 "z3_version": null
@@ -1577,7 +1577,7 @@
               "structural_sha256": "dd754ab50d0531ec58e038c176db9d1ecc780f7e2e68ef78ce23c88650632ffc",
               "tool_versions": {
                 "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
-                "formalchem_commit": "c6ba1b915a6a51d5820a8019ee6906f53d2cbc61",
+                "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
                 "lean_toolchain": "leanprover/lean4:v4.36.0",
                 "random_seed": 20261222,
                 "z3_version": null
@@ -1673,7 +1673,7 @@
               "structural_sha256": "dc17fbd916eeeb85cff8c97047aeb69c6007c3ebf386ba4e4c97da17278512ec",
               "tool_versions": {
                 "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
-                "formalchem_commit": "c6ba1b915a6a51d5820a8019ee6906f53d2cbc61",
+                "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
                 "lean_toolchain": "leanprover/lean4:v4.36.0",
                 "random_seed": 20261222,
                 "z3_version": null
@@ -1763,7 +1763,7 @@
               "structural_sha256": "322f8529860f0276c2ba59b3825272a3646ae120927afc219abab86aa9ea1df8",
               "tool_versions": {
                 "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
-                "formalchem_commit": "c6ba1b915a6a51d5820a8019ee6906f53d2cbc61",
+                "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
                 "lean_toolchain": "leanprover/lean4:v4.36.0",
                 "random_seed": 20261222,
                 "z3_version": null
@@ -1794,7 +1794,7 @@
     "reason_feedback": true,
     "seed": 20261222
   },
-  "eval_script_sha256": "620de4a3f91de9799a687b82084fffe8010bc97cedc390773611ae4660cece22",
+  "eval_script_sha256": "a30ba0e190f5e50ee52ab9d0aa5face8fc76511d129a2d53ab48f93a63e901df",
   "excluded_designs": {
     "fixture:S_MeOH-2": "L1_THERMODYNAMIC_CEILING_BREACH",
     "fixture:S_MeOH-3": "L2_CARD_OOD_VIOLATION",
@@ -1842,7 +1842,7 @@
         "structural_sha256": "f290623b3b8d3e1028f738fbec8ac94706205b3997d31abfaecd8452ba5b117c",
         "tool_versions": {
           "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
-          "formalchem_commit": "c6ba1b915a6a51d5820a8019ee6906f53d2cbc61",
+          "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
           "lean_toolchain": "leanprover/lean4:v4.36.0",
           "random_seed": 20261222,
           "z3_version": null
@@ -1868,7 +1868,7 @@
         "structural_sha256": "3c34970a7a91faae56815a3f9e5a6ce33479d6d14c48b623811a9598c8d38692",
         "tool_versions": {
           "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
-          "formalchem_commit": "c6ba1b915a6a51d5820a8019ee6906f53d2cbc61",
+          "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
           "lean_toolchain": "leanprover/lean4:v4.36.0",
           "random_seed": 20261222,
           "z3_version": null
@@ -1910,7 +1910,7 @@
         "structural_sha256": "f290623b3b8d3e1028f738fbec8ac94706205b3997d31abfaecd8452ba5b117c",
         "tool_versions": {
           "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
-          "formalchem_commit": "c6ba1b915a6a51d5820a8019ee6906f53d2cbc61",
+          "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
           "lean_toolchain": "leanprover/lean4:v4.36.0",
           "random_seed": 20261222,
           "z3_version": null
@@ -1952,7 +1952,7 @@
         "structural_sha256": "f290623b3b8d3e1028f738fbec8ac94706205b3997d31abfaecd8452ba5b117c",
         "tool_versions": {
           "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
-          "formalchem_commit": "c6ba1b915a6a51d5820a8019ee6906f53d2cbc61",
+          "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
           "lean_toolchain": "leanprover/lean4:v4.36.0",
           "random_seed": 20261222,
           "z3_version": null
@@ -1994,7 +1994,7 @@
         "structural_sha256": "f290623b3b8d3e1028f738fbec8ac94706205b3997d31abfaecd8452ba5b117c",
         "tool_versions": {
           "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
-          "formalchem_commit": "c6ba1b915a6a51d5820a8019ee6906f53d2cbc61",
+          "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
           "lean_toolchain": "leanprover/lean4:v4.36.0",
           "random_seed": 20261222,
           "z3_version": null
@@ -2036,7 +2036,7 @@
         "structural_sha256": "f290623b3b8d3e1028f738fbec8ac94706205b3997d31abfaecd8452ba5b117c",
         "tool_versions": {
           "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
-          "formalchem_commit": "c6ba1b915a6a51d5820a8019ee6906f53d2cbc61",
+          "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
           "lean_toolchain": "leanprover/lean4:v4.36.0",
           "random_seed": 20261222,
           "z3_version": null
@@ -2687,7 +2687,7 @@
       "D": 0,
       "FAR": 1,
       "FRR": 0,
-      "cpu_ms": "991/30000",
+      "cpu_ms": "199/6000",
       "proof_coverage": 0,
       "recall": 1,
       "steps": 1
