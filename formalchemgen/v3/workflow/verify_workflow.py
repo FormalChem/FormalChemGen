@@ -119,7 +119,7 @@ def check_verify(directory, root, with_lean):
     print("v3-verify mock and read-only sidecar replay passed")
 
 
-def check_discovery():
+def check_discovery(root, with_lean):
     options = ("--domain", "her", "--seed", 7, "--max-candidates", 2, "--max-rounds", 2)
     combined = invoke("v3-discover", "--route", "all", *options)
     candidates, verdicts = [], []
@@ -139,7 +139,17 @@ def check_discovery():
     require(combined["candidates"] == candidates and combined["verdicts"] == verdicts
             and combined["summary"]["candidate_count"] == len(candidates)
             and combined["lab_measured"] == 0, "combined route replay mismatch")
-    print("v3-discover", canonical_json(combined["summary"]))
+    print("v3-discover", canonical_json(combined["summary"]), flush=True)
+    if with_lean:
+        result = invoke("v3-discover", "--route", "A", "--domain", "her", "--seed", 7,
+                        "--max-candidates", 1, "--max-rounds", 1, "--with-lean", "--formalchem-root", root)
+        candidate, = result["candidates"]
+        verdict, = result["verdicts"]
+        check_verdict(verdict, candidate)
+        proof = verdict["layers"][L4]
+        require(candidate == candidates[0] and proof["status"] == "verified"
+                and "elements" in proof["proved_obligations"], proof)
+        print("v3-discover A whole-network balance verified on the same offline candidate")
 
 
 def check_oed(directory):
@@ -182,7 +192,7 @@ def main():
     with tempfile.TemporaryDirectory() as temp:
         directory = Path(temp)
         check_verify(directory, root, args.with_lean)
-        check_discovery()
+        check_discovery(root, args.with_lean)
         check_oed(directory)
         check_invalid(directory)
     print("v3 workflows passed (lab_measured=0)")

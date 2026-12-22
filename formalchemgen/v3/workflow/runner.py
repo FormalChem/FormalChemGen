@@ -14,6 +14,7 @@ from ..generators import FeedbackReason, ProposerBudget, ValidationFeedback
 from ..generators.graphs import TypedGraphRewriteProposer
 from ..generators.guided import GuidedEditProposer, RuleGuidedRepairClient, apply_edit_plan
 from ..generators.templates import FAMILIES, TemplateNetworkProposer
+from ..lean.catalog import ELEMENT_BALANCED
 from ..validators import (FileSidecarOracle, LocalFormulaOracle, MockDeterministicOracle,
                           validate_card, validate_physical, verify_candidate as validate_candidate)
 from ..validators.domain import convert
@@ -134,6 +135,31 @@ def _repair_problem(problem, cards, budget):
     return dict(seed_candidate=seed, model_cards=cards), (feedback,)
 
 
+def _bind_network(proposal):
+    """Translate only the proposers' known whole-network element bindings.
+
+    Lean builds E and S directly from the entire candidate for an empty binding.
+    Reseal before verification, even in offline mode, so enabling Lean later
+    verifies the same candidate. Never reinterpret an external verification input.
+    """
+    record = proposal.to_dict()
+    changed = False
+    for obligation in record["proof_obligations"]:
+        bindings = obligation["premise_bindings"]
+        if (obligation["module_path"] == ELEMENT_BALANCED.module_path
+                and obligation["declaration"] == ELEMENT_BALANCED.declaration
+                and bindings.keys() == {"E", "S"}
+                and bindings["E"] in ("stoichiometry.species", "stoichiometry.species.composition")
+                and bindings["S"] == "stoichiometry.reactions"):
+            obligation["premise_bindings"] = {}
+            changed = True
+    if not changed:
+        return proposal
+    for key in ("schema", "structural_sha256", "revision_sha256", "candidate_sha256"):
+        del record[key]
+    return MechanismCandidate.build(**record)
+
+
 # The graph engine accepts broader families. It has no isomerization-specific graph.
 _GRAPH_DOMAINS = {"her": "hydrogen_evolution", "co2rr_pulsed": "electrocatalysis",
                   "thermal_meoh": "fixed_bed", "isomerization": "mixed"}
@@ -159,7 +185,7 @@ def _discover_route(route, problem, cards, budget, with_lean, formalchem_root):
         problem, feedback = _repair_problem(problem, cards, budget)
         details.update(seed_source="perturbed_public_template", seed_reasons=list(map(str, feedback[0].reasons)))
 
-    candidates, verdicts, seen = [], [], set()
+    candidates, verdicts, sources, seen = [], [], [], set()
     for depth in range(1, budget.max_rounds + 1):
         check_budget()
         # A retains its frontier. B replays from the root, so grow its depth
@@ -169,8 +195,9 @@ def _discover_route(route, problem, cards, budget, with_lean, formalchem_root):
         if route == "B" and feedback:
             batch = chain(batch, proposer.propose(problem, budget=current))
         reports = []
-        for candidate in batch:
+        for proposal in batch:
             check_budget()
+            candidate = _bind_network(proposal)
             if candidate.candidate_sha256 in seen:
                 continue
             seen.add(candidate.candidate_sha256)
@@ -178,7 +205,9 @@ def _discover_route(route, problem, cards, budget, with_lean, formalchem_root):
                                       with_lean=with_lean, formalchem_root=formalchem_root)
             candidates.append(candidate.to_dict())
             verdicts.append(verdict)
-            reports.append(report)
+            # The proposer's frontier is keyed by the pre-binding identity.
+            sources.append(proposal.candidate_sha256)
+            reports.append(replace(report, candidate_sha256=proposal.candidate_sha256))
             if len(candidates) == budget.max_candidates:
                 break
         check_budget()
@@ -186,7 +215,7 @@ def _discover_route(route, problem, cards, budget, with_lean, formalchem_root):
             break
         feedback = tuple(reports)
     details.update(candidate_count=len(candidates), validation_rounds=depth)
-    return candidates, verdicts, details
+    return candidates, verdicts, sources, details
 
 
 def discover_mechanisms_workflow(*, route="A", domain="her", model_cards=(), budget=None,
@@ -206,16 +235,19 @@ def discover_mechanisms_workflow(*, route="A", domain="her", model_cards=(), bud
     targets = [dict(card_ref=c["card_ref"], card_sha256=c["card_sha256"], role="applicability_filter")
                for c in cards]
     problem = dict(domain_tag=domain, target_model_cards=targets, producer_commit_sha=producer_commit())
-    candidates, verdicts, routes = [], [], {}
+    candidates, verdicts, sources, routes = [], [], [], {}
     for name in ROUTES if route == "all" else (route,):
-        rows, results, routes[name] = _discover_route(name, problem, cards, budget, with_lean, formalchem_root)
+        rows, results, origins, routes[name] = _discover_route(
+            name, problem, cards, budget, with_lean, formalchem_root)
         candidates.extend(rows)
         verdicts.extend(results)
+        sources.extend(origins)
     summary = dict(candidate_count=len(candidates), routes=routes,
                    formal_status=dict(Counter(v["formal_status"] for v in verdicts)),
                    recommendation_status=dict(Counter(v["recommendation_status"] for v in verdicts)))
     return dict(provenance_scope="public_offline_workflow", lab_measured=0, route=route, domain=domain,
-                budget=asdict(budget), candidates=candidates, verdicts=verdicts, summary=summary)
+                budget=asdict(budget), proposal_sha256s=sources, candidates=candidates,
+                verdicts=verdicts, summary=summary)
 
 
 def oed_design_workflow(points, *, greedy=False):
