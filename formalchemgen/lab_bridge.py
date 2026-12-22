@@ -591,7 +591,7 @@ def export_discrepancy_cert_v2(system_ref, parameter_intervals, observations, *,
     A system-level proof or caller-supplied reference alone cannot attest it.
     """
     from copy import deepcopy
-    from .v3.contracts.codec import encode_rat
+    from formalchemgen.v3.contracts.codec import encode_rat
 
     tiers = {"lab_measured": "wet_lab", "simulated_benchmark": "simulated_benchmark",
              "real_experimental_time_series": "real_experimental_time_series"}
@@ -639,7 +639,7 @@ def acknowledge_discovery_feedback_v2(feedback, *, expected_system_id=None, expe
     Only the producer's explicit falsifications identify rejected mechanisms.
     """
     from types import MappingProxyType
-    from .v3.contracts.codec import canonical_json, strict_loads
+    from formalchemgen.v3.contracts.codec import canonical_json, strict_loads
 
     if isinstance(feedback, (str, bytes, bytearray)):
         feedback = strict_loads(feedback)

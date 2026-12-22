@@ -13,6 +13,6 @@ __all__ = ["__version__", "evaluate_paired_gain", "compile_formula", "init_proje
 def __getattr__(name):
     # Keep v2 imports independent of v3 schema discovery.
     if name in _V3_EXPORTS:
-        from .v3 import workflow
+        from formalchemgen.v3 import workflow
         return getattr(workflow, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

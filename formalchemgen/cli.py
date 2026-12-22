@@ -98,9 +98,9 @@ def _v3_commands(commands):
 
 
 def _v3(args):
-    from .v3.contracts import canonical_json, strict_loads
-    from .v3.generators import ProposerBudget
-    from .v3.workflow import discover_mechanisms_workflow, oed_design_workflow, verify_candidate_workflow
+    from formalchemgen.v3.contracts import canonical_json, strict_loads
+    from formalchemgen.v3.generators import ProposerBudget
+    from formalchemgen.v3.workflow import discover_mechanisms_workflow, oed_design_workflow, verify_candidate_workflow
 
     def read(path):
         if args.out and args.out.exists() and args.out.samefile(path):
