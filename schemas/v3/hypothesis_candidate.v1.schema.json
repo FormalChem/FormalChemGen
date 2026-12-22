@@ -1,0 +1,679 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "hypothesis_candidate@1",
+  "$defs": {
+    "exact_rational": {
+      "type": "object",
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false
+    },
+    "rat_interval": {
+      "type": "object",
+      "properties": {
+        "lower": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "upper": {
+          "$ref": "#/$defs/exact_rational"
+        }
+      },
+      "required": [
+        "lower",
+        "upper"
+      ],
+      "additionalProperties": false
+    },
+    "unit_binding": {
+      "type": "object",
+      "properties": {
+        "physical_quantity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dimension_7d": {
+          "$ref": "#/$defs/dimension_7d"
+        },
+        "to_si_scale": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "to_si_offset": {
+          "$ref": "#/$defs/exact_rational"
+        }
+      },
+      "required": [
+        "physical_quantity",
+        "unit",
+        "dimension_7d",
+        "to_si_scale",
+        "to_si_offset"
+      ],
+      "additionalProperties": false
+    },
+    "linear_constraint": {
+      "type": "object",
+      "properties": {
+        "constraint_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "terms": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "$ref": "#/$defs/exact_rational"
+                }
+              ]
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 1
+        },
+        "rhs": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "is_barrier": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "constraint_id",
+        "terms",
+        "rhs",
+        "is_barrier",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "dimension_7d": {
+      "type": "object",
+      "properties": {
+        "L": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "M": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "T": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "I": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "Theta": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "N": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "J": {
+          "$ref": "#/$defs/exact_rational"
+        }
+      },
+      "required": [
+        "L",
+        "M",
+        "T",
+        "I",
+        "Theta",
+        "N",
+        "J"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "hypothesis_candidate@1"
+    },
+    "producer_commit_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "hypothesis_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "parent_system_ref_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^fcg:[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "structural_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "revision_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "proposer": {
+      "enum": [
+        "template_enum",
+        "typed_graph_rewrite",
+        "guided_edit_plan",
+        "oed_branch",
+        "human_authored"
+      ]
+    },
+    "domain_tag": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]*$"
+    },
+    "target_model_cards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "card_ref": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{1,79}@[0-9]+\\.[0-9]+\\.[0-9]+(?:-[A-Za-z0-9.-]+)?$"
+          },
+          "card_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "role": {
+            "enum": [
+              "applicability_filter",
+              "forward_oracle",
+              "thermodynamic_ceiling",
+              "competing_baseline"
+            ]
+          }
+        },
+        "required": [
+          "card_ref",
+          "card_sha256",
+          "role"
+        ],
+        "additionalProperties": false
+      },
+      "uniqueItems": true
+    },
+    "stoichiometry": {
+      "type": "object",
+      "properties": {
+        "species": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "composition": {
+                "type": "object",
+                "patternProperties": {
+                  "^.+$": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "additionalProperties": false
+              },
+              "charge": {
+                "type": "integer"
+              },
+              "sites": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "phase": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "name",
+              "composition",
+              "charge",
+              "sites",
+              "phase"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "reactions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reactants": {
+                "type": "object",
+                "patternProperties": {
+                  "^.+$": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "additionalProperties": false
+              },
+              "products": {
+                "type": "object",
+                "patternProperties": {
+                  "^.+$": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "additionalProperties": false
+              },
+              "reversible": {
+                "type": "boolean"
+              },
+              "rate_law": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "name",
+              "reactants",
+              "products",
+              "reversible"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "species",
+        "reactions"
+      ],
+      "additionalProperties": false
+    },
+    "component_graph": {
+      "type": "object",
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "node_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "component_type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ports": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "node_id",
+              "component_type",
+              "ports"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source_node": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_port": {
+                "type": "string",
+                "minLength": 1
+              },
+              "target_node": {
+                "type": "string",
+                "minLength": 1
+              },
+              "target_port": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "source_node",
+              "source_port",
+              "target_node",
+              "target_port"
+            ],
+            "additionalProperties": false
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "nodes",
+        "edges"
+      ],
+      "additionalProperties": false
+    },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "prior": {
+            "$ref": "#/$defs/rat_interval"
+          },
+          "unit_binding": {
+            "$ref": "#/$defs/unit_binding"
+          },
+          "basis": {
+            "enum": [
+              "literature",
+              "fitted",
+              "assumed"
+            ]
+          },
+          "provenance": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name",
+          "prior",
+          "unit_binding",
+          "basis",
+          "provenance"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "operating_vars": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bounds": {
+            "$ref": "#/$defs/rat_interval"
+          },
+          "unit_binding": {
+            "$ref": "#/$defs/unit_binding"
+          }
+        },
+        "required": [
+          "name",
+          "bounds",
+          "unit_binding"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "observables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "unit_binding": {
+            "$ref": "#/$defs/unit_binding"
+          },
+          "equation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "monotonic_signs": {
+            "anyOf": [
+              {
+                "type": "object",
+                "patternProperties": {
+                  "^.+$": {
+                    "enum": [
+                      -1,
+                      0,
+                      1
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "discrepancy_delta": {
+            "$ref": "#/$defs/rat_interval"
+          }
+        },
+        "required": [
+          "name",
+          "unit_binding",
+          "equation",
+          "monotonic_signs",
+          "discrepancy_delta"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "formal_envelopes": {
+      "type": "object",
+      "patternProperties": {
+        "^.+$": {
+          "$ref": "#/$defs/rat_interval"
+        }
+      },
+      "additionalProperties": false
+    },
+    "linear_constraints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/linear_constraint"
+      }
+    },
+    "safety_specs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "constraint_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "observable_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lower_bound": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/exact_rational"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "upper_bound": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/exact_rational"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "constraint_id",
+          "observable_name",
+          "lower_bound",
+          "upper_bound",
+          "description"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "proof_obligations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "obligation_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "module_path": {
+            "type": "string",
+            "pattern": "^(Chemlib|FormalChem)(\\.[A-Za-z][A-Za-z0-9_']*)+$"
+          },
+          "declaration": {
+            "type": "string",
+            "pattern": "^(Chemlib|FormalChem)(\\.[A-Za-z][A-Za-z0-9_']*)+$"
+          },
+          "premise_bindings": {
+            "type": "object",
+            "patternProperties": {
+              "^.+$": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "obligation_id",
+          "module_path",
+          "declaration",
+          "premise_bindings"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "unresolved_assumptions": {
+      "type": "object",
+      "properties": {
+        "literature_conditions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "unmodeled_gaps": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "default_fallbacks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "dropped_declarations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "literature_conditions",
+        "unmodeled_gaps",
+        "default_fallbacks",
+        "dropped_declarations"
+      ],
+      "additionalProperties": false
+    },
+    "candidate_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "producer_commit_sha",
+    "hypothesis_id",
+    "parent_system_ref_id",
+    "structural_sha256",
+    "revision_sha256",
+    "proposer",
+    "domain_tag",
+    "target_model_cards",
+    "stoichiometry",
+    "parameters",
+    "operating_vars",
+    "observables",
+    "linear_constraints",
+    "safety_specs",
+    "proof_obligations",
+    "unresolved_assumptions",
+    "candidate_sha256"
+  ],
+  "additionalProperties": false
+}

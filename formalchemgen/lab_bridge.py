@@ -578,3 +578,94 @@ def import_experiment_observation_v2(record, *, evidence_tier=None, batch_id="",
         record["unit"], record["uncertainty_type"], record["bound_interpretation"],
         None if factor is None else _fraction(factor), record["dataset_doi"], record["dataset_license"],
         record["source"], batch_id, tier, record["evidence_strength"], blank_verified, duration_s, conditions_meta)
+
+
+def export_discrepancy_cert_v2(system_ref, parameter_intervals, observations, *, cert_id,
+                               operating_domain, prediction, discrepancy_delta, provenance_tier,
+                               lean_status="not_run", proof_decl_ref=None, lean_file_sha256=None,
+                               lean_verifier=None):
+    """Export the same validated bundle as @1, with exact Lab @2 wire values.
+
+    A trusted lean_verifier(record, declaration) must replay the discrepancy
+    proof for this exact record and return the checked Lean file bytes on success.
+    A system-level proof or caller-supplied reference alone cannot attest it.
+    """
+    from copy import deepcopy
+    from formalchemgen.v3.contracts.codec import encode_rat
+
+    tiers = {"lab_measured": "wet_lab", "simulated_benchmark": "simulated_benchmark",
+             "real_experimental_time_series": "real_experimental_time_series"}
+    if not isinstance(provenance_tier, str) or provenance_tier not in tiers:
+        raise ValueError("no lossless Lab @2 encoding for this provenance tier")
+    _expect(system_ref, "system_ref@2")
+    record = export_model_discrepancy_cert_v2(
+        system_ref, parameter_intervals, observations, cert_id=cert_id,
+        operating_domain=operating_domain, prediction=prediction, discrepancy_delta=discrepancy_delta)
+    if provenance_tier != "simulated_benchmark" and any(
+            row["uncertainty_type"] == "simulated_benchmark" for row in observations):
+        raise ValueError("simulated observations cannot attest experimental provenance")
+    del record["proof_status"]
+    record.update(schema="discrepancy_cert@2", system_id="fcg:" + system_ref["system_sha256"],
+                  provenance_tier=tiers[provenance_tier], lean_status="not_run",
+                  proof_decl_ref=None, lean_file_sha256=None)
+    for key in ("delta_bound", "envelope_L", "envelope_H"):
+        record[key] = encode_rat(parse_rat(record[key]))
+    for name, bounds in record["domain"].items():
+        if "\n" in name:
+            raise ValueError("invalid operating coordinate")
+        for key in ("lower", "upper"):
+            bounds[key] = encode_rat(parse_rat(bounds[key]))
+    if lean_status == "verified":
+        if not _text(proof_decl_ref) or not proof_decl_ref.strip() or not _DIGEST(lean_file_sha256):
+            raise ValueError("verified requires proof_decl_ref and lean_file_sha256")
+        if not callable(lean_verifier):
+            raise ValueError("verified requires a discrepancy proof verifier")
+        proof = lean_verifier(deepcopy(record), proof_decl_ref)
+        if not isinstance(proof, bytes) or not proof or hashlib.sha256(proof).hexdigest() != lean_file_sha256:
+            raise ValueError("verified proof file digest mismatch")
+        record.update(checker_backend="lean4_rat", lean_status="verified",
+                      proof_decl_ref=proof_decl_ref, lean_file_sha256=lean_file_sha256)
+    elif lean_status not in ("not_run", "failed") or proof_decl_ref is not None or lean_file_sha256 is not None:
+        raise ValueError("invalid Lean status or unverified proof reference")
+    else:
+        record["lean_status"] = lean_status
+    return record
+
+
+def acknowledge_discovery_feedback_v2(feedback, *, expected_system_id=None, expected_feedback_sha256=None):
+    """Consume a Lab packet without replaying a cache or modifying certificates.
+
+    Lab @2 has no self-digest field. Check the detached SHA-256 when supplied.
+    Only the producer's explicit falsifications identify rejected mechanisms.
+    """
+    from types import MappingProxyType
+    from formalchemgen.v3.contracts.codec import canonical_json, strict_loads
+
+    if isinstance(feedback, (str, bytes, bytearray)):
+        feedback = strict_loads(feedback)
+    else:
+        canonical_json(feedback)  # Enforce exact JSON and the same integer budget.
+    result = ingest_discovery_feedback_v2(feedback)
+    if expected_system_id is not None and feedback["system_id"] != expected_system_id:
+        raise ValueError("feedback system mismatch")
+    digest = lab_canonical_sha256(feedback)
+    if expected_feedback_sha256 is not None and digest != expected_feedback_sha256:
+        raise ValueError("feedback digest mismatch")
+    mechanisms = tuple(sorted({row["mechanism_class"] for row in result["falsified_mechanisms"]}))
+    pairs = tuple(result["falsified_pairs"])
+    witnesses = len(result["non_identifiability_witnesses"])
+    if result["runtime_breach_events"]:
+        action = "review_runtime_breaches"
+    elif mechanisms:
+        action = "revise_mechanisms"
+    elif pairs:
+        action = "review_incompatibilities"
+    elif witnesses:
+        action = "design_discriminating_experiment"
+    elif result["evidence_gap_pairs"] or result["not_checked_pairs"]:
+        action = "collect_evidence"
+    else:
+        action = "no_action"
+    return MappingProxyType(dict(feedback_sha256=digest, accepted_falsified_mechanisms=mechanisms,
+                                 incompatibility_pairs=pairs, non_identifiability_count=witnesses,
+                                 certificates_untouched=True, recommended_next_action=action))

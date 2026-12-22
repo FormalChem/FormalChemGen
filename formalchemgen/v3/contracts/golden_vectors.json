@@ -1,0 +1,1030 @@
+{
+  "positive": {
+    "card": {
+      "schema": "domain_model_card@1",
+      "producer_commit_sha": "47b5a81d777c665c6d9af76be8fdc61246097858",
+      "card_id": "fixture_fraction",
+      "version": "1.0.0",
+      "card_ref": "fixture_fraction@1.0.0",
+      "system_type": {
+        "domain": "synthetic",
+        "subdomain": "identity",
+        "scale": "system",
+        "card_kind": "surrogate_model",
+        "execution_paradigm": "static_map",
+        "cost_tier": "instant_cpu"
+      },
+      "ports": {
+        "inputs": [
+          {
+            "name": "x",
+            "canonical_role": "x",
+            "unit_binding": {
+              "physical_quantity": "fraction",
+              "unit": "1",
+              "dimension_7d": {
+                "L": {
+                  "num": 0,
+                  "den": 1
+                },
+                "M": {
+                  "num": 0,
+                  "den": 1
+                },
+                "T": {
+                  "num": 0,
+                  "den": 1
+                },
+                "I": {
+                  "num": 0,
+                  "den": 1
+                },
+                "Theta": {
+                  "num": 0,
+                  "den": 1
+                },
+                "N": {
+                  "num": 0,
+                  "den": 1
+                },
+                "J": {
+                  "num": 0,
+                  "den": 1
+                }
+              },
+              "to_si_scale": {
+                "num": 1,
+                "den": 1
+              },
+              "to_si_offset": {
+                "num": 0,
+                "den": 1
+              }
+            },
+            "value_type": "number",
+            "required": true,
+            "sign_convention": "positive",
+            "reference_baseline": null,
+            "default_value": null
+          }
+        ],
+        "outputs": [
+          {
+            "name": "y",
+            "canonical_role": "y",
+            "unit_binding": {
+              "physical_quantity": "fraction",
+              "unit": "1",
+              "dimension_7d": {
+                "L": {
+                  "num": 0,
+                  "den": 1
+                },
+                "M": {
+                  "num": 0,
+                  "den": 1
+                },
+                "T": {
+                  "num": 0,
+                  "den": 1
+                },
+                "I": {
+                  "num": 0,
+                  "den": 1
+                },
+                "Theta": {
+                  "num": 0,
+                  "den": 1
+                },
+                "N": {
+                  "num": 0,
+                  "den": 1
+                },
+                "J": {
+                  "num": 0,
+                  "den": 1
+                }
+              },
+              "to_si_scale": {
+                "num": 1,
+                "den": 1
+              },
+              "to_si_offset": {
+                "num": 0,
+                "den": 1
+              }
+            },
+            "value_type": "number",
+            "required": true,
+            "sign_convention": "positive",
+            "reference_baseline": null,
+            "default_value": null,
+            "observable_scale": {
+              "num": 1,
+              "den": 1
+            }
+          }
+        ]
+      },
+      "parameter_states": {
+        "k": "given"
+      },
+      "validity_domain": {
+        "out_of_domain_policy": "insufficient_evidence",
+        "coverage_mode": "joint_interval",
+        "continuous_bounds": {
+          "x": {
+            "unit_binding": {
+              "physical_quantity": "fraction",
+              "unit": "1",
+              "dimension_7d": {
+                "L": {
+                  "num": 0,
+                  "den": 1
+                },
+                "M": {
+                  "num": 0,
+                  "den": 1
+                },
+                "T": {
+                  "num": 0,
+                  "den": 1
+                },
+                "I": {
+                  "num": 0,
+                  "den": 1
+                },
+                "Theta": {
+                  "num": 0,
+                  "den": 1
+                },
+                "N": {
+                  "num": 0,
+                  "den": 1
+                },
+                "J": {
+                  "num": 0,
+                  "den": 1
+                }
+              },
+              "to_si_scale": {
+                "num": 1,
+                "den": 1
+              },
+              "to_si_offset": {
+                "num": 0,
+                "den": 1
+              }
+            },
+            "required": true,
+            "strictly_positive": false,
+            "boundary_margin_rel": {
+              "num": 1,
+              "den": 20
+            },
+            "point_rtol": {
+              "num": 0,
+              "den": 1
+            },
+            "zero_atol": {
+              "num": 0,
+              "den": 1
+            },
+            "segments": [
+              {
+                "min": {
+                  "num": 0,
+                  "den": 1
+                },
+                "max": {
+                  "num": 1,
+                  "den": 1
+                },
+                "closed_min": true,
+                "closed_max": true
+              }
+            ],
+            "discrete_points": []
+          }
+        },
+        "categorical_domains": {},
+        "set_domains": {},
+        "baseline_anchor": {
+          "x": {
+            "num": 1,
+            "den": 2
+          }
+        },
+        "linear_constraints": [],
+        "exclusion_rules": [
+          {
+            "rule_id": "negative",
+            "severity": "hard_ood",
+            "reason": "negative fraction",
+            "all": [
+              {
+                "field": "x",
+                "op": "lt",
+                "value": {
+                  "num": 0,
+                  "den": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "calibration_and_uncertainty": {
+        "discrepancy_delta": {},
+        "uq_method": "rounding_only",
+        "assertions_summary": {
+          "passed": 0,
+          "failed": 0,
+          "partial": 0,
+          "exempt": 0,
+          "not_run": 1,
+          "physics_status": "not_run",
+          "hypothesis_dependent": false
+        }
+      },
+      "known_failure_domains": [],
+      "source_provenance": {
+        "producer_commit_sha": "47b5a81d777c665c6d9af76be8fdc61246097858",
+        "producer_system": "fixture",
+        "upstream_schema_version": "1",
+        "source_commit_or_digest": "47b5a81d777c665c6d9af76be8fdc61246097858",
+        "exported_at_utc": "2026-12-22T00:00:00Z"
+      },
+      "card_sha256": "6e333f2e1151222507ac88ea9739eba3895c4805d55b887501b03108db4051e3"
+    },
+    "candidate": {
+      "candidate_sha256": "6ddb67fdecb886c921f3da37b513024b6deb4124777606018bf3a7ac32cbaafb",
+      "domain_tag": "synthetic",
+      "hypothesis_id": "fixture:identity",
+      "linear_constraints": [],
+      "observables": [
+        {
+          "discrepancy_delta": {
+            "lower": {
+              "den": 1,
+              "num": 0
+            },
+            "upper": {
+              "den": 1,
+              "num": 0
+            }
+          },
+          "equation": "k*x",
+          "monotonic_signs": {
+            "k": 1
+          },
+          "name": "y",
+          "unit_binding": {
+            "dimension_7d": {
+              "I": {
+                "den": 1,
+                "num": 0
+              },
+              "J": {
+                "den": 1,
+                "num": 0
+              },
+              "L": {
+                "den": 1,
+                "num": 0
+              },
+              "M": {
+                "den": 1,
+                "num": 0
+              },
+              "N": {
+                "den": 1,
+                "num": 0
+              },
+              "T": {
+                "den": 1,
+                "num": 0
+              },
+              "Theta": {
+                "den": 1,
+                "num": 0
+              }
+            },
+            "physical_quantity": "fraction",
+            "to_si_offset": {
+              "den": 1,
+              "num": 0
+            },
+            "to_si_scale": {
+              "den": 1,
+              "num": 1
+            },
+            "unit": "1"
+          }
+        }
+      ],
+      "operating_vars": [
+        {
+          "bounds": {
+            "lower": {
+              "den": 1,
+              "num": 0
+            },
+            "upper": {
+              "den": 1,
+              "num": 1
+            }
+          },
+          "name": "x",
+          "unit_binding": {
+            "dimension_7d": {
+              "I": {
+                "den": 1,
+                "num": 0
+              },
+              "J": {
+                "den": 1,
+                "num": 0
+              },
+              "L": {
+                "den": 1,
+                "num": 0
+              },
+              "M": {
+                "den": 1,
+                "num": 0
+              },
+              "N": {
+                "den": 1,
+                "num": 0
+              },
+              "T": {
+                "den": 1,
+                "num": 0
+              },
+              "Theta": {
+                "den": 1,
+                "num": 0
+              }
+            },
+            "physical_quantity": "fraction",
+            "to_si_offset": {
+              "den": 1,
+              "num": 0
+            },
+            "to_si_scale": {
+              "den": 1,
+              "num": 1
+            },
+            "unit": "1"
+          }
+        }
+      ],
+      "parameters": [
+        {
+          "basis": "assumed",
+          "name": "k",
+          "prior": {
+            "lower": {
+              "den": 1,
+              "num": 1
+            },
+            "upper": {
+              "den": 1,
+              "num": 1
+            }
+          },
+          "provenance": "fixture",
+          "unit_binding": {
+            "dimension_7d": {
+              "I": {
+                "den": 1,
+                "num": 0
+              },
+              "J": {
+                "den": 1,
+                "num": 0
+              },
+              "L": {
+                "den": 1,
+                "num": 0
+              },
+              "M": {
+                "den": 1,
+                "num": 0
+              },
+              "N": {
+                "den": 1,
+                "num": 0
+              },
+              "T": {
+                "den": 1,
+                "num": 0
+              },
+              "Theta": {
+                "den": 1,
+                "num": 0
+              }
+            },
+            "physical_quantity": "fraction",
+            "to_si_offset": {
+              "den": 1,
+              "num": 0
+            },
+            "to_si_scale": {
+              "den": 1,
+              "num": 1
+            },
+            "unit": "1"
+          }
+        }
+      ],
+      "parent_system_ref_id": null,
+      "producer_commit_sha": "47b5a81d777c665c6d9af76be8fdc61246097858",
+      "proof_obligations": [
+        {
+          "declaration": "Chemlib.Foundations.Stoichiometry.ElementBalanced",
+          "module_path": "Chemlib.Foundations.Stoichiometry",
+          "obligation_id": "balance",
+          "premise_bindings": {
+            "reaction": "convert"
+          }
+        }
+      ],
+      "proposer": "template_enum",
+      "revision_sha256": "c84e465c38326c6af64996f9c4c2a6148adff0cf5a37ecb4086c60d6eecb45d9",
+      "safety_specs": [],
+      "schema": "hypothesis_candidate@1",
+      "stoichiometry": {
+        "reactions": [
+          {
+            "name": "convert",
+            "products": {
+              "B": 1
+            },
+            "rate_law": "k*A",
+            "reactants": {
+              "A": 1
+            },
+            "reversible": true
+          }
+        ],
+        "species": [
+          {
+            "charge": 0,
+            "composition": {
+              "C": 1
+            },
+            "name": "A",
+            "phase": "gas",
+            "sites": 0
+          },
+          {
+            "charge": 0,
+            "composition": {
+              "C": 1
+            },
+            "name": "B",
+            "phase": "gas",
+            "sites": 0
+          }
+        ]
+      },
+      "structural_sha256": "2b0736b3c96cc2231f6eec392d6c365e26a90b8d74fdb1f5da4e829eb5243d07",
+      "target_model_cards": [
+        {
+          "card_ref": "fixture_fraction@1.0.0",
+          "card_sha256": "6e333f2e1151222507ac88ea9739eba3895c4805d55b887501b03108db4051e3",
+          "role": "forward_oracle"
+        }
+      ],
+      "unresolved_assumptions": {
+        "default_fallbacks": [],
+        "dropped_declarations": [],
+        "literature_conditions": [],
+        "unmodeled_gaps": []
+      }
+    },
+    "request": {
+      "schema": "simulation_oracle_request@1",
+      "producer_commit_sha": "47b5a81d777c665c6d9af76be8fdc61246097858",
+      "request_id": "fixture:request",
+      "target_card_ref": "fixture_fraction@1.0.0",
+      "target_card_sha256": "6e333f2e1151222507ac88ea9739eba3895c4805d55b887501b03108db4051e3",
+      "hypothesis_id": "fixture:identity",
+      "candidate_sha256": "6ddb67fdecb886c921f3da37b513024b6deb4124777606018bf3a7ac32cbaafb",
+      "purpose": "hypothesis_screening",
+      "points": [
+        {
+          "point_id": "p1",
+          "inputs": {
+            "x": {
+              "value": {
+                "num": 1231,
+                "den": 10000
+              },
+              "unit": "1",
+              "physical_quantity": "fraction"
+            }
+          },
+          "formal_envelopes": {
+            "y": {
+              "lower": {
+                "num": 0,
+                "den": 1
+              },
+              "upper": {
+                "num": 1,
+                "den": 1
+              }
+            }
+          }
+        }
+      ],
+      "requested_outputs": [
+        "y"
+      ],
+      "field_mapping": {
+        "x": "x"
+      },
+      "evaluation_policy": {
+        "require_applicability_check": true,
+        "outward_round_max_den": 1000,
+        "budget_s_per_point": {
+          "num": 1,
+          "den": 1
+        },
+        "total_budget_s": {
+          "num": 1,
+          "den": 1
+        },
+        "advisory_only": true,
+        "ledger_write": false
+      },
+      "request_sha256": "4527eea6c083b3b9560711af3a71b0337e1135b1ebc4aced655b6ec81c18a24e"
+    },
+    "response": {
+      "schema": "simulation_oracle_response@1",
+      "producer_commit_sha": "47b5a81d777c665c6d9af76be8fdc61246097858",
+      "request_id": "fixture:request",
+      "target_card_ref": "fixture_fraction@1.0.0",
+      "target_card_sha256": "6e333f2e1151222507ac88ea9739eba3895c4805d55b887501b03108db4051e3",
+      "request_sha256": "4527eea6c083b3b9560711af3a71b0337e1135b1ebc4aced655b6ec81c18a24e",
+      "advisory_only": true,
+      "ledger_write": false,
+      "provenance_tier": "simulated_benchmark",
+      "oracle_mode": "mock_deterministic",
+      "oracle_backend": {
+        "engine": "identity",
+        "adapter_id": "fixture",
+        "paradigm": "static_map",
+        "cost_tier": "instant_cpu",
+        "evidence_level": "mock"
+      },
+      "overall_status": "ok",
+      "results": [
+        {
+          "point_id": "p1",
+          "status_code": "ok",
+          "applicability": {
+            "ood_status": "in_domain",
+            "allow_prediction": true,
+            "violations": [],
+            "warnings": [],
+            "indeterminate_exclusions": [],
+            "triggered_rule_ids": []
+          },
+          "predictions": {
+            "y": {
+              "point_value": {
+                "num": 1231,
+                "den": 10000
+              },
+              "uncertainty_interval": {
+                "lower": {
+                  "num": 123,
+                  "den": 1000
+                },
+                "upper": {
+                  "num": 31,
+                  "den": 250
+                }
+              },
+              "uncertainty_method": "rounding_only",
+              "rounding_radius": {
+                "num": 9,
+                "den": 10000
+              },
+              "unit_binding": {
+                "physical_quantity": "fraction",
+                "unit": "1",
+                "dimension_7d": {
+                  "L": {
+                    "num": 0,
+                    "den": 1
+                  },
+                  "M": {
+                    "num": 0,
+                    "den": 1
+                  },
+                  "T": {
+                    "num": 0,
+                    "den": 1
+                  },
+                  "I": {
+                    "num": 0,
+                    "den": 1
+                  },
+                  "Theta": {
+                    "num": 0,
+                    "den": 1
+                  },
+                  "N": {
+                    "num": 0,
+                    "den": 1
+                  },
+                  "J": {
+                    "num": 0,
+                    "den": 1
+                  }
+                },
+                "to_si_scale": {
+                  "num": 1,
+                  "den": 1
+                },
+                "to_si_offset": {
+                  "num": 0,
+                  "den": 1
+                }
+              }
+            }
+          },
+          "envelope_consistency": {
+            "y": "not_evaluated"
+          },
+          "reason_code": null,
+          "elapsed_ms": 0
+        }
+      ],
+      "rate_limit_meta": null,
+      "response_sha256": "eb9f4f89863812ac9f3dd7d48ebf3e323df55fd65a9c34386170b50f9d953819"
+    },
+    "verdict": {
+      "schema": "verification_verdict@1",
+      "producer_commit_sha": "47b5a81d777c665c6d9af76be8fdc61246097858",
+      "verdict_id": "fixture:pending",
+      "hypothesis_id": "fixture:identity",
+      "system_ref_id": "fcg:c84e465c38326c6af64996f9c4c2a6148adff0cf5a37ecb4086c60d6eecb45d9",
+      "input_digests": {
+        "candidate_sha256": "6ddb67fdecb886c921f3da37b513024b6deb4124777606018bf3a7ac32cbaafb",
+        "model_card_sha256s": [
+          "6e333f2e1151222507ac88ea9739eba3895c4805d55b887501b03108db4051e3"
+        ],
+        "oracle_request_sha256s": [
+          "4527eea6c083b3b9560711af3a71b0337e1135b1ebc4aced655b6ec81c18a24e"
+        ],
+        "oracle_response_sha256s": [
+          "eb9f4f89863812ac9f3dd7d48ebf3e323df55fd65a9c34386170b50f9d953819"
+        ],
+        "observations_sha256": null
+      },
+      "tool_versions": {
+        "lean_toolchain": null,
+        "chemlib_commit": null,
+        "formalchem_commit": null,
+        "z3_version": null,
+        "random_seed": 0
+      },
+      "formal_status": "provisional_pending_lean",
+      "evidence_level": "simulated_or_literature_only",
+      "recommendation_status": "blocked_pending_lean_certification",
+      "claim_scope": {
+        "scope_level": "partial_model_only",
+        "blocked_model_cards": [],
+        "uncovered_obligations": [
+          "balance"
+        ]
+      },
+      "layers": {
+        "L1_chemistry_physics": {
+          "status": "pass",
+          "reason_codes": []
+        },
+        "L2_applicability_z3": {
+          "status": "pass",
+          "reason_codes": [],
+          "blocked_model_cards": []
+        },
+        "L3_simulation_sivia_evidence": {
+          "status": "provisional_sim_or_lit_only",
+          "reason_codes": [
+            "L3_SIM_OR_LIT_ONLY_BLOCK"
+          ],
+          "unresolved_hard_assumptions": [],
+          "has_lab_measured_evidence": false
+        },
+        "L4_lean_proof": {
+          "status": "not_run",
+          "reason_codes": [
+            "L4_LEAN_NOT_RUN"
+          ],
+          "proved_obligations": [],
+          "unproved_obligations": [
+            "balance"
+          ]
+        }
+      },
+      "rejection_reasons": [],
+      "oed_ref": {
+        "recommended": false,
+        "trigger_reason": "none",
+        "task_schema": null,
+        "task_ref_id": null,
+        "task_sha256": null,
+        "advisory_only": true,
+        "can_auto_dispatch": false,
+        "requires_human_approval": true
+      },
+      "verdict_sha256": "2d5014f9d0738b5bd1c68a7f7e400b9765d9bbc8075676fba09afd05eaae11ef"
+    }
+  },
+  "negative_resealed": [
+    [
+      "card",
+      "card_ref",
+      "fixture_fraction@1.0.1"
+    ],
+    [
+      "card",
+      "validity_domain.out_of_domain_policy",
+      "extrapolate"
+    ],
+    [
+      "card",
+      "ports.inputs.0.unit_binding.to_si_scale",
+      {
+        "num": 2,
+        "den": 2
+      }
+    ],
+    [
+      "card",
+      "ports.inputs.0.unit_binding.to_si_offset",
+      {
+        "num": 0,
+        "den": 0
+      }
+    ],
+    [
+      "card",
+      "parameter_states.k",
+      "unknown"
+    ],
+    [
+      "candidate",
+      "stoichiometry.reactions.0.reversible",
+      false
+    ],
+    [
+      "candidate",
+      "parameters.0.prior",
+      {
+        "lower": {
+          "num": 0,
+          "den": 1
+        },
+        "upper": {
+          "num": 1,
+          "den": 1
+        }
+      }
+    ],
+    [
+      "candidate",
+      "revision_sha256",
+      "0000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    [
+      "request",
+      "evaluation_policy.outward_round_max_den",
+      999
+    ],
+    [
+      "request",
+      "evaluation_policy.outward_round_max_den",
+      1000000000001
+    ],
+    [
+      "request",
+      "evaluation_policy.ledger_write",
+      0
+    ],
+    [
+      "request",
+      "evaluation_policy.total_budget_s",
+      {
+        "num": -1,
+        "den": 1
+      }
+    ],
+    [
+      "response",
+      "provenance_tier",
+      "lab_measured"
+    ],
+    [
+      "response",
+      "provenance_tier",
+      "wet_lab"
+    ],
+    [
+      "response",
+      "oracle_mode",
+      "lab_measured"
+    ],
+    [
+      "response",
+      "request_sha256",
+      "0000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    [
+      "response",
+      "target_card_sha256",
+      "0000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    [
+      "response",
+      "results.0.applicability.allow_prediction",
+      false
+    ],
+    [
+      "response",
+      "results.0.applicability.ood_status",
+      "hard_ood"
+    ],
+    [
+      "response",
+      "results.0.applicability.indeterminate_exclusions",
+      [
+        "negative"
+      ]
+    ],
+    [
+      "response",
+      "results.0.predictions.y.rounding_radius",
+      {
+        "num": 1,
+        "den": 10000
+      }
+    ],
+    [
+      "response",
+      "results.0.point_id",
+      "other"
+    ],
+    [
+      "response",
+      "results.0.predictions",
+      {}
+    ],
+    [
+      "verdict",
+      "overall_verdict",
+      "certified_pass"
+    ],
+    [
+      "verdict",
+      "formal_status",
+      "certified_formal"
+    ],
+    [
+      "verdict",
+      "layers.L4_lean_proof.reason_codes",
+      [
+        "L1_NOT_RUN"
+      ]
+    ],
+    [
+      "verdict",
+      "layers.L3_simulation_sivia_evidence.status",
+      "verified_wet_lab"
+    ],
+    [
+      "verdict",
+      "oed_ref.can_auto_dispatch",
+      true
+    ],
+    [
+      "verdict",
+      "recommendation_status",
+      "certified_recommendation"
+    ],
+    [
+      "response",
+      "results.0.applicability.triggered_rule_ids",
+      [
+        "negative"
+      ]
+    ],
+    [
+      "response",
+      "results.0.predictions.y.unit_binding.unit",
+      "K"
+    ],
+    [
+      "verdict",
+      "input_digests.oracle_request_sha256s",
+      [
+        "0000000000000000000000000000000000000000000000000000000000000000"
+      ]
+    ],
+    [
+      "verdict",
+      "input_digests.oracle_response_sha256s",
+      []
+    ],
+    [
+      "verdict",
+      "input_digests.candidate_sha256",
+      "0000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    [
+      "verdict",
+      "layers.L2_applicability_z3.reason_codes",
+      [
+        "L2_Z3_UNKNOWN_OR_TIMEOUT"
+      ]
+    ]
+  ],
+  "invalid_json": [
+    "0.0",
+    "0e1",
+    "NaN",
+    "Infinity",
+    "-Infinity",
+    "{\"x\":1,\"x\":2}",
+    "115792089237316195423570985008687907853269984665640564039457584007913129639936"
+  ],
+  "rounding": [
+    [
+      "0.1231",
+      1000,
+      {
+        "num": 1231,
+        "den": 10000
+      },
+      {
+        "num": 123,
+        "den": 1000
+      },
+      {
+        "num": 31,
+        "den": 250
+      },
+      {
+        "num": 9,
+        "den": 10000
+      }
+    ],
+    [
+      "-0.1231",
+      1000,
+      {
+        "num": -1231,
+        "den": 10000
+      },
+      {
+        "num": -31,
+        "den": 250
+      },
+      {
+        "num": -123,
+        "den": 1000
+      },
+      {
+        "num": 9,
+        "den": 10000
+      }
+    ],
+    [
+      "1",
+      1000,
+      {
+        "num": 1,
+        "den": 1
+      },
+      {
+        "num": 1,
+        "den": 1
+      },
+      {
+        "num": 1,
+        "den": 1
+      },
+      {
+        "num": 0,
+        "den": 1
+      }
+    ]
+  ]
+}

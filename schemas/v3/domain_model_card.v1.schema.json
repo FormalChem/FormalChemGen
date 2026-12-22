@@ -1,0 +1,948 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "domain_model_card@1",
+  "$defs": {
+    "exact_rational": {
+      "type": "object",
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false
+    },
+    "rat_interval": {
+      "type": "object",
+      "properties": {
+        "lower": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "upper": {
+          "$ref": "#/$defs/exact_rational"
+        }
+      },
+      "required": [
+        "lower",
+        "upper"
+      ],
+      "additionalProperties": false
+    },
+    "unit_binding": {
+      "type": "object",
+      "properties": {
+        "physical_quantity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dimension_7d": {
+          "$ref": "#/$defs/dimension_7d"
+        },
+        "to_si_scale": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "to_si_offset": {
+          "$ref": "#/$defs/exact_rational"
+        }
+      },
+      "required": [
+        "physical_quantity",
+        "unit",
+        "dimension_7d",
+        "to_si_scale",
+        "to_si_offset"
+      ],
+      "additionalProperties": false
+    },
+    "linear_constraint": {
+      "type": "object",
+      "properties": {
+        "constraint_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "terms": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "$ref": "#/$defs/exact_rational"
+                }
+              ]
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 1
+        },
+        "rhs": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "is_barrier": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "constraint_id",
+        "terms",
+        "rhs",
+        "is_barrier",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "port": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "canonical_role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit_binding": {
+          "$ref": "#/$defs/unit_binding"
+        },
+        "value_type": {
+          "enum": [
+            "number",
+            "string",
+            "bool",
+            "list_string"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "sign_convention": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reference_baseline": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/exact_rational"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "default_value": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/exact_rational"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observable_scale": {
+          "$ref": "#/$defs/exact_rational"
+        }
+      },
+      "required": [
+        "name",
+        "canonical_role",
+        "unit_binding",
+        "value_type",
+        "required",
+        "sign_convention",
+        "reference_baseline",
+        "default_value"
+      ],
+      "additionalProperties": false
+    },
+    "dimension_7d": {
+      "type": "object",
+      "properties": {
+        "L": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "M": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "T": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "I": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "Theta": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "N": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "J": {
+          "$ref": "#/$defs/exact_rational"
+        }
+      },
+      "required": [
+        "L",
+        "M",
+        "T",
+        "I",
+        "Theta",
+        "N",
+        "J"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "domain_model_card@1"
+    },
+    "producer_commit_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "card_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{1,79}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[A-Za-z0-9.-]+)?$"
+    },
+    "card_ref": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{1,79}@[0-9]+\\.[0-9]+\\.[0-9]+(?:-[A-Za-z0-9.-]+)?$"
+    },
+    "system_type": {
+      "type": "object",
+      "properties": {
+        "domain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subdomain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scale": {
+          "enum": [
+            "atomic",
+            "micro",
+            "device",
+            "system",
+            "process"
+          ]
+        },
+        "card_kind": {
+          "enum": [
+            "constitutive_closure",
+            "mechanistic_solver",
+            "surrogate_model",
+            "composite_system",
+            "thermodynamic_equilibrium"
+          ]
+        },
+        "execution_paradigm": {
+          "enum": [
+            "declarative",
+            "static_map",
+            "iterative_coupled",
+            "time_stepped",
+            "evaluator"
+          ]
+        },
+        "cost_tier": {
+          "enum": [
+            "declarative_only",
+            "instant_cpu",
+            "minutes_cpu",
+            "gpu_required",
+            "external_cluster"
+          ]
+        }
+      },
+      "required": [
+        "domain",
+        "subdomain",
+        "scale",
+        "card_kind",
+        "execution_paradigm",
+        "cost_tier"
+      ],
+      "additionalProperties": false
+    },
+    "ports": {
+      "type": "object",
+      "properties": {
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/port"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/port"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "inputs",
+        "outputs"
+      ],
+      "additionalProperties": false
+    },
+    "parameter_states": {
+      "type": "object",
+      "patternProperties": {
+        "^.+$": {
+          "enum": [
+            "given",
+            "inferred",
+            "missing"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "validity_domain": {
+      "type": "object",
+      "properties": {
+        "out_of_domain_policy": {
+          "const": "insufficient_evidence"
+        },
+        "coverage_mode": {
+          "enum": [
+            "joint_interval",
+            "verified_algorithm_support",
+            "one_factor_at_a_time_around_baseline",
+            "method_specific",
+            "discrete_grid"
+          ]
+        },
+        "continuous_bounds": {
+          "type": "object",
+          "patternProperties": {
+            "^.+$": {
+              "type": "object",
+              "properties": {
+                "unit_binding": {
+                  "$ref": "#/$defs/unit_binding"
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "strictly_positive": {
+                  "type": "boolean"
+                },
+                "boundary_margin_rel": {
+                  "$ref": "#/$defs/exact_rational"
+                },
+                "point_rtol": {
+                  "$ref": "#/$defs/exact_rational"
+                },
+                "zero_atol": {
+                  "$ref": "#/$defs/exact_rational"
+                },
+                "segments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "min": {
+                        "$ref": "#/$defs/exact_rational"
+                      },
+                      "max": {
+                        "$ref": "#/$defs/exact_rational"
+                      },
+                      "closed_min": {
+                        "type": "boolean"
+                      },
+                      "closed_max": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "min",
+                      "max",
+                      "closed_min",
+                      "closed_max"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "discrete_points": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "$ref": "#/$defs/exact_rational"
+                      },
+                      "note": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "note"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "unit_binding",
+                "required",
+                "strictly_positive",
+                "boundary_margin_rel",
+                "point_rtol",
+                "zero_atol",
+                "segments",
+                "discrete_points"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "categorical_domains": {
+          "type": "object",
+          "patternProperties": {
+            "^.+$": {
+              "type": "object",
+              "properties": {
+                "allowed": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                "required": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "allowed",
+                "required"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "set_domains": {
+          "type": "object",
+          "patternProperties": {
+            "^.+$": {
+              "type": "object",
+              "properties": {
+                "allowed_set": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                "match_mode": {
+                  "enum": [
+                    "subset",
+                    "intersects"
+                  ]
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "case_sensitive": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "allowed_set",
+                "match_mode",
+                "required",
+                "case_sensitive"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "baseline_anchor": {
+          "type": "object",
+          "patternProperties": {
+            "^.+$": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/exact_rational"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "linear_constraints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/linear_constraint"
+          }
+        },
+        "exclusion_rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "rule_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "severity": {
+                "enum": [
+                  "hard_ood",
+                  "boundary_warning"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "all": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "field": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "op": {
+                          "enum": [
+                            "eq",
+                            "ne",
+                            "lt",
+                            "le",
+                            "gt",
+                            "ge"
+                          ]
+                        },
+                        "value": {
+                          "anyOf": [
+                            {
+                              "$ref": "#/$defs/exact_rational"
+                            },
+                            {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            {
+                              "type": "boolean"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "field",
+                        "op",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "predicate": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "arguments": {
+                          "type": "object",
+                          "patternProperties": {
+                            "^.+$": {
+                              "anyOf": [
+                                {
+                                  "$ref": "#/$defs/exact_rational"
+                                },
+                                {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "uniqueItems": true
+                                }
+                              ]
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "predicate",
+                        "arguments"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "rule_id",
+              "severity",
+              "reason",
+              "all"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "out_of_domain_policy",
+        "coverage_mode",
+        "continuous_bounds",
+        "categorical_domains",
+        "set_domains",
+        "baseline_anchor",
+        "linear_constraints",
+        "exclusion_rules"
+      ],
+      "additionalProperties": false
+    },
+    "calibration_and_uncertainty": {
+      "type": "object",
+      "properties": {
+        "discrepancy_delta": {
+          "type": "object",
+          "patternProperties": {
+            "^.+$": {
+              "type": "object",
+              "properties": {
+                "delta_interval": {
+                  "$ref": "#/$defs/rat_interval"
+                },
+                "unit_binding": {
+                  "$ref": "#/$defs/unit_binding"
+                },
+                "delta_space": {
+                  "enum": [
+                    "linear",
+                    "log"
+                  ]
+                },
+                "delta_semantics": {
+                  "enum": [
+                    "observable_residual",
+                    "vector_field_bound"
+                  ]
+                },
+                "basis": {
+                  "enum": [
+                    "calibrated_holdout",
+                    "literature_spread",
+                    "conservative_assumed",
+                    "not_provided"
+                  ]
+                }
+              },
+              "required": [
+                "delta_interval",
+                "unit_binding",
+                "delta_space",
+                "delta_semantics",
+                "basis"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "uq_method": {
+          "enum": [
+            "rounding_only",
+            "interval_discrepancy",
+            "committee_std",
+            "cross_potential_diff",
+            "literature_range",
+            "residual_envelope",
+            "not_provided"
+          ]
+        },
+        "assertions_summary": {
+          "type": "object",
+          "properties": {
+            "passed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "failed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "partial": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "exempt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "not_run": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "physics_status": {
+              "enum": [
+                "passed",
+                "failed",
+                "partial",
+                "not_run"
+              ]
+            },
+            "hypothesis_dependent": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "passed",
+            "failed",
+            "partial",
+            "exempt",
+            "not_run",
+            "physics_status",
+            "hypothesis_dependent"
+          ],
+          "additionalProperties": false
+        },
+        "evidence_tier": {
+          "enum": [
+            "D",
+            "U",
+            "C",
+            "H"
+          ]
+        },
+        "calibration_source_tier": {
+          "enum": [
+            "literature_curated",
+            "real_experimental_calibrated",
+            "physics_first_principles",
+            "synthetic_benchmark",
+            "uncalibrated"
+          ]
+        },
+        "primary_citations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "citation": {
+                "type": "string",
+                "minLength": 1
+              },
+              "doi": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "access_status": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "citation",
+              "doi",
+              "access_status"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "discrepancy_delta",
+        "uq_method",
+        "assertions_summary"
+      ],
+      "additionalProperties": false
+    },
+    "known_failure_domains": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "failure_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "regime_description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "affected_outputs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "mitigation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "linked_exclusion_rule_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "failure_id",
+          "regime_description",
+          "affected_outputs",
+          "mitigation",
+          "linked_exclusion_rule_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "source_provenance": {
+      "type": "object",
+      "properties": {
+        "producer_commit_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "producer_system": {
+          "type": "string",
+          "minLength": 1
+        },
+        "upstream_schema_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_commit_or_digest": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exported_at_utc": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "producer_commit_sha",
+        "producer_system",
+        "upstream_schema_version",
+        "source_commit_or_digest",
+        "exported_at_utc"
+      ],
+      "additionalProperties": false
+    },
+    "card_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "producer_commit_sha",
+    "card_id",
+    "version",
+    "card_ref",
+    "system_type",
+    "ports",
+    "parameter_states",
+    "validity_domain",
+    "calibration_and_uncertainty",
+    "known_failure_domains",
+    "source_provenance",
+    "card_sha256"
+  ],
+  "additionalProperties": false
+}

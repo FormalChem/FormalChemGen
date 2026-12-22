@@ -1,0 +1,323 @@
+{
+  "benchmark": "Xu 2021 pulsed CO2RR",
+  "conditions_meta": {
+    "V_regen_V": "2.0",
+    "anode_material": "IrO2_Ti",
+    "anolyte": "0.1M_KHCO3",
+    "cathode_material": "Cu_PTFE",
+    "gas_flow_sccm": "80",
+    "membrane": "Sustainion_37_AEM"
+  },
+  "doi": "10.1021/acsenergylett.0c02401",
+  "observations": [
+    {
+      "id": "xu_34V",
+      "inputs": {
+        "T": "293",
+        "V_op": "17/5",
+        "p_gas": "1",
+        "p_liq": "1",
+        "t_op": "60",
+        "t_regen": "30"
+      },
+      "interval": [
+        "213/1000",
+        "291/1000"
+      ],
+      "observable": "FE_C2H4",
+      "provenance_tier": "literature",
+      "row_group": "row-xu_34V",
+      "source": "Table S2 Cu-PTFE",
+      "split": "dev",
+      "uncertainty_type": "replicate_spread",
+      "unit": "1"
+    },
+    {
+      "id": "xu_38V",
+      "inputs": {
+        "T": "293",
+        "V_op": "19/5",
+        "p_gas": "1",
+        "p_liq": "1",
+        "t_op": "60",
+        "t_regen": "30"
+      },
+      "interval": [
+        "64/125",
+        "311/500"
+      ],
+      "observable": "FE_C2H4",
+      "provenance_tier": "literature",
+      "row_group": "row-xu_38V",
+      "source": "Table S2 Cu-PTFE",
+      "split": "dev",
+      "uncertainty_type": "replicate_spread",
+      "unit": "1"
+    },
+    {
+      "id": "xu_42V",
+      "inputs": {
+        "T": "293",
+        "V_op": "21/5",
+        "p_gas": "1",
+        "p_liq": "1",
+        "t_op": "60",
+        "t_regen": "30"
+      },
+      "interval": [
+        "13/50",
+        "191/500"
+      ],
+      "observable": "FE_C2H4",
+      "provenance_tier": "literature",
+      "row_group": "row-xu_42V",
+      "source": "Table S2 Cu-PTFE",
+      "split": "dev",
+      "uncertainty_type": "replicate_spread",
+      "unit": "1"
+    },
+    {
+      "id": "xu_co3_30s",
+      "inputs": {
+        "T": "293",
+        "V_op": "19/5",
+        "p_gas": "1",
+        "p_liq": "1",
+        "t_op": "60",
+        "t_regen": "30"
+      },
+      "interval": [
+        "31/10",
+        "37/10"
+      ],
+      "observable": "c_CO3_peak",
+      "provenance_tier": "literature",
+      "row_group": "row-xu_co3_30s",
+      "source": "Fig 2d COMSOL",
+      "split": "dev",
+      "uncertainty_type": "assumed",
+      "unit": "M"
+    },
+    {
+      "id": "xu_holdout_36V",
+      "inputs": {
+        "T": "293",
+        "V_op": "18/5",
+        "p_gas": "1",
+        "p_liq": "1",
+        "t_op": "60",
+        "t_regen": "30"
+      },
+      "interval": [
+        "167/500",
+        "51/125"
+      ],
+      "observable": "FE_C2H4",
+      "provenance_tier": "literature",
+      "row_group": "row-xu_holdout_36V",
+      "source": "Table S2 Cu-PTFE",
+      "split": "heldout",
+      "uncertainty_type": "replicate_spread",
+      "unit": "1"
+    },
+    {
+      "id": "xu_holdout_40V",
+      "inputs": {
+        "T": "293",
+        "V_op": "4",
+        "p_gas": "1",
+        "p_liq": "1",
+        "t_op": "60",
+        "t_regen": "30"
+      },
+      "interval": [
+        "179/500",
+        "251/500"
+      ],
+      "observable": "FE_C2H4",
+      "provenance_tier": "literature",
+      "row_group": "row-xu_holdout_40V",
+      "source": "Table S2 Cu-PTFE",
+      "split": "heldout",
+      "uncertainty_type": "replicate_spread",
+      "unit": "1"
+    },
+    {
+      "id": "xu_holdout_co3_20s",
+      "inputs": {
+        "T": "293",
+        "V_op": "19/5",
+        "p_gas": "1",
+        "p_liq": "1",
+        "t_op": "60",
+        "t_regen": "20"
+      },
+      "interval": [
+        "11/2",
+        "13/2"
+      ],
+      "observable": "c_CO3_peak",
+      "provenance_tier": "literature",
+      "row_group": "row-xu_holdout_co3_20s",
+      "source": "Fig S5 COMSOL",
+      "split": "heldout",
+      "uncertainty_type": "assumed",
+      "unit": "M"
+    }
+  ],
+  "offline_projection": {
+    "advisory_only": true,
+    "claim_scope": "partial_model_only",
+    "ledger_write": false,
+    "oracle_mode": "mock_deterministic",
+    "points": [
+      {
+        "allow_prediction": true,
+        "card_inputs": {
+          "cell_voltage_V": "19/5",
+          "pulse_on_s": "60",
+          "regeneration_s": "30",
+          "temperature_K": "293"
+        },
+        "channels": {
+          "FE_C2H4": {
+            "epsilon": "1/1000",
+            "scale": 1
+          }
+        },
+        "current_density_mA_cm2": "172",
+        "expected_reason": null,
+        "inputs": {
+          "T": "293",
+          "V_op": "19/5",
+          "p_gas": "1",
+          "p_liq": "1",
+          "t_op": "60",
+          "t_regen": "30"
+        },
+        "point_id": "fixture:FE_C2H4-0",
+        "predictions": {
+          "HER and transport": {
+            "FE_C2H4": [
+              "53/100",
+              "3/5"
+            ]
+          },
+          "dimerization": {
+            "FE_C2H4": [
+              "53/100",
+              "3/5"
+            ]
+          }
+        }
+      },
+      {
+        "allow_prediction": true,
+        "card_inputs": {
+          "cell_voltage_V": "4",
+          "pulse_on_s": "60",
+          "regeneration_s": "30",
+          "temperature_K": "293"
+        },
+        "channels": {
+          "FE_C2H4": {
+            "epsilon": "1/1000",
+            "scale": 1
+          }
+        },
+        "current_density_mA_cm2": "215",
+        "expected_reason": null,
+        "inputs": {
+          "T": "293",
+          "V_op": "4",
+          "p_gas": "1",
+          "p_liq": "1",
+          "t_op": "60",
+          "t_regen": "30"
+        },
+        "point_id": "fixture:FE_C2H4-1",
+        "predictions": {
+          "HER and transport": {
+            "FE_C2H4": [
+              "2557/8100",
+              "309/800"
+            ]
+          },
+          "dimerization": {
+            "FE_C2H4": [
+              "373/900",
+              "759/1550"
+            ]
+          }
+        }
+      },
+      {
+        "allow_prediction": true,
+        "card_inputs": {
+          "cell_voltage_V": "21/5",
+          "pulse_on_s": "60",
+          "regeneration_s": "30",
+          "temperature_K": "293"
+        },
+        "channels": {
+          "FE_C2H4": {
+            "epsilon": "1/1000",
+            "scale": 1
+          }
+        },
+        "current_density_mA_cm2": "258",
+        "expected_reason": null,
+        "inputs": {
+          "T": "293",
+          "V_op": "21/5",
+          "p_gas": "1",
+          "p_liq": "1",
+          "t_op": "60",
+          "t_regen": "30"
+        },
+        "point_id": "fixture:FE_C2H4-2",
+        "predictions": {
+          "HER and transport": {
+            "FE_C2H4": [
+              "11/50",
+              "159/550"
+            ]
+          },
+          "dimerization": {
+            "FE_C2H4": [
+              "643/1900",
+              "384/925"
+            ]
+          }
+        }
+      }
+    ],
+    "prediction_source": "v2 hypothesis prior envelopes plus discrepancy",
+    "provenance_tier": "simulated_benchmark",
+    "target_card": {
+      "card_id": "co2rr_cu_faradaic_efficiency_audit",
+      "field_mapping": {
+        "T": "temperature_K",
+        "V_op": "cell_voltage_V",
+        "t_op": "pulse_on_s",
+        "t_regen": "regeneration_s"
+      },
+      "fraction_bounds": [
+        0,
+        1
+      ],
+      "requested_outputs": [
+        "FE_C2H4"
+      ]
+    }
+  },
+  "operating_units": {
+    "T": "K",
+    "V_op": "V",
+    "p_gas": "bar",
+    "p_liq": "bar",
+    "t_op": "s",
+    "t_regen": "s"
+  },
+  "provenance_tier": "literature"
+}

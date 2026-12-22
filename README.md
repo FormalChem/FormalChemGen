@@ -4,19 +4,21 @@ English | [简体中文](README.zh-CN.md)
 
 [![CI](https://github.com/FormalChem/FormalChemGen/actions/workflows/ci.yml/badge.svg)](https://github.com/FormalChem/FormalChemGen/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-blue)](pyproject.toml)
-[![Lean 4](https://img.shields.io/badge/Lean-4%20v4.36.0-purple)](docs/architecture_v2.0.md)
+[![Lean 4](https://img.shields.io/badge/Lean-4%20v4.36.0-purple)](docs/architecture_v3.0.md)
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](LICENSE)
 
-**FormalChemGen** is an exact rational engine for mechanistic chemical systems: set-membership parameter inversion, discrepancy-propagated robust operating-window optimization, discriminating optimal experimental design (OED), offline interactive diagnostic reports, and optional Lean 4 (`v4.36.0`) certification. It audits cross-experiment conditions before inversion and exchanges immutable JSON contracts with `FormalChemLab` without runtime coupling.
+**FormalChemGen** (`v3.0.0`) is an exact rational engine for mechanistic chemical discovery and verification. It combines set-membership parameter inversion, discrepancy-propagated robust operating-window optimization, discriminating optimal experimental design (OED), offline interactive diagnostic reports, and optional Lean 4 (`v4.36.0`) certification with three complementary mechanism generators (`Route A` / `Route B` / `Route C`), an L1–L4 multi-level formal verification pipeline over dual read-only `.olean` libraries, and advisory-only multi-mechanism maximin OED. It audits cross-experiment conditions before inversion and exchanges immutable, schema-validated JSON contracts with `FormalChemLab` without runtime coupling.
 
 ## Why FormalChemGen?
 
 - **Exact rational intervals, not floating-point guesses.** Parameters are represented as closed `Fraction` boxes; SIVIA bisection, monotone-endpoint enclosures, Z3 `QF_LRA` constraints, and Lean theorem statements all share the same exact arithmetic.
 - **Discrepancy propagation into every decision.** A declared output-side discrepancy bound `δ` is carried into safety checks, kinetic failure controls, uncoupled and same-θ paired dominance comparisons, and OED separation—never tuned per operating point.
-- **Honest evidence blocking.** Literature-only or under-qualified runs never release a formal recommendation; the engine emits a bounded local calibration plan and stays at `claim_scope = "partial_model_only"` until qualified wet-lab replicate/blank data pass independent holdout validation.
-- **Optional Lean 4 kernel certificates.** Stoichiometric balance and exact rational inequalities are compiled in Lean `v4.36.0` with the standard three axioms, zero `sorry`, and zero linter warnings.
+- **Honest evidence blocking.** Literature-only or under-qualified runs never release a formal recommendation; the engine emits a bounded local calibration plan and stays at `claim_scope = "partial_model_only"` until qualified wet-lab replicate/blank data pass independent holdout validation. Under `lab_measured=0`, L3 evidence qualification strictly blocks `verified_wet_lab` and `certified_recommendation`.
+- **Three complementary mechanism generators (`v3.0.0`).** Supports de-novo template network synthesis (`Route A`: `TemplateNetworkProposer`), typed graph rewriting (`Route B`: `TypedGraphRewriteProposer`), and deterministic offline seed repair (`Route C`: `GuidedEditProposer` with `RuleGuidedRepairClient`, requiring `seed_candidate`; no online LLM API calls).
+- **L1–L4 multi-level verification & dual-library Lean 4 certificates.** Verifies physical conservation, thermodynamics, and monotonicity (L1), Z3 `QF_LRA` domain model-card applicability (L2), simulation/SIVIA/evidence qualification (L3), and single-threaded (`-j1`) Lean `v4.36.0` kernel certificates (L4) over dual read-only `.olean` libraries (`chemlib` 215 + `FormalChem` 362 = 577 modules, 25 orphan `.olean` excluded, 0 collisions) with the standard three axioms, zero `sorry`, and zero linter warnings.
+- **Advisory-only multi-mechanism maximin OED (`v3.0.0`).** Selects maximally discriminating experiments across competing mechanisms while enforcing `advisory_only=true`, `can_auto_dispatch=false`, and `requires_human_approval=true`.
 
-`v2.0.0` spans 5 acyclic layers and 17 modules (5,995 lines); the module inventory is in [docs/architecture_v2.0.md](docs/architecture_v2.0.md).
+`v3.0.0` spans **57 Python modules** in total—**17 preserved `v2.0.0` modules** (5 acyclic layers, 6,279 lines) plus **40 `formalchemgen/v3/` modules** (5,725 lines; 12,004 lines total)—with **zero new third-party dependencies** beyond `z3-solver>=5.0`. See [docs/architecture_v3.0.md](docs/architecture_v3.0.md) for the current specification and [docs/architecture_v2.0.md](docs/architecture_v2.0.md) for the preserved `v2.0.0` layer inventory.
 
 ## Visual Preview
 
@@ -35,7 +37,7 @@ formalchemgen init-project my_cell --template electrochem
 formalchemgen run my_cell --skip-lean --out outputs/my_cell
 ```
 
-Installation requires Python 3.11+; `pip install -e .` also installs the `z3-solver` dependency. No Lean installation is needed for `--skip-lean` runs.
+Installation requires Python 3.11+; `pip install -e .` also installs the `z3-solver>=5.0` dependency (zero additional third-party packages are required for `v3.0.0`). No Lean installation is needed for `--skip-lean` runs.
 
 - `init-project` scaffolds `model.json`, `observations.csv`, and `run_config.json` from one of three built-in templates: `minimal`, `electrochem`, or `thermal_meoh`.
 - `run` prints a concise human-readable terminal summary by default, accepts `--json` for the canonical machine-readable result, and writes `report.html` plus `report.md` into the output directory.
@@ -60,6 +62,29 @@ For schema rules, formula syntax, CSV columns, and moving to full Lean certifica
 5. **Discrepancy-propagated optimization & OED** — screens Z3 `QF_LRA` constraints and nonlinear safety bounds over the outer cover with `δ` folded into dominance (`uncoupled` or same-θ `paired`), kinetic failure controls, and maximally discriminating OED separation.
 6. **Reports & optional certification** — writes the offline interactive report, and when Lean `v4.36.0` is configured, compiles and axiom-audits the stoichiometry and rational theorem certificates.
 
+## What's New in `v3.0.0`
+
+### Three Complementary Mechanism Generators (`formalchemgen/v3/`)
+
+| Route | Class | Mode | Notes |
+| --- | --- | --- | --- |
+| **Route A** | `TemplateNetworkProposer` | De-novo mechanism synthesis | Best equal-budget de-novo performer on `her`, `co2rr_pulsed`, and `thermal_meoh` |
+| **Route B** | `TypedGraphRewriteProposer` | Typed reaction-graph rewriting | Explores structural network rewrites without seed-repair APIs |
+| **Route C** | `GuidedEditProposer` | Seeded repair & guided editing | Uses offline deterministic `RuleGuidedRepairClient`; requires `seed_candidate` (zero online LLM API calls) |
+
+### L1–L4 Multi-Level Formal Verification
+
+1. **L1 — Physical & Thermodynamic Checks**: exact conservation, thermodynamics, and monotonicity constraints on candidate mechanisms.
+2. **L2 — Domain Model-Card Applicability**: Z3 `QF_LRA` checking against versioned `domain_model_card@1` operating envelopes.
+3. **L3 — Simulation, SIVIA & Evidence Qualification**: integrates exact rational simulation/SIVIA enclosures with evidence gating that strictly blocks `verified_wet_lab` and `certified_recommendation` whenever `lab_measured=0`.
+4. **L4 — Dual-Library Lean 4 `v4.36.0` Proof Certification**: single-threaded (`-j1`) Lean 4 compilation and axiom auditing over dual read-only `.olean` libraries (`chemlib` 215 modules + `FormalChem` 362 modules = **577 modules**, 25 orphan `.olean` files excluded, 0 module collisions, standard three axioms only).
+
+### Multi-Mechanism Maximin OED & `schemas/v3/` Contracts
+
+- **Maximin OED**: maximizes worst-case separation across competing mechanism families rather than greedy single-pair separation, with safety flags locked to `advisory_only=true`, `can_auto_dispatch=false`, and `requires_human_approval=true`.
+- **Versioned v3 JSON Schemas (`schemas/v3/`)**: 5 immutable contracts—`hypothesis_candidate@1`, `domain_model_card@1`, `simulation_oracle_request@1`, `simulation_oracle_response@1`, and `verification_verdict@1`—paired with `canonical_vectors.json` (verified byte-identical with `FormalChemLab`).
+- **CLI Additions**: preserves all 7 `v2` commands (`init-project`, `run`, `demo-nature2024`, `demo-co2rr2021`, `demo-meoh2025`, `doctor`, `validate-lab-contract`), enhances `doctor` with `dual_library` diagnostics, and adds `v3-verify`, `v3-discover`, and `v3-oed`.
+
 ## Built-In Worked Cases
 
 | Case | Domain | Key mechanism / safety feature | Command |
@@ -74,18 +99,18 @@ Full numerical results, DOIs, holdout intervals, rejection counts, Lean theorem 
 
 ```mermaid
 flowchart LR
-    CHEMLIB["FormalChem/chemlib (read-only Lean 4 library, prebuilt .olean)"]
-    GEN["FormalChemGen (inversion, robust optimization, OED, reports, Lean certificates)"]
-    SIDECARS["Immutable JSON sidecars (system_ref@2, experiment_observation@2, discovery_feedback@2)"]
+    DUAL["Dual Read-Only Lean 4 Libraries (chemlib 215 + FormalChem 362 = 577 prebuilt .olean modules)"]
+    GEN["FormalChemGen v3.0.0 (v2 inversion, optimization, OED, reports + v3 Routes A/B/C, L1-L4 verifier, maximin OED)"]
+    SIDECARS["Immutable JSON Contracts (@2 sidecars: system_ref@2, discrepancy_cert@2, experiment_observation@2, falsification_oed@2, discovery_feedback@2; v3 schemas/v3/ @1)"]
     LAB["FormalChemLab (protocol compilers, guardrails, runtime safety filters)"]
-    CHEMLIB -->|"prebuilt .olean modules"| GEN
+    DUAL -->|"prebuilt .olean (0 collisions, 25 orphan excluded)"| GEN
     GEN -->|"export contracts"| SIDECARS
     SIDECARS -->|"ingest contracts"| GEN
-    SIDECARS -->|"import contracts"| LAB
-    LAB -->|"export contracts"| SIDECARS
+    SIDECARS -->|"import contracts (subprocess CLI)"| LAB
+    LAB -->|"export contracts (subprocess CLI)"| SIDECARS
 ```
 
-`chemlib` is consumed strictly read-only without invoking `lake`. `FormalChemGen` and `FormalChemLab` share no Python imports; all interchange uses content-addressed JSON sidecars validated against explicit schemas.
+Both `chemlib` (215 modules) and `FormalChem` (362 modules) are consumed strictly read-only without invoking `lake` (577 total modules, 25 orphan `.olean` excluded, 0 collisions). `FormalChemGen` and `FormalChemLab` share zero Python imports (`cross_repo_python_imports=0`); all bilateral interchange uses subprocess CLI calls and content-addressed JSON contracts validated against explicit schemas with byte-identical `canonical_vectors.json`.
 
 ## Documentation
 
@@ -93,7 +118,8 @@ flowchart LR
 | --- | --- |
 | Learn the zero-Python workflow (tutorial) | [docs/quickstart_custom_system.md](docs/quickstart_custom_system.md) |
 | Study end-to-end domain cases (worked examples) | [docs/worked_cases.md](docs/worked_cases.md) |
-| Understand module boundaries and contracts (reference) | [docs/architecture_v2.0.md](docs/architecture_v2.0.md) |
+| Read the primary `v3.0.0` architecture and contract spec (reference) | [docs/architecture_v3.0.md](docs/architecture_v3.0.md) |
+| Reference the preserved `v2.0.0` layered architecture | [docs/architecture_v2.0.md](docs/architecture_v2.0.md) |
 | Browse the full documentation hub | [docs/README.md](docs/README.md) |
 | Track planned and completed capabilities | [roadmap/README.md](roadmap/README.md) |
 | Review governance and ownership boundaries | [GOVERNANCE.md](GOVERNANCE.md) |
@@ -102,7 +128,7 @@ flowchart LR
 
 ## Optional: Full Lean `v4.36.0` Certification & Benchmarks
 
-Full certification requires a prebuilt `chemlib` checkout and Lean `v4.36.0` on `PATH`. Resolution order: `--formalchem-root`, `CHEMLIB_ROOT`, `FORMALCHEM_ROOT`, sibling `../chemlib`, or sibling `../FormalChem`.
+Full certification requires prebuilt `chemlib` (and, for `v3.0.0` dual-library checks, `FormalChem`) `.olean` libraries and Lean `v4.36.0` on `PATH`. Resolution order: `--formalchem-root`, `CHEMLIB_ROOT`, `FORMALCHEM_ROOT`, sibling `../chemlib`, or sibling `../FormalChem`.
 
 ```bash
 export CHEMLIB_ROOT=/path/to/chemlib
@@ -110,7 +136,9 @@ formalchemgen doctor
 formalchemgen run my_cell --out outputs/my_cell
 ```
 
-Dropping `--skip-lean` compiles the generated `<Prefix>Statement.lean` and `<Prefix>Proof.lean` modules, audits axioms with `Lean.Util.CollectAxioms`, and enables the `certified_recommendation` path when all evidence gates pass. Exported `FormalChemLab` sidecars can be checked with `formalchemgen validate-lab-contract <path>`. Run the deterministic benchmark scripts with:
+`formalchemgen doctor` verifies the pinned Lean `v4.36.0` toolchain and includes `dual_library` diagnostics across `chemlib` (215 modules) and `FormalChem` (362 modules). Dropping `--skip-lean` compiles the generated `<Prefix>Statement.lean` and `<Prefix>Proof.lean` modules, audits axioms with `Lean.Util.CollectAxioms`, and enables the `certified_recommendation` path when all evidence gates pass. Exported `FormalChemLab` sidecars can be checked with `formalchemgen validate-lab-contract <path>`.
+
+### `v2` Deterministic Benchmarks
 
 ```bash
 python benchmarks/v2_usability_benchmark.py
@@ -121,16 +149,30 @@ python benchmarks/v2_thermal_meoh_benchmark.py
 
 `v2_usability_benchmark.py` is Lean-free (add `--with-lean` to also certify all three starter templates); the other three verify Lean certification and, when a `FormalChemLab` Python interpreter is available (`FORMALCHEMLAB_PYTHON`, `FORMALCHEMLAB_ROOT`, or a sibling `../FormalChemLab/.venv/bin/python`), process-isolated `FormalChemLab` round-trips (otherwise reported as `not_run`). `--live-openalex` on the `demo-*` commands performs optional live literature queries; responses are not bundled in this repository.
 
+### Verified `v3.0.0` Benchmarks (`benchmarks/v3_bench/`, `lab_measured=0`)
+
+All `v3.0.0` benchmark runs are deterministic and offline (`lab_measured=0`, zero wet-lab executions, zero online LLM API calls):
+
+| Suite | Scope | Verified Result |
+| --- | --- | --- |
+| **Frozen heldout** | 60 cases (30 legal + 30 perturbations, 5 categories × 3 severities) | L1+L2 `FAR=0% (0/30)`, `FRR=0% (0/30)`, `30/30` perturbations blocked, `0/60` disagreements vs independent reference checker |
+| **Equal-budget A/B/C (de-novo)** | Symmetric 3-task panel (`her`, `co2rr_pulsed`, `thermal_meoh`) | Selects **Route A** (`3/3`, `4/4`, `4/4`); Route B `2/3`, `1/4`, `2/4`; Route C `0/3`, `0/4`, `0/4` without seeds |
+| **Equal-budget A/B/C (seeded)** | Seeded public-probe control & `hallubench_repair` | Public-probe control yields static routing (`her -> A`, `co2rr_pulsed -> C`, `thermal_meoh -> C`); `hallubench_repair` shows **Route C** repairing `4/4` perturbed cases within 4 slots (Routes A/B lack seed-repair APIs) |
+| **Multi-mechanism OED** | 6 exact rational test cases (`advisory_only=true`, `can_auto_dispatch=false`, `requires_human_approval=true`) | `6/6` exact match: 3-mechanism `greedy D=0` vs `maximin D=3/2`; CO₂RR `2473/52250`; MeOH `402364/13457375` |
+| **Lean `4.36.0` `-j1` audit** | Stratified heldout (6 cases) & route first-pass candidates (12 cases) | `5/6` stratified heldout verified (`fixture:heldout-04` conservation perturbation fails as expected); `12/12` route first-pass candidates verified; standard three axioms only |
+| **Bilateral zero-coupling E2E (`run_bilateral_e2e.py`)** | CO₂RR pulsed (`electrochem_cell`) & fixed-bed MeOH (`reactor_thermal`), 6 stages via subprocess CLI calls to `FormalChemLab` | Both domains pass all 6 stages; `cross_repo_python_imports=0`, `canonical_vectors_byte_identical=true`, `lab_measured=0`, `private_custody_verified=false`, byte-identical 8,574-byte reruns |
+
 ## Repository Layout
 
 ```text
-formalchemgen/   core package (5 acyclic layers, 17 modules)
-examples/        worked domain cases: Li-NRR, pulsed CO2RR, thermal MeOH
-benchmarks/      deterministic verification suites (Lean-free and Lean-certified)
-docs/            documentation hub, guides, architecture records, and report asset
-roadmap/         thematic capability roadmaps
+formalchemgen/       core package (57 modules: 17 preserved v2 modules in 5 acyclic layers + 40 v3 modules in formalchemgen/v3/)
+schemas/v3/          5 versioned v3 JSON schemas (@1) + canonical_vectors.json
+examples/            worked domain cases: Li-NRR, pulsed CO2RR, thermal MeOH
+benchmarks/          deterministic v2 suites and benchmarks/v3_bench/ verification suites
+docs/                documentation hub, guides, v3.0 architecture, historical archives, and report asset
+roadmap/             thematic capability roadmaps
 ```
 
 ## Scope & License
 
-FormalChemGen certifies logical consistency with declared model assumptions and exact rational theorem statements; Lean certificates do not formally verify the Python SIVIA implementation, and literature-only inputs never substitute for local wet-lab validation. Released under the [Apache License 2.0](LICENSE).
+FormalChemGen certifies logical consistency with declared model assumptions and exact rational theorem statements; Lean certificates do not formally verify the Python SIVIA implementation, and literature-only inputs never substitute for local wet-lab validation. All `v3.0.0` verification suites run offline with `lab_measured=0` and deterministic `RuleGuidedRepairClient` (no wet-lab experiments or online LLM API calls are executed), and multi-mechanism OED outputs remain strictly advisory pending human approval. Released under the [Apache License 2.0](LICENSE).

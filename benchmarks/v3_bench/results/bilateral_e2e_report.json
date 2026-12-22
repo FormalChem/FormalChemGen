@@ -1,0 +1,211 @@
+{
+  "benchmarks": {
+    "electrochem_cell": {
+      "dispatch": {
+        "can_auto_dispatch": false,
+        "discriminability_check": {
+          "D_after": {
+            "den": 52250,
+            "num": 2473
+          },
+          "D_before": {
+            "den": 52250,
+            "num": 2473
+          },
+          "separation_retention_ratio": {
+            "den": 1,
+            "num": 1
+          },
+          "status": "retained",
+          "subcode": null
+        },
+        "dispatch_package_id": "d5ed0d7ea420a04dc0de87418602f32fb8af3c71318b2be674f505dbd7d45069",
+        "fixture_rejections": 3,
+        "material_pairs": 4,
+        "operation": "pulsed_chronoamperometry",
+        "protocol_admissible": true,
+        "protocol_ag_contract_sha256": "38c6875f645885b8f041bc6436bf499a668a575ffd07876376d36f471c7cc534",
+        "recompile_verdict": "compiled_safe",
+        "recompiled_ag_contract_sha256": "38c6875f645885b8f041bc6436bf499a668a575ffd07876376d36f471c7cc534",
+        "recompiled_cert_sha256": "f1b3c85e171a688adb717ad8bfe117bc03359c4c713db12cf642227b4e28df9b",
+        "recompiled_inputs_sha256": "9d077a66c30bb2625107c7d42863b1c3e9ae5e06eac9d2e50b6e579df5881ab6",
+        "recompiled_spec_sha256": "946374c3136ba40138295b9bc2b56bddb071df85a78ac8fe06c16561875fc24f",
+        "requires_human_approval": true,
+        "scenarios": {
+          "blocked": [
+            "blocked_incompatibility_unresolved"
+          ],
+          "dispatchable": [],
+          "draft_only": [
+            "draft_manual_step_required"
+          ]
+        }
+      },
+      "exchange": {
+        "discrepancy_cert_sha256": "b744a4b36d3ceaa455ffbec8bf6d2e50d563ec7a65664e7484a61831265df26d",
+        "system_ref_sha256": "1eb3d799a0ae035d3a9b92df3ce06c423bae265c8612733c25bc76f229a768e2"
+      },
+      "feedback": {
+        "hard_bound": {
+          "accepted_falsified_mechanisms": [
+            "HER and transport"
+          ],
+          "empirical_verdict": "falsified_hard_bound",
+          "falsified_ref_ids": [
+            "fcg:98135d8ae9a7409718d8354d0c1a0b8dff9fd737a90a329d828bbf4c12a23c78"
+          ],
+          "feedback_sha256": "706d3389b272c41d322c7a6aa531399808e5333222ecc48d59d103e045f5fa8d",
+          "inconsistent_at_coverage": [],
+          "recommended_next_action": "revise_mechanisms"
+        },
+        "standard_uncertainty": {
+          "accepted_falsified_mechanisms": [],
+          "empirical_verdict": "inconsistent_at_coverage",
+          "falsified_ref_ids": [],
+          "feedback_sha256": "d9cd88cd2b73f315ff83ec2745527d759ef6df36dab71f270eccd8fefefc2dc0",
+          "inconsistent_at_coverage": [
+            "fcg:98135d8ae9a7409718d8354d0c1a0b8dff9fd737a90a329d828bbf4c12a23c78"
+          ],
+          "recommended_next_action": "no_action"
+        }
+      },
+      "intake": {
+        "bundle_sha256": "e6c9b1e5d489709bd6a9ae5abfce6abbd33676fe993324d245579d5b8f2df3b7",
+        "custody_gate_status": "structural_only_pending_custody",
+        "fixture_rejections": 4,
+        "observations": 4,
+        "receipt_id": "fixture:b4da63fdd6a6d2c6429c274aa5287a38c8a7325475eec692baceb047c554c0a5",
+        "verification_scope": "structural_and_digest_only_private_custody_required"
+      },
+      "verification": {
+        "D": "2473/52250",
+        "candidate_sha256": "2fd6dc55914f4ffd9087199e495953af267589f837eb10ebb070e2037b3f7dda",
+        "card_id": "co2rr_cu_faradaic_efficiency_audit",
+        "claim_scope": {
+          "blocked_model_cards": [],
+          "scope_level": "candidate_for_lab_protocol_review",
+          "uncovered_obligations": []
+        },
+        "evidence_level": "simulated_or_literature_only",
+        "formal_status": "certified_formal",
+        "layers": {
+          "L1_chemistry_physics": "pass",
+          "L2_applicability_z3": "pass",
+          "L3_simulation_sivia_evidence": "provisional_sim_or_lit_only",
+          "L4_lean_proof": "verified"
+        },
+        "mechanism_count": 2,
+        "point_id": "fixture:FE_C2H4-2",
+        "proof_scope": "selected_point_stoichiometry_only",
+        "recommendation_status": "blocked_pending_local_validation",
+        "source_scope": "partial_model_only"
+      }
+    },
+    "reactor_thermal": {
+      "dispatch": {
+        "can_auto_dispatch": false,
+        "discriminability_check": {
+          "D_after": {
+            "den": 13457375,
+            "num": 402364
+          },
+          "D_before": {
+            "den": 13457375,
+            "num": 402364
+          },
+          "separation_retention_ratio": {
+            "den": 1,
+            "num": 1
+          },
+          "status": "retained",
+          "subcode": null
+        },
+        "dispatch_package_id": "fbd881f7704d10ce1616afab173f68cb20036524cf7aeb02d860f2ad9528ad04",
+        "fixture_rejections": 3,
+        "material_pairs": 2,
+        "operation": "fixed_bed_catalysis",
+        "protocol_admissible": true,
+        "protocol_ag_contract_sha256": "a24e777c0813b94b21f8dda93b05ed6f616b0a5e4b9ca76908feddba7dfa1063",
+        "recompile_verdict": "compiled_safe",
+        "recompiled_ag_contract_sha256": "a24e777c0813b94b21f8dda93b05ed6f616b0a5e4b9ca76908feddba7dfa1063",
+        "recompiled_cert_sha256": "7addcbb047e03221a75f6d86c6ab7730128d002bcee777e146ece68416c8d011",
+        "recompiled_inputs_sha256": "0fa2b01b57bb88f3d8bbb6d90b95dae2c71d89f3289e6b8853492d2641937fb9",
+        "recompiled_spec_sha256": "5e2f571300c4a90c6b9548f8a0d183372cec09f972bb87ec6d701c96d1b57625",
+        "requires_human_approval": true,
+        "scenarios": {
+          "blocked": [
+            "blocked_incompatibility_unresolved"
+          ],
+          "dispatchable": [],
+          "draft_only": [
+            "draft_manual_step_required"
+          ]
+        }
+      },
+      "exchange": {
+        "discrepancy_cert_sha256": "91a3b523092b52fcd974f45ac2e3a7e199d9ef9762e9be55488d9bf74f14c0f5",
+        "system_ref_sha256": "259599c2176f12f2799707ea067ce34d8bb02af59d45149efaced5513594f0e1"
+      },
+      "feedback": {
+        "hard_bound": {
+          "accepted_falsified_mechanisms": [
+            "high_rwgs_penalty"
+          ],
+          "empirical_verdict": "falsified_hard_bound",
+          "falsified_ref_ids": [
+            "fcg:c7f97dcd1af4395046ad677086e452062b148b72cf05700c3f4a3861799dc37d"
+          ],
+          "feedback_sha256": "9c720011c0d86a4f9dc7f6ab319cac86227bb7f854f2764d929fbd92b55f3165",
+          "inconsistent_at_coverage": [],
+          "recommended_next_action": "revise_mechanisms"
+        },
+        "standard_uncertainty": {
+          "accepted_falsified_mechanisms": [],
+          "empirical_verdict": "inconsistent_at_coverage",
+          "falsified_ref_ids": [],
+          "feedback_sha256": "d42e73d0859a3745a8350dc8299849ce018837ae1ecc5b095f9c99c05017f7ad",
+          "inconsistent_at_coverage": [
+            "fcg:c7f97dcd1af4395046ad677086e452062b148b72cf05700c3f4a3861799dc37d"
+          ],
+          "recommended_next_action": "no_action"
+        }
+      },
+      "intake": {
+        "bundle_sha256": "6965ff680503213f777cf1f16f5454a71f33490a5bbe89839b99474ebb40f86f",
+        "custody_gate_status": "structural_only_pending_custody",
+        "fixture_rejections": 4,
+        "observations": 4,
+        "receipt_id": "fixture:23d3b24355709c7e81a41e9cf2e2ccbdbd7ff87b74d2c10c0b34c82253920cd7",
+        "verification_scope": "structural_and_digest_only_private_custody_required"
+      },
+      "verification": {
+        "D": "402364/13457375",
+        "candidate_sha256": "4a059a3570b8c37670164883c9a628a649c7b8ab9c5f85a426521709945fa9ce",
+        "card_id": "co2_hydrogenation_meoh_rwgs_equilibrium",
+        "claim_scope": {
+          "blocked_model_cards": [],
+          "scope_level": "candidate_for_lab_protocol_review",
+          "uncovered_obligations": []
+        },
+        "evidence_level": "simulated_or_literature_only",
+        "formal_status": "certified_formal",
+        "layers": {
+          "L1_chemistry_physics": "pass",
+          "L2_applicability_z3": "pass",
+          "L3_simulation_sivia_evidence": "provisional_sim_or_lit_only",
+          "L4_lean_proof": "verified"
+        },
+        "mechanism_count": 2,
+        "point_id": "fixture:S_MeOH-1",
+        "proof_scope": "selected_point_stoichiometry_only",
+        "recommendation_status": "blocked_pending_local_validation",
+        "source_scope": "partial_model_only"
+      }
+    }
+  },
+  "canonical_vectors_byte_identical": true,
+  "cross_repo_python_imports": 0,
+  "lab_measured": 0,
+  "private_custody_verified": false,
+  "provenance_scope": "synthetic_fixture_e2e_only"
+}

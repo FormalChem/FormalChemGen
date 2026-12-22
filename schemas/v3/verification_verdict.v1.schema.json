@@ -1,0 +1,561 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "verification_verdict@1",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "verification_verdict@1"
+    },
+    "producer_commit_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "verdict_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hypothesis_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "system_ref_id": {
+      "type": "string",
+      "pattern": "^fcg:[0-9a-f]{64}$"
+    },
+    "input_digests": {
+      "type": "object",
+      "properties": {
+        "candidate_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "model_card_sha256s": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "uniqueItems": true
+        },
+        "oracle_request_sha256s": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "uniqueItems": true
+        },
+        "oracle_response_sha256s": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "uniqueItems": true
+        },
+        "observations_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "candidate_sha256",
+        "model_card_sha256s",
+        "oracle_request_sha256s",
+        "oracle_response_sha256s",
+        "observations_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "tool_versions": {
+      "type": "object",
+      "properties": {
+        "lean_toolchain": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "chemlib_commit": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "formalchem_commit": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "z3_version": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "random_seed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "lean_toolchain",
+        "chemlib_commit",
+        "formalchem_commit",
+        "z3_version",
+        "random_seed"
+      ],
+      "additionalProperties": false
+    },
+    "formal_status": {
+      "enum": [
+        "certified_formal",
+        "provisional_pending_lean",
+        "rejected_hallucination",
+        "error_blocked"
+      ]
+    },
+    "evidence_level": {
+      "enum": [
+        "lab_measured_verified",
+        "local_calibration_needed",
+        "simulated_or_literature_only",
+        "empirical_falsified",
+        "indeterminate",
+        "not_run_or_error"
+      ]
+    },
+    "recommendation_status": {
+      "enum": [
+        "certified_recommendation",
+        "blocked_pending_local_validation",
+        "blocked_pending_lean_certification",
+        "blocked_empirical_falsified",
+        "blocked_formal_rejected",
+        "blocked_error"
+      ]
+    },
+    "claim_scope": {
+      "type": "object",
+      "properties": {
+        "scope_level": {
+          "enum": [
+            "candidate_for_lab_protocol_review",
+            "partial_model_only",
+            "rejected"
+          ]
+        },
+        "blocked_model_cards": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "uncovered_obligations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "scope_level",
+        "blocked_model_cards",
+        "uncovered_obligations"
+      ],
+      "additionalProperties": false
+    },
+    "layers": {
+      "type": "object",
+      "properties": {
+        "L1_chemistry_physics": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "pass",
+                "fail",
+                "not_run"
+              ]
+            },
+            "reason_codes": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "L1_ELEMENT_IMBALANCE",
+                  "L1_CHARGE_IMBALANCE",
+                  "L1_SITE_IMBALANCE",
+                  "L1_DIMENSION_MISMATCH",
+                  "L1_DETAILED_BALANCE_CONFLICT",
+                  "L1_THERMODYNAMIC_CEILING_BREACH",
+                  "L1_MONOTONICITY_CONFLICT",
+                  "L1_NOT_RUN"
+                ]
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "status",
+            "reason_codes"
+          ],
+          "additionalProperties": false
+        },
+        "L2_applicability_z3": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "pass",
+                "boundary_warn",
+                "ood_model_blocked",
+                "fail",
+                "insufficient_evidence",
+                "not_run"
+              ]
+            },
+            "reason_codes": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "L2_CARD_OOD_VIOLATION",
+                  "L2_CARD_EXCLUSION_TRIGGERED",
+                  "L2_CARD_EXCLUSION_INDETERMINATE",
+                  "L2_Z3_LINEAR_UNSAT",
+                  "L2_Z3_UNKNOWN_OR_TIMEOUT",
+                  "L2_CARD_DIGEST_MISMATCH",
+                  "L2_UNIT_CONVERSION_ERROR",
+                  "L2_NOT_RUN"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "blocked_model_cards": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "status",
+            "reason_codes",
+            "blocked_model_cards"
+          ],
+          "additionalProperties": false
+        },
+        "L3_simulation_sivia_evidence": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "verified_wet_lab",
+                "provisional_calibration_needed",
+                "provisional_sim_or_lit_only",
+                "empirical_falsified",
+                "inconsistent_at_coverage",
+                "indeterminate",
+                "error_blocked",
+                "not_run"
+              ]
+            },
+            "reason_codes": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "L3_SIVIA_FALSIFIED_HARD_BOUND",
+                  "L3_INCONSISTENT_AT_COVERAGE",
+                  "L3_SIVIA_INDETERMINATE",
+                  "L3_HOLDOUT_MISMATCH",
+                  "L3_ORACLE_ENVELOPE_CONFLICT",
+                  "L3_UNMODELED_CONDITION_MIXING",
+                  "L3_SIM_OR_LIT_ONLY_BLOCK",
+                  "L3_CALIBRATION_NEEDED",
+                  "L3_CUSTODY_NOT_ATTESTED",
+                  "L3_ORACLE_ERROR_OR_BUDGET",
+                  "L3_PROVENANCE_SPOOFING_REJECTED",
+                  "L3_NOT_RUN"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "unresolved_hard_assumptions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "has_lab_measured_evidence": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "status",
+            "reason_codes",
+            "unresolved_hard_assumptions",
+            "has_lab_measured_evidence"
+          ],
+          "additionalProperties": false
+        },
+        "L4_lean_proof": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "verified",
+                "failed",
+                "not_run"
+              ]
+            },
+            "reason_codes": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "L4_LEAN_NOT_RUN",
+                  "L4_LEAN_COMPILE_FAILED",
+                  "L4_FORBIDDEN_AXIOM_OR_SYNTAX",
+                  "L4_LINTER_WARNING",
+                  "L4_HASH_LOCK_MISMATCH",
+                  "L4_EMPTY_OBLIGATIONS_REJECTED"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "proved_obligations": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "unproved_obligations": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "status",
+            "reason_codes",
+            "proved_obligations",
+            "unproved_obligations"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "L1_chemistry_physics",
+        "L2_applicability_z3",
+        "L3_simulation_sivia_evidence",
+        "L4_lean_proof"
+      ],
+      "additionalProperties": false
+    },
+    "rejection_reasons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "layer": {
+            "enum": [
+              "L1",
+              "L2",
+              "L3",
+              "L4"
+            ]
+          },
+          "code": {
+            "enum": [
+              "L1_ELEMENT_IMBALANCE",
+              "L1_CHARGE_IMBALANCE",
+              "L1_SITE_IMBALANCE",
+              "L1_DIMENSION_MISMATCH",
+              "L1_DETAILED_BALANCE_CONFLICT",
+              "L1_THERMODYNAMIC_CEILING_BREACH",
+              "L1_MONOTONICITY_CONFLICT",
+              "L1_NOT_RUN",
+              "L2_CARD_OOD_VIOLATION",
+              "L2_CARD_EXCLUSION_TRIGGERED",
+              "L2_CARD_EXCLUSION_INDETERMINATE",
+              "L2_Z3_LINEAR_UNSAT",
+              "L2_Z3_UNKNOWN_OR_TIMEOUT",
+              "L2_CARD_DIGEST_MISMATCH",
+              "L2_UNIT_CONVERSION_ERROR",
+              "L2_NOT_RUN",
+              "L3_SIVIA_FALSIFIED_HARD_BOUND",
+              "L3_INCONSISTENT_AT_COVERAGE",
+              "L3_SIVIA_INDETERMINATE",
+              "L3_HOLDOUT_MISMATCH",
+              "L3_ORACLE_ENVELOPE_CONFLICT",
+              "L3_UNMODELED_CONDITION_MIXING",
+              "L3_SIM_OR_LIT_ONLY_BLOCK",
+              "L3_CALIBRATION_NEEDED",
+              "L3_CUSTODY_NOT_ATTESTED",
+              "L3_ORACLE_ERROR_OR_BUDGET",
+              "L3_PROVENANCE_SPOOFING_REJECTED",
+              "L3_NOT_RUN",
+              "L4_LEAN_NOT_RUN",
+              "L4_LEAN_COMPILE_FAILED",
+              "L4_FORBIDDEN_AXIOM_OR_SYNTAX",
+              "L4_LINTER_WARNING",
+              "L4_HASH_LOCK_MISMATCH",
+              "L4_EMPTY_OBLIGATIONS_REJECTED"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "hard_reject",
+              "evidence_block",
+              "warning"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "layer",
+          "code",
+          "severity",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "oed_ref": {
+      "type": "object",
+      "properties": {
+        "recommended": {
+          "type": "boolean"
+        },
+        "trigger_reason": {
+          "enum": [
+            "none",
+            "competing_hypotheses_unresolved",
+            "indeterminate_parameter_box",
+            "oracle_envelope_disagreement",
+            "needs_local_calibration"
+          ]
+        },
+        "task_schema": {
+          "anyOf": [
+            {
+              "enum": [
+                "falsification_oed@2",
+                "discrimination_task@1"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "task_ref_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "task_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "advisory_only": {
+          "const": true
+        },
+        "can_auto_dispatch": {
+          "const": false
+        },
+        "requires_human_approval": {
+          "const": true
+        }
+      },
+      "required": [
+        "recommended",
+        "trigger_reason",
+        "task_schema",
+        "task_ref_id",
+        "task_sha256",
+        "advisory_only",
+        "can_auto_dispatch",
+        "requires_human_approval"
+      ],
+      "additionalProperties": false
+    },
+    "verdict_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "producer_commit_sha",
+    "verdict_id",
+    "hypothesis_id",
+    "system_ref_id",
+    "input_digests",
+    "tool_versions",
+    "formal_status",
+    "evidence_level",
+    "recommendation_status",
+    "claim_scope",
+    "layers",
+    "rejection_reasons",
+    "oed_ref",
+    "verdict_sha256"
+  ],
+  "additionalProperties": false
+}
