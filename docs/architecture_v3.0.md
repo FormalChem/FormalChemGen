@@ -35,8 +35,8 @@
 | `generators/templates/` | Route A subpackage | `library.py`, `proposer.py`, `verify_templates.py` | `TemplateNetworkProposer`: deterministic family-based mechanism network enumeration (`her`, `co2rr_pulsed`, `thermal_meoh`, `isomerization`) |
 | `generators/graphs/` | Route B subpackage | `components.py`, `rewriter.py`, `proposer.py`, `verify_graphs.py` | `TypedGraphRewriteProposer`: typed bipartite reaction-graph rewriter preserving element, charge, and site conservation |
 | `generators/guided/` | Route C subpackage | `clients.py`, `edit_plan.py`, `proposer.py`, `verify_guided.py` | `GuidedEditProposer`: sandboxed edit-plan proposer with offline deterministic `RuleGuidedRepairClient` |
-| `validators/` | 5 modules + `verify_v3_validators.py` | `physical.py`, `domain.py`, `oracle.py`, `evidence.py`, `pipeline.py` | L1 physical/chemical checks, L2 applicability domain & Z3 `QF_LRA` model-card checks, deterministic/sidecar oracle adapters, L3 SIVIA/evidence qualification, L1–L4 `verify_candidate` / `validate_candidate` pipeline |
-| `design/` | OED subpackage | `oed.py` | Multi-mechanism maximin OED (`recommend_oed` / `select_discriminative_design`), unit-scale invariance, connected-component indistinguishable-group partitioning, hard advisory locks |
+| `validators/` | 5 modules + `verify_v3_validators.py` | `physical.py`, `domain.py`, `oracle.py`, `evidence.py`, `pipeline.py` | L1 physical/chemical checks, L2 applicability domain & Z3 `QF_LRA` model-card checks, deterministic/sidecar oracle adapters, L3 SIVIA/evidence qualification, L1–L4 `verify_candidate` pipeline (aliased as `validate_candidate` in `workflow/runner.py`) |
+| `design/` | OED subpackage | `oed.py` | Multi-mechanism maximin OED (`recommend_oed`, aliased as `select_discriminative_design` in `workflow/runner.py`), unit-scale invariance, connected-component indistinguishable-group partitioning, hard advisory locks |
 | `lab_sync.py` | Top-level v3 module | `lab_sync.py` | Cross-repo `@2` contract export (`export_discrepancy_cert_v2`), feedback ingestion (`acknowledge_discovery_feedback_v2`), canonical vector verification (zero Python imports from `FormalChemLab`) |
 | `workflow/` | Orchestration subpackage | `runner.py`, `verify_workflow.py` | Offline deterministic workflows (`verify_candidate_workflow`, `discover_mechanisms_workflow`, `oed_design_workflow`) re-exported through `formalchemgen/__init__.py` and `formalchemgen/cli.py` |
 
@@ -128,7 +128,7 @@ Bilateral data exchange with `FormalChemLab` uses five versioned `@2` contracts:
 
 ## 6. L1–L4 Multi-Level Verification & Dual-Library Lean 4 Backend
 
-`validators/pipeline.py` orchestrates four progressive verification layers, exported as `verify_candidate` (and public alias `validate_candidate`):
+`validators/pipeline.py` orchestrates four progressive verification layers via `verify_candidate` (aliased as `validate_candidate` in `workflow/runner.py` and re-exported at package root):
 
 ```mermaid
 flowchart LR
@@ -166,7 +166,7 @@ flowchart LR
 
 ## 7. Multi-Mechanism Maximin OED
 
-`design/oed.py` (`recommend_oed`, public alias `select_discriminative_design`) selects discriminative experimental operating points across multiple competing candidate mechanisms:
+`design/oed.py` (`recommend_oed`, aliased as `select_discriminative_design` in `workflow/runner.py` and re-exported at package root) selects discriminative experimental operating points across multiple competing candidate mechanisms:
 
 - **Maximin separation criterion**: Maximizes the worst-case pairwise separation distance $D$ across competing mechanisms rather than relying on greedy pairwise heuristics (which can collapse to $D = 0$ on multi-mechanism sets where a maximin point achieves strictly positive separation).
 - **Unit-scale invariance**: Separation metrics are formulated to remain invariant under consistent unit rescaling of observables.
@@ -243,7 +243,7 @@ All `v2.0.0` subcommands remain unchanged:
 # 1. Verify a candidate through L1-L3 (and optionally L4 Lean 4)
 formalchemgen v3-verify CANDIDATE_JSON \
   [--model-card PATH ...] \
-  [--oracle-mode {local_formula,mock_deterministic,file_sidecar}] \
+  [--oracle-mode {local_formula,mock_deterministic,file_sidecar}]  # default: local_formula \
   [--oracle-response PATH] \
   [--with-lean] \
   [--formalchem-root PATH] \
@@ -251,11 +251,11 @@ formalchemgen v3-verify CANDIDATE_JSON \
 
 # 2. Run offline candidate discovery across Route A, B, C, or all
 formalchemgen v3-discover \
-  --route {A,B,C,all} \
-  [--domain {her,co2rr_pulsed,thermal_meoh,isomerization}] \
-  [--seed INT] \
-  [--max-candidates INT] \
-  [--max-rounds INT] \
+  [--route {A,B,C,all}]                                            # default: A \
+  [--domain {her,co2rr_pulsed,thermal_meoh,isomerization}]         # default: her \
+  [--seed INT]                                                     # default: 0 \
+  [--max-candidates INT]                                           # default: 64 \
+  [--max-rounds INT]                                               # default: 3 \
   [--with-lean] \
   [--formalchem-root PATH] \
   [--out PATH]
@@ -275,14 +275,14 @@ The following v3 entry points are exported at package root:
 | `verify_candidate_workflow` | `formalchemgen.v3.workflow.runner` | End-to-end offline L1–L4 candidate verification workflow |
 | `discover_mechanisms_workflow` | `formalchemgen.v3.workflow.runner` | Offline mechanism discovery workflow across routes A/B/C |
 | `oed_design_workflow` | `formalchemgen.v3.workflow.runner` | Offline multi-mechanism OED workflow |
-| `validate_candidate` | Public alias of `verify_candidate` (`validators/pipeline.py`) | Programmatic L1–L4 candidate verification |
-| `select_discriminative_design` | Public alias of `recommend_oed` (`design/oed.py`) | Programmatic maximin discriminative OED selection |
+| `validate_candidate` | Created in `formalchemgen.v3.workflow.runner` (aliases `validators.pipeline.verify_candidate`) | Programmatic L1–L4 candidate verification |
+| `select_discriminative_design` | Created in `formalchemgen.v3.workflow.runner` (aliases `design.oed.recommend_oed`) | Programmatic maximin discriminative OED selection |
 
 ---
 
 ## 10. Frozen Benchmark & Empirical Verification Summary
 
-All v3 benchmarks reside under `benchmarks/v3_bench/` and are locked by SHA-256 digests in `MANIFEST.json`. **All benchmarks are offline synthetic or public-literature evaluations (`lab_measured = 0`).**
+The **5 frozen benchmark datasets** under `benchmarks/v3_bench/` are locked by canonical SHA-256 digests in `MANIFEST.json` (evaluation result reports under `benchmarks/v3_bench/results/` embed those dataset hashes rather than being entries in `MANIFEST.json`). **All benchmarks are offline synthetic or public-literature evaluations (`lab_measured = 0`).**
 
 ### 10.1 SHA-256-Locked Datasets (`benchmarks/v3_bench/MANIFEST.json`)
 
@@ -298,7 +298,7 @@ All v3 benchmarks reside under `benchmarks/v3_bench/` and are locked by SHA-256 
 
 | Configuration | FAR | FRR | Recall | Perturbations Blocked | Breakdown / Reference Check |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| Unfiltered baseline | `100%` | `0%` | `0%` | `0/30` | No physical or domain filtering |
+| Unfiltered baseline | `100%` | `0%` | `100%` (`30/30`) | `0/30` | Admits all candidates without physical or domain filtering (`FAR=1, FRR=0, recall=1`) |
 | L1 + L2 verifier | `0%` (`0/30`) | `0%` (`0/30`) | `100%` (`30/30`) | `30/30` | 24 L1 physical blocks + 6 L2 model-card blocks; `0/60` disagreements vs `independent_ref_checker` |
 
 ### 10.3 Equal-Budget Route A / B / C Comparison

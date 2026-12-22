@@ -8,7 +8,7 @@ import re
 from types import MappingProxyType, UnionType
 from typing import Annotated, Literal, Union, get_args, get_origin
 
-PACKAGE_VERSION = "2.0.0"
+PACKAGE_VERSION = "3.0.0"
 
 
 def frozen_items(entries):

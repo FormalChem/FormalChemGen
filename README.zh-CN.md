@@ -17,7 +17,7 @@
 - **诚实阻断证据不足的推荐与自动派发。** 仅含文献数据或证据不完整的运行不会发布正式推荐操作点；`lab_measured = 0` 下结构上永不输出 `verified_wet_lab` 或 `certified_recommendation`，多机理 Maximin OED 亦硬锁定人工审批（`advisory_only=true`、`can_auto_dispatch=false`、`requires_human_approval=true`）。
 - **可选的 Lean 4 双库内核证书。** 化学计量守恒、首反应正配平与精确有理数不等式可在 Lean `v4.36.0` 中单线程（`-j1`）编译验证，只读扫描双预编译 `.olean` 库 `chemlib`（215 模块）与 `FormalChem`（362 模块），共计 577 个模块（排除 25 个孤立 `.olean`，0 命名冲突，不调用 `lake build`），仅使用标准三条公理（`Classical.choice`、`Quot.sound`、`propext`），无 `sorry`，无 linter 警告。
 
-`v3.0.0` 在保留 `v2.0.0`（5 个无环分层、17 个模块、5,995 行）100% 向后兼容的基础上，新增 `formalchemgen/v3/`（40 个模块、5,725 行；整个 `formalchemgen/` 共 57 个模块），零新增第三方依赖（Python 3.11+，`z3-solver>=5.0`）。模块清单与契约定义见 [docs/architecture_v3.0.md](docs/architecture_v3.0.md) 与 [docs/architecture_v2.0.md](docs/architecture_v2.0.md)。
+`v3.0.0` 在保留 `v2.0.0`（5 个无环分层、17 个模块、6,279 行）100% 向后兼容的基础上，新增 `formalchemgen/v3/`（40 个模块、5,725 行；整个 `formalchemgen/` 共 57 个模块、12,004 行），零新增第三方依赖（Python 3.11+，`z3-solver>=5.0`）。模块清单与契约定义见 [docs/architecture_v3.0.md](docs/architecture_v3.0.md) 与 [docs/architecture_v2.0.md](docs/architecture_v2.0.md)。
 
 ## 界面预览
 
@@ -110,7 +110,7 @@ formalchemgen run my_cell --skip-lean --out outputs/my_cell
 flowchart LR
     LIBS["只读 Lean 4 双库 (chemlib 215 + FormalChem 362 = 577 预编译 .olean 模块)"]
     GEN["FormalChemGen (v2 反演/优化/OED/报告 + v3 机理发现/L1–L4 验证/Maximin OED)"]
-    SIDECARS["不可变 JSON 契约 (system_ref@2, experiment_observation@2, discovery_feedback@2)"]
+    SIDECARS["不可变 JSON 契约 (system_ref@2, discrepancy_cert@2, experiment_observation@2, falsification_oed@2, discovery_feedback@2)"]
     LAB["FormalChemLab (实验协议编译器, 护栏, 运行时安全过滤器)"]
     LIBS -->|"只读扫描 .olean（无 lake build）"| GEN
     GEN -->|"导出契约"| SIDECARS
@@ -137,7 +137,7 @@ flowchart LR
 
 ## 可选：完整 Lean `v4.36.0` 认证与基准测试
 
-完整认证需要预编译的 `chemlib`（及可选 `FormalChem`）检出目录，以及位于 `PATH` 中的 Lean `v4.36.0`。解析顺序为：`--formalchem-root`、`CHEMLIB_ROOT`、`FORMALCHEM_ROOT`、同级目录 `../chemlib`，或同级目录 `../FormalChem`。
+完整认证需要预编译的 `chemlib` 检出目录（进行 `v3.0.0` 双库检查另需预编译的 `FormalChem`），以及位于 `PATH` 中的 Lean `v4.36.0`。解析顺序为：`--formalchem-root`、`CHEMLIB_ROOT`、`FORMALCHEM_ROOT`、同级目录 `../chemlib`，或同级目录 `../FormalChem`。
 
 ```bash
 export CHEMLIB_ROOT=/path/to/chemlib

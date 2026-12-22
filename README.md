@@ -18,7 +18,7 @@ English | [简体中文](README.zh-CN.md)
 - **L1–L4 multi-level verification & dual-library Lean 4 certificates.** Verifies physical conservation, thermodynamics, and monotonicity (L1), Z3 `QF_LRA` domain model-card applicability (L2), simulation/SIVIA/evidence qualification (L3), and single-threaded (`-j1`) Lean `v4.36.0` kernel certificates (L4) over dual read-only `.olean` libraries (`chemlib` 215 + `FormalChem` 362 = 577 modules, 25 orphan `.olean` excluded, 0 collisions) with the standard three axioms, zero `sorry`, and zero linter warnings.
 - **Advisory-only multi-mechanism maximin OED (`v3.0.0`).** Selects maximally discriminating experiments across competing mechanisms while enforcing `advisory_only=true`, `can_auto_dispatch=false`, and `requires_human_approval=true`.
 
-`v3.0.0` spans **57 Python modules** in total—**17 preserved `v2.0.0` modules** (5 acyclic layers, 5,995 lines) plus **40 `formalchemgen/v3/` modules** (5,725 lines)—with **zero new third-party dependencies** beyond `z3-solver>=5.0`. See [docs/architecture_v3.0.md](docs/architecture_v3.0.md) for the current specification and [docs/architecture_v2.0.md](docs/architecture_v2.0.md) for the preserved `v2.0.0` layer inventory.
+`v3.0.0` spans **57 Python modules** in total—**17 preserved `v2.0.0` modules** (5 acyclic layers, 6,279 lines) plus **40 `formalchemgen/v3/` modules** (5,725 lines; 12,004 lines total)—with **zero new third-party dependencies** beyond `z3-solver>=5.0`. See [docs/architecture_v3.0.md](docs/architecture_v3.0.md) for the current specification and [docs/architecture_v2.0.md](docs/architecture_v2.0.md) for the preserved `v2.0.0` layer inventory.
 
 ## Visual Preview
 
@@ -101,7 +101,7 @@ Full numerical results, DOIs, holdout intervals, rejection counts, Lean theorem 
 flowchart LR
     DUAL["Dual Read-Only Lean 4 Libraries (chemlib 215 + FormalChem 362 = 577 prebuilt .olean modules)"]
     GEN["FormalChemGen v3.0.0 (v2 inversion, optimization, OED, reports + v3 Routes A/B/C, L1-L4 verifier, maximin OED)"]
-    SIDECARS["Immutable JSON Contracts (v2 @2 sidecars: system_ref@2, experiment_observation@2, discovery_feedback@2; v3 schemas/v3/ @1)"]
+    SIDECARS["Immutable JSON Contracts (@2 sidecars: system_ref@2, discrepancy_cert@2, experiment_observation@2, falsification_oed@2, discovery_feedback@2; v3 schemas/v3/ @1)"]
     LAB["FormalChemLab (protocol compilers, guardrails, runtime safety filters)"]
     DUAL -->|"prebuilt .olean (0 collisions, 25 orphan excluded)"| GEN
     GEN -->|"export contracts"| SIDECARS
