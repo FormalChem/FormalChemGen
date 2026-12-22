@@ -9,10 +9,13 @@ import argparse
 from collections import Counter
 from dataclasses import asdict, dataclass
 from fractions import Fraction as F
+from hashlib import sha256
 from itertools import product
 import json
 from pathlib import Path
 import platform
+from subprocess import check_output
+from types import MappingProxyType
 
 import z3
 
@@ -27,7 +30,6 @@ from formalchemgen.v3.lean import verify_obligations
 from formalchemgen.v3.lean.catalog import ELEMENT_BALANCED, POSITIVE_BALANCING
 from formalchemgen.v3.validators import compact_applicability, validate_physical, verify_candidate
 from formalchemgen.v3.validators.domain import applicability_reasons
-from formalchemgen.v3.validators.oracle import producer_commit
 from formalchemgen.v3.validators.physical import _compact_network
 
 if __package__:
@@ -39,6 +41,8 @@ else:
 
 
 BUDGET = protocol.BUDGET
+GREEDY_FLAGS = MappingProxyType(dict(advisory_only=True, can_auto_dispatch=False,
+                                     requires_human_approval=True))
 REPAIR = "hallubench_repair"
 DESIGNS = {"her": "low_noise", "co2rr_pulsed": "co2rr_pulsed", "thermal_meoh": "thermal_meoh"}
 GRAPH_TAG = {"her": "hydrogen_evolution", "co2rr_pulsed": "electrocatalysis",
@@ -178,7 +182,11 @@ def validate(batch):
             yield reasons
 
 
-def route_callback(route, task, probes, commit):
+def repair_tag(first):
+    return "co2rr_pulsed" if "CO2" in first["species"] else "her"
+
+
+def route_callback(route, task, probes, commit, *, allow_seed=False):
     """Adapt incremental A, replay-based B and single-seed C to the same outer trial."""
     generator = {"A": TemplateNetworkProposer, "B": TypedGraphRewriteProposer,
                  "C": lambda: GuidedEditProposer(RuleGuidedRepairClient())}[route]()
@@ -186,7 +194,7 @@ def route_callback(route, task, probes, commit):
                             BUDGET.max_cpu_s_per_task, BUDGET.seed)
     tag = task
     if task == REPAIR:
-        tag = "co2rr_pulsed" if "CO2" in probes[0].compact["species"] else "her"
+        tag = repair_tag(probes[0].compact)
     problem = dict(producer_commit_sha=commit, domain_tag=GRAPH_TAG[task] if route == "B" else tag)
     previous = []
     attempts = 0
@@ -196,7 +204,7 @@ def route_callback(route, task, probes, commit):
         reports = tuple(ValidationFeedback(item.candidate.candidate_sha256, tuple(map(FeedbackReason, codes)))
                         for item, codes in zip(previous, feedback, strict=True))
         batch = [] if previous else list(probes)
-        if route == "C":
+        if route == "C" and allow_seed:
             # The rule client requires candidate-bound feedback. No calls to a
             # second validator, and no hidden refinement rounds or free retries.
             for item, report in zip(previous, reports, strict=True):
@@ -209,7 +217,7 @@ def route_callback(route, task, probes, commit):
                                           budget=one, feedback=(report,))
                 attempts += len(edits) + len(generator.rejections)
                 batch.extend(edited_proposal(item, c) for c in edits)
-        else:
+        elif route != "C":
             for candidate in generator.propose(problem, budget=budget, feedback=reports):
                 batch.append(Proposal(candidate))
                 if len(batch) == remaining:
@@ -265,11 +273,17 @@ def designs(data):
     results = {}
     for key, points in grids.items():
         best = recommend_oed(points)
-        flags = {k: best.oed_ref[k] for k in ("advisory_only", "can_auto_dispatch", "requires_human_approval")}
+        ref = best.oed_ref
+        assert ref["advisory_only"] is True
+        assert ref["can_auto_dispatch"] is False
+        assert ref["requires_human_approval"] is True
+        flags = {k: ref[k] for k in GREEDY_FLAGS}
         robust = dict(point_id=best.point_id, D=best.D, status=best.status,
                       indistinguishable_groups=list(map(list, best.indistinguishable_groups)),
                       separable_pairs=list(best.separable_pairs))
-        results[key] = dict(greedy=protocol.oed(points, greedy=True) | flags, maximin=robust | flags,
+        greedy = dict(protocol.oed(points, greedy=True), **GREEDY_FLAGS,
+                      source="protocol.oed(points, greedy=True)", read_only=True)
+        results[key] = dict(greedy=greedy, maximin=robust | flags,
                             matches_reference=robust == protocol.oed(points))
     return results, blocked
 
@@ -367,8 +381,22 @@ def score_route(task, trial, cases, probes, targets, hits, separation, root, ena
     return score, details
 
 
+def task_summary(task, decision, routes, details, targets):
+    """Use the panel's eligibility and ties, without re-ranking isolated tasks."""
+    winners = ([decision["route"]] if decision["action"] == "select"
+               else decision.get("by_task", {}).get(task, []))
+    rows = {}
+    for route, by_task in routes.items():
+        m = by_task[task]
+        rows[route] = dict(recovered=len(details[route]["recovered"]), total=len(targets),
+                           recall=m.recall, steps=m.steps, cpu_ms=m.cpu_ms)
+    return dict(winners=winners, routes=rows)
+
+
 def compare(repair_cases, commit, designs_by_task, root, enabled):
-    baselines, routes, tasks = {}, {r: {} for r in "ABC"}, {}
+    baselines_all, routes_all, tasks = {}, {r: {} for r in "ABC"}, {}
+    routes_de_novo = {r: {} for r in "ABC"}
+    unseeded_c = {}
     for task in (*PANELS, REPAIR):
         if task == REPAIR:
             cases = repair_cases
@@ -380,24 +408,70 @@ def compare(repair_cases, commit, designs_by_task, root, enabled):
             probes = [Proposal(c["candidate"]) for c in cases]
         admitted, cpu_ms = protocol.unfiltered(cases)
         grid = designs_by_task.get(DESIGNS.get(task))
-        base = baselines[task] = protocol.metrics(
+        base = baselines_all[task] = protocol.metrics(
             cases, admitted, required=REQUIRED, proved=(), D=grid["greedy"]["D"] if grid else 0,
             steps=1, cpu_ms=cpu_ms)
         if task == REPAIR:
             heldout["unfiltered"] = asdict(base)
-        trials = protocol.run_abc({r: route_callback(r, task, probes, commit) for r in routes}, validate)
+        trials = protocol.run_abc(
+            {r: route_callback(r, task, probes, commit, allow_seed=task == REPAIR)
+             for r in routes_all}, validate)
         targets, hits = recovery_targets(task, cases, probes)
+        separation = grid["maximin"]["D"] if grid else 0
         details = {}
         for r, trial in trials.items():
             print(task, r, trial["candidates"], "candidates", flush=True)
-            routes[r][task], details[r] = score_route(
-                task, trial, cases, probes, targets, hits, grid["maximin"]["D"] if grid else 0,
-                root, enabled)
+            score, details[r] = score_route(
+                task, trial, cases, probes, targets, hits, separation, root, enabled)
+            if task != REPAIR:
+                routes_de_novo[r][task] = score
+            routes_all[r][task] = score
+        if task != REPAIR:
+            # Reproduce the original four-task control. Only C's public inputs
+            # differ, so reuse A/B and run the seeded C callback separately.
+            unseeded_c[task] = dict(details["C"], status="requires_seed_no_proposals")
+            seeded = protocol.run_task(route_callback("C", task, probes, commit, allow_seed=True),
+                                       validate)
+            routes_all["C"][task], details["C"] = score_route(
+                task, seeded, cases, probes, targets, hits, separation, root, enabled)
         tasks[task] = dict(shared_probes=len(probes), targets=sorted(targets),
                            independent_oed=DESIGNS.get(task), routes=details)
-    return heldout, dict(baselines={k: asdict(v) for k, v in baselines.items()},
-                         routes={r: {k: asdict(v) for k, v in rows.items()} for r, rows in routes.items()},
-                         tasks=tasks, decision=protocol.decide(baselines, routes))
+
+    baselines_de_novo = {t: baselines_all[t] for t in PANELS}
+    symmetric = protocol.decide(baselines_de_novo, routes_de_novo)
+    control = protocol.decide(baselines_all, routes_all)
+    public_control = {r: {t: rows[t] for t in PANELS} for r, rows in routes_all.items()}
+    seeded_public = protocol.decide(baselines_de_novo, public_control)
+    per_task = {}
+    seeded_per_task = {}
+    for task in PANELS:
+        details = tasks[task]["routes"]
+        targets = tasks[task]["targets"]
+        per_task[task] = task_summary(task, symmetric, routes_de_novo,
+                                      dict(details, C=unseeded_c[task]), targets)
+        seeded_per_task[task] = task_summary(task, seeded_public, public_control, details, targets)
+    repair = tasks[REPAIR]
+    slots = BUDGET.max_candidates - repair["shared_probes"]
+    return heldout, dict(
+        baselines={k: asdict(v) for k, v in baselines_all.items()},
+        routes={r: {k: asdict(v) for k, v in rows.items()} for r, rows in routes_all.items()},
+        tasks=tasks, decision_de_novo_symmetric=symmetric, per_task_winners=per_task,
+        de_novo_symmetric=dict(
+            routes={r: {k: asdict(v) for k, v in rows.items()} for r, rows in routes_de_novo.items()},
+            unseeded_C_trials=unseeded_c),
+        seeded_repair=dict(task=REPAIR, route="C", shared_probes=repair["shared_probes"],
+                           generation_slots=slots, metrics=asdict(routes_all["C"][REPAIR]),
+                           directly_repaired_ids=repair["routes"]["C"]["directly_repaired_ids"]),
+        decision_all_tasks_including_seeded_repair=control,
+        public_probe_seeded_control=dict(decision=seeded_public, per_task_winners=seeded_per_task),
+        asymmetry_disclosure=(
+            "Only C accepts seed_candidate for targeted edits. A/B generate from scratch and "
+            "recovered no full repair target (recall=0). "
+            f"{repair['shared_probes']}/{BUDGET.max_candidates} slots pay for common heldout probes, "
+            f"leaving {slots} generation slots per route. The primary decision_de_novo_symmetric "
+            "withholds all probe seeds. C requires a seed and submits no new proposals there. "
+            "Report seeded_repair separately. The original four-task control also lets C edit "
+            "rejected public probes. Selecting C there does not mean C wins every task."))
 
 
 def exact(value):
@@ -415,13 +489,19 @@ def main():
     if args.out.exists():
         parser.error("output already exists, use a fresh path for reproduction")
     data, files = bench.frozen()
-    commit = producer_commit()
+    # Report-only commits must not change the producer identity on replay.
+    commit = check_output(
+        ["git", "log", "-1", "--format=%H", "--", "formalchemgen", "schemas", "benchmarks/v3_bench",
+         ":!benchmarks/v3_bench/results", ":!benchmarks/v3_bench/run_abc_eval.py"],
+        cwd=bench.HERE.parents[1], text=True).strip()
+    script = Path(__file__).read_text(encoding="utf-8").encode("utf-8")
     results, blocked = designs(data)
     heldout, abc = compare(data[bench.HALLU["heldout"]]["cases"], commit, results,
                            args.formalchem_root, args.with_lean)
     report = dict(
         lab_measured=0, provenance_scope="public_synthetic_and_literature_benchmark_only",
         heldout_first_and_only_frozen_eval=True, git_commit_sha=commit,
+        eval_script_sha256=sha256(script).hexdigest(),
         manifest_hashes={k: v["sha256"] for k, v in files.items()}, budget=asdict(BUDGET),
         versions=dict(python=platform.python_version(), z3=z3.get_version_string()),
         not_run=["wet_lab_experiments", "online_llm_api", "cross_machine_platform_integration"]
@@ -429,13 +509,29 @@ def main():
         methods=dict(
             compact="validate_physical + compact_applicability vs independent_ref_checker.check",
             native="verify_candidate L1/L2 only, generated conservation cross-checked independently",
-            generators=dict(A="TemplateNetworkProposer", B="TypedGraphRewriteProposer",
-                            C="GuidedEditProposer with offline RuleGuidedRepairClient"),
+            provenance="git_commit_sha identifies the latest change to formalchemgen, schemas or "
+                       "v3 benchmark inputs excluding this script and results. Script SHA-256 uses UTF-8 LF.",
+            generators=dict(
+                A="TemplateNetworkProposer", B="TypedGraphRewriteProposer",
+                C="GuidedEditProposer with offline RuleGuidedRepairClient (seed_candidate required)",
+                GRAPH_TAG=GRAPH_TAG, B_domain_tag="GRAPH_TAG[task]",
+                AC_domain_tag="Public task name. For hallubench_repair use co2rr_pulsed if CO2 is "
+                              "in the first compact probe's species, otherwise her.",
+                AC_repair_tag=repair_tag(data[bench.HALLU["heldout"]]["cases"][0]["candidate"])),
             filtering="FAR and FRR on shared first-round probes, charged to all routes",
             recall="Unfiltered and common_filter count legal controls admitted. Route metrics count "
                    "distinct reference targets recovered by admitted new proposals only.",
-            targets="Public synthetic oriented reaction motifs by composition, charge, sites and "
-                    "multiplicity. Repair requires a full control network signature. "
+            decision_scope="Primary per_task_winners and decision_de_novo_symmetric use her, "
+                           "co2rr_pulsed and thermal_meoh without candidate seeds. All routes pay "
+                           "for identical filtering probes and receive the same budget. C abstains. "
+                           "A/B trial details are shared with the original control in abc.tasks. "
+                           "abc.routes and abc.tasks retain the four-task comparison with seeded C. "
+                           "public_probe_seeded_control excludes repair but still seeds C. "
+                           "Only seeded_repair measures C's heldout edits. All decisions use "
+                           "eval_protocol.decide with panel-wide eligibility and ties.",
+            targets="De novo recovery counts admitted new oriented reaction motifs by composition, "
+                    "charge, sites and multiplicity. Public probe edits count only in controls. "
+                    "Separate seeded repair requires a full control network signature. "
                     "Direct repairs count edited compact seeds passing all original checks.",
             lean="verify_obligations -j1 on network balance and positive balancing of the first "
                  "reaction only. First legal overall and first perturbation per family in file order. "
@@ -451,7 +547,9 @@ def main():
     with args.out.open("x", encoding="utf-8") as stream:
         stream.write(serialized)
     print("Heldout", {k: str(heldout[k]) for k in ("FAR", "FRR", "recall")})
-    print("Decision", abc["decision"])
+    print("De novo symmetric", abc["decision_de_novo_symmetric"])
+    print("Seeded repair", abc["seeded_repair"]["directly_repaired_ids"])
+    print("Four-task control", abc["decision_all_tasks_including_seeded_repair"])
 
 
 if __name__ == "__main__":
