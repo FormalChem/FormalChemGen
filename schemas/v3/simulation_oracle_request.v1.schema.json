@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "simulation_oracle_request@1",
+  "$defs": {
+    "exact_rational": {
+      "type": "object",
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false
+    },
+    "rat_interval": {
+      "type": "object",
+      "properties": {
+        "lower": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "upper": {
+          "$ref": "#/$defs/exact_rational"
+        }
+      },
+      "required": [
+        "lower",
+        "upper"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "simulation_oracle_request@1"
+    },
+    "producer_commit_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hypothesis_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "candidate_sha256": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "target_card_ref": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{1,79}@[0-9]+\\.[0-9]+\\.[0-9]+(?:-[A-Za-z0-9.-]+)?$"
+    },
+    "target_card_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "submodel": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "purpose": {
+      "enum": [
+        "hypothesis_screening",
+        "calibration_check",
+        "diagnostic_candidate",
+        "discriminating_oed",
+        "envelope_cross_check"
+      ]
+    },
+    "points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "point_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "inputs": {
+            "type": "object",
+            "patternProperties": {
+              "^.+$": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/exact_rational"
+                      },
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "uniqueItems": true
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "physical_quantity": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit",
+                  "physical_quantity"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "formal_envelopes": {
+            "anyOf": [
+              {
+                "type": "object",
+                "patternProperties": {
+                  "^.+$": {
+                    "$ref": "#/$defs/rat_interval"
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "point_id",
+          "inputs"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 2000
+    },
+    "requested_outputs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "field_mapping": {
+      "type": "object",
+      "patternProperties": {
+        "^.+$": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "evaluation_policy": {
+      "type": "object",
+      "properties": {
+        "require_applicability_check": {
+          "const": true
+        },
+        "allow_boundary_prediction": {
+          "type": "boolean"
+        },
+        "require_verified_trajectory": {
+          "type": "boolean"
+        },
+        "outward_round_max_den": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 1000000000000
+        },
+        "budget_s_per_point": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "total_budget_s": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "advisory_only": {
+          "const": true
+        },
+        "ledger_write": {
+          "const": false
+        }
+      },
+      "required": [
+        "require_applicability_check",
+        "outward_round_max_den",
+        "budget_s_per_point",
+        "total_budget_s",
+        "advisory_only",
+        "ledger_write"
+      ],
+      "additionalProperties": false
+    },
+    "request_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "producer_commit_sha",
+    "request_id",
+    "hypothesis_id",
+    "candidate_sha256",
+    "target_card_ref",
+    "target_card_sha256",
+    "purpose",
+    "points",
+    "requested_outputs",
+    "field_mapping",
+    "evaluation_policy",
+    "request_sha256"
+  ],
+  "additionalProperties": false
+}

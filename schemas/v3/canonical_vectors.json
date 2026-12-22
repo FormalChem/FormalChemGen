@@ -1,0 +1,59 @@
+[
+  {
+    "input": {
+      "material_ids": [
+        "z",
+        "a"
+      ],
+      "steps": [
+        "z",
+        "a"
+      ],
+      "package_id": "omitted",
+      "nested": {
+        "package_id": "kept"
+      }
+    },
+    "exclude": "package_id",
+    "canonical_json": "{\"material_ids\":[\"a\",\"z\"],\"nested\":{\"package_id\":\"kept\"},\"steps\":[\"z\",\"a\"]}",
+    "sha256": "b504a89021ddffd93fbbc29b1e43605ebd503d95a53533bafa9dfb85608e5336"
+  },
+  {
+    "input": {
+      "points": [
+        {
+          "point_id": "b"
+        },
+        {
+          "point_id": "a"
+        }
+      ],
+      "requested_outputs": [
+        "β",
+        "a"
+      ],
+      "triggered_rule_ids": [
+        "z",
+        "a"
+      ],
+      "request_sha256": "omitted"
+    },
+    "exclude": "request_sha256",
+    "canonical_json": "{\"points\":[{\"point_id\":\"b\"},{\"point_id\":\"a\"}],\"requested_outputs\":[\"a\",\"β\"],\"triggered_rule_ids\":[\"a\",\"z\"]}",
+    "sha256": "216a78df265cacec6f8aad4f6ceec82439525da66d127e882e753cbdf4b2e106"
+  },
+  {
+    "input": {
+      "receipt_id": "omitted",
+      "ledger_write": false,
+      "value": {
+        "num": -3,
+        "den": 7
+      },
+      "optional": null
+    },
+    "exclude": "receipt_id",
+    "canonical_json": "{\"ledger_write\":false,\"optional\":null,\"value\":{\"den\":7,\"num\":-3}}",
+    "sha256": "6babad97ae9d045def4c0861312015205e662f150f999b327e7fb8bf56f9a20c"
+  }
+]

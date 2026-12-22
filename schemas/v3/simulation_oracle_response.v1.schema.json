@@ -1,0 +1,445 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "simulation_oracle_response@1",
+  "$defs": {
+    "exact_rational": {
+      "type": "object",
+      "properties": {
+        "num": {
+          "type": "integer"
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false
+    },
+    "rat_interval": {
+      "type": "object",
+      "properties": {
+        "lower": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "upper": {
+          "$ref": "#/$defs/exact_rational"
+        }
+      },
+      "required": [
+        "lower",
+        "upper"
+      ],
+      "additionalProperties": false
+    },
+    "unit_binding": {
+      "type": "object",
+      "properties": {
+        "physical_quantity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dimension_7d": {
+          "$ref": "#/$defs/dimension_7d"
+        },
+        "to_si_scale": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "to_si_offset": {
+          "$ref": "#/$defs/exact_rational"
+        }
+      },
+      "required": [
+        "physical_quantity",
+        "unit",
+        "dimension_7d",
+        "to_si_scale",
+        "to_si_offset"
+      ],
+      "additionalProperties": false
+    },
+    "dimension_7d": {
+      "type": "object",
+      "properties": {
+        "L": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "M": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "T": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "I": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "Theta": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "N": {
+          "$ref": "#/$defs/exact_rational"
+        },
+        "J": {
+          "$ref": "#/$defs/exact_rational"
+        }
+      },
+      "required": [
+        "L",
+        "M",
+        "T",
+        "I",
+        "Theta",
+        "N",
+        "J"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "simulation_oracle_response@1"
+    },
+    "producer_commit_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "request_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "target_card_ref": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{1,79}@[0-9]+\\.[0-9]+\\.[0-9]+(?:-[A-Za-z0-9.-]+)?$"
+    },
+    "target_card_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "advisory_only": {
+      "const": true
+    },
+    "ledger_write": {
+      "const": false
+    },
+    "provenance_tier": {
+      "const": "simulated_benchmark"
+    },
+    "oracle_mode": {
+      "enum": [
+        "domain_surrogate_advisory",
+        "physics_solver_forward",
+        "mock_deterministic"
+      ]
+    },
+    "oracle_backend": {
+      "type": "object",
+      "properties": {
+        "engine": {
+          "type": "string",
+          "minLength": 1
+        },
+        "adapter_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "paradigm": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cost_tier": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_level": {
+          "enum": [
+            "formal",
+            "draft",
+            "mock"
+          ]
+        }
+      },
+      "required": [
+        "engine",
+        "adapter_id",
+        "paradigm",
+        "cost_tier",
+        "evidence_level"
+      ],
+      "additionalProperties": false
+    },
+    "overall_status": {
+      "enum": [
+        "ok",
+        "partial",
+        "all_ood_rejected",
+        "budget_exceeded",
+        "rate_limited",
+        "unavailable",
+        "invalid_request"
+      ]
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "point_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status_code": {
+            "enum": [
+              "ok",
+              "ood_rejected",
+              "not_converged",
+              "budget_exceeded",
+              "invalid_input",
+              "solver_error",
+              "unavailable"
+            ]
+          },
+          "applicability": {
+            "type": "object",
+            "properties": {
+              "ood_status": {
+                "enum": [
+                  "in_domain",
+                  "boundary",
+                  "hard_ood",
+                  "insufficient_evidence"
+                ]
+              },
+              "allow_prediction": {
+                "type": "boolean"
+              },
+              "violations": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "warnings": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "indeterminate_exclusions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "triggered_rule_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "ood_status",
+              "allow_prediction",
+              "violations",
+              "warnings",
+              "indeterminate_exclusions",
+              "triggered_rule_ids"
+            ],
+            "additionalProperties": false
+          },
+          "predictions": {
+            "type": "object",
+            "patternProperties": {
+              "^.+$": {
+                "type": "object",
+                "properties": {
+                  "point_value": {
+                    "$ref": "#/$defs/exact_rational"
+                  },
+                  "uncertainty_interval": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/rat_interval"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "uncertainty_method": {
+                    "enum": [
+                      "rounding_only",
+                      "interval_discrepancy",
+                      "committee_std",
+                      "cross_potential_diff",
+                      "literature_range",
+                      "residual_envelope",
+                      "not_provided"
+                    ]
+                  },
+                  "rounding_radius": {
+                    "$ref": "#/$defs/exact_rational"
+                  },
+                  "unit_binding": {
+                    "$ref": "#/$defs/unit_binding"
+                  }
+                },
+                "required": [
+                  "point_value",
+                  "uncertainty_interval",
+                  "uncertainty_method",
+                  "rounding_radius",
+                  "unit_binding"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "envelope_consistency": {
+            "type": "object",
+            "patternProperties": {
+              "^.+$": {
+                "enum": [
+                  "consistent",
+                  "inconsistent",
+                  "unknown",
+                  "not_evaluated"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "elapsed_ms": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "point_id",
+          "status_code",
+          "applicability",
+          "predictions",
+          "envelope_consistency",
+          "reason_code",
+          "elapsed_ms"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 2000
+    },
+    "identifiability_diagnostics": {
+      "type": "object",
+      "properties": {
+        "rank": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "singular_values": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exact_rational"
+          }
+        },
+        "condition_number": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/exact_rational"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "rank",
+        "singular_values",
+        "condition_number"
+      ],
+      "additionalProperties": false
+    },
+    "rate_limit_meta": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "rate_limited": {
+              "type": "boolean"
+            },
+            "retry_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "total_backoff_s": {
+              "$ref": "#/$defs/exact_rational"
+            }
+          },
+          "required": [
+            "rate_limited",
+            "retry_count",
+            "total_backoff_s"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "response_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "producer_commit_sha",
+    "request_id",
+    "request_sha256",
+    "target_card_ref",
+    "target_card_sha256",
+    "advisory_only",
+    "ledger_write",
+    "provenance_tier",
+    "oracle_mode",
+    "oracle_backend",
+    "overall_status",
+    "results",
+    "rate_limit_meta",
+    "response_sha256"
+  ],
+  "additionalProperties": false
+}
