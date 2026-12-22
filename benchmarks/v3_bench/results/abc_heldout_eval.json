@@ -1,0 +1,2970 @@
+{
+  "abc": {
+    "asymmetry_disclosure": "Only C accepts seed_candidate for targeted edits. A/B generate from scratch and recovered no full repair target (recall=0). 60/64 slots pay for common heldout probes, leaving 4 generation slots per route. The primary decision_de_novo_symmetric withholds all probe seeds. C requires a seed and submits no new proposals there. Report seeded_repair separately. The original four-task control also lets C edit rejected public probes. Selecting C there does not mean C wins every task.",
+    "baselines": {
+      "co2rr_pulsed": {
+        "D": "2473/52250",
+        "FAR": 1,
+        "FRR": 0,
+        "cpu_ms": "17/1600",
+        "proof_coverage": 0,
+        "recall": 1,
+        "steps": 1
+      },
+      "hallubench_repair": {
+        "D": 0,
+        "FAR": 1,
+        "FRR": 0,
+        "cpu_ms": "199/6000",
+        "proof_coverage": 0,
+        "recall": 1,
+        "steps": 1
+      },
+      "her": {
+        "D": "289/550",
+        "FAR": 1,
+        "FRR": 0,
+        "cpu_ms": "83/6000",
+        "proof_coverage": 0,
+        "recall": 1,
+        "steps": 1
+      },
+      "thermal_meoh": {
+        "D": "402364/13457375",
+        "FAR": 1,
+        "FRR": 0,
+        "cpu_ms": "39/4000",
+        "proof_coverage": 0,
+        "recall": 1,
+        "steps": 1
+      }
+    },
+    "de_novo_symmetric": {
+      "routes": {
+        "A": {
+          "co2rr_pulsed": {
+            "D": "2473/52250",
+            "FAR": 0,
+            "FRR": 0,
+            "cpu_ms": "29386/2125",
+            "proof_coverage": 1,
+            "recall": 1,
+            "steps": 3
+          },
+          "her": {
+            "D": "289/550",
+            "FAR": 0,
+            "FRR": 0,
+            "cpu_ms": "34039/6000",
+            "proof_coverage": 1,
+            "recall": 1,
+            "steps": 3
+          },
+          "thermal_meoh": {
+            "D": "402364/13457375",
+            "FAR": 0,
+            "FRR": 0,
+            "cpu_ms": "8759/680",
+            "proof_coverage": 1,
+            "recall": 1,
+            "steps": 3
+          }
+        },
+        "B": {
+          "co2rr_pulsed": {
+            "D": "2473/52250",
+            "FAR": 0,
+            "FRR": 0,
+            "cpu_ms": "10427/1500",
+            "proof_coverage": 1,
+            "recall": "1/4",
+            "steps": 1
+          },
+          "her": {
+            "D": "289/550",
+            "FAR": 0,
+            "FRR": 0,
+            "cpu_ms": "76417/10000",
+            "proof_coverage": 1,
+            "recall": "2/3",
+            "steps": 1
+          },
+          "thermal_meoh": {
+            "D": "402364/13457375",
+            "FAR": 0,
+            "FRR": 0,
+            "cpu_ms": "27423/4000",
+            "proof_coverage": 1,
+            "recall": "1/2",
+            "steps": 1
+          }
+        },
+        "C": {
+          "co2rr_pulsed": {
+            "D": "2473/52250",
+            "FAR": 0,
+            "FRR": 0,
+            "cpu_ms": "8197/4000",
+            "proof_coverage": 0,
+            "recall": 0,
+            "steps": 1
+          },
+          "her": {
+            "D": "289/550",
+            "FAR": 0,
+            "FRR": 0,
+            "cpu_ms": "46/25",
+            "proof_coverage": 0,
+            "recall": 0,
+            "steps": 1
+          },
+          "thermal_meoh": {
+            "D": "402364/13457375",
+            "FAR": 0,
+            "FRR": 0,
+            "cpu_ms": "15761/8000",
+            "proof_coverage": 0,
+            "recall": 0,
+            "steps": 1
+          }
+        }
+      },
+      "unseeded_C_trials": {
+        "co2rr_pulsed": {
+          "candidates": 8,
+          "common_filter": {
+            "FAR": 0,
+            "FRR": 0,
+            "recall": 1
+          },
+          "generated": 0,
+          "generated_admitted": 0,
+          "generated_audit": [],
+          "lean_sample": null,
+          "recovered": [],
+          "status": "requires_seed_no_proposals"
+        },
+        "her": {
+          "candidates": 6,
+          "common_filter": {
+            "FAR": 0,
+            "FRR": 0,
+            "recall": 1
+          },
+          "generated": 0,
+          "generated_admitted": 0,
+          "generated_audit": [],
+          "lean_sample": null,
+          "recovered": [],
+          "status": "requires_seed_no_proposals"
+        },
+        "thermal_meoh": {
+          "candidates": 8,
+          "common_filter": {
+            "FAR": 0,
+            "FRR": 0,
+            "recall": 1
+          },
+          "generated": 0,
+          "generated_admitted": 0,
+          "generated_audit": [],
+          "lean_sample": null,
+          "recovered": [],
+          "status": "requires_seed_no_proposals"
+        }
+      }
+    },
+    "decision_all_tasks_including_seeded_repair": {
+      "action": "select",
+      "route": "C"
+    },
+    "decision_de_novo_symmetric": {
+      "action": "select",
+      "route": "A"
+    },
+    "per_task_winners": {
+      "co2rr_pulsed": {
+        "routes": {
+          "A": {
+            "cpu_ms": "29386/2125",
+            "recall": 1,
+            "recovered": 4,
+            "steps": 3,
+            "total": 4
+          },
+          "B": {
+            "cpu_ms": "10427/1500",
+            "recall": "1/4",
+            "recovered": 1,
+            "steps": 1,
+            "total": 4
+          },
+          "C": {
+            "cpu_ms": "8197/4000",
+            "recall": 0,
+            "recovered": 0,
+            "steps": 1,
+            "total": 4
+          }
+        },
+        "winners": [
+          "A"
+        ]
+      },
+      "her": {
+        "routes": {
+          "A": {
+            "cpu_ms": "34039/6000",
+            "recall": 1,
+            "recovered": 3,
+            "steps": 3,
+            "total": 3
+          },
+          "B": {
+            "cpu_ms": "76417/10000",
+            "recall": "2/3",
+            "recovered": 2,
+            "steps": 1,
+            "total": 3
+          },
+          "C": {
+            "cpu_ms": "46/25",
+            "recall": 0,
+            "recovered": 0,
+            "steps": 1,
+            "total": 3
+          }
+        },
+        "winners": [
+          "A"
+        ]
+      },
+      "thermal_meoh": {
+        "routes": {
+          "A": {
+            "cpu_ms": "8759/680",
+            "recall": 1,
+            "recovered": 4,
+            "steps": 3,
+            "total": 4
+          },
+          "B": {
+            "cpu_ms": "27423/4000",
+            "recall": "1/2",
+            "recovered": 2,
+            "steps": 1,
+            "total": 4
+          },
+          "C": {
+            "cpu_ms": "15761/8000",
+            "recall": 0,
+            "recovered": 0,
+            "steps": 1,
+            "total": 4
+          }
+        },
+        "winners": [
+          "A"
+        ]
+      }
+    },
+    "public_probe_seeded_control": {
+      "decision": {
+        "action": "static_routing",
+        "by_task": {
+          "co2rr_pulsed": [
+            "C"
+          ],
+          "her": [
+            "A"
+          ],
+          "thermal_meoh": [
+            "C"
+          ]
+        }
+      },
+      "per_task_winners": {
+        "co2rr_pulsed": {
+          "routes": {
+            "A": {
+              "cpu_ms": "29386/2125",
+              "recall": 1,
+              "recovered": 4,
+              "steps": 3,
+              "total": 4
+            },
+            "B": {
+              "cpu_ms": "10427/1500",
+              "recall": "1/4",
+              "recovered": 1,
+              "steps": 1,
+              "total": 4
+            },
+            "C": {
+              "cpu_ms": "14207/6000",
+              "recall": 1,
+              "recovered": 4,
+              "steps": 2,
+              "total": 4
+            }
+          },
+          "winners": [
+            "C"
+          ]
+        },
+        "her": {
+          "routes": {
+            "A": {
+              "cpu_ms": "34039/6000",
+              "recall": 1,
+              "recovered": 3,
+              "steps": 3,
+              "total": 3
+            },
+            "B": {
+              "cpu_ms": "76417/10000",
+              "recall": "2/3",
+              "recovered": 2,
+              "steps": 1,
+              "total": 3
+            },
+            "C": {
+              "cpu_ms": "18551/8000",
+              "recall": "2/3",
+              "recovered": 2,
+              "steps": 2,
+              "total": 3
+            }
+          },
+          "winners": [
+            "A"
+          ]
+        },
+        "thermal_meoh": {
+          "routes": {
+            "A": {
+              "cpu_ms": "8759/680",
+              "recall": 1,
+              "recovered": 4,
+              "steps": 3,
+              "total": 4
+            },
+            "B": {
+              "cpu_ms": "27423/4000",
+              "recall": "1/2",
+              "recovered": 2,
+              "steps": 1,
+              "total": 4
+            },
+            "C": {
+              "cpu_ms": "26519/12000",
+              "recall": 1,
+              "recovered": 4,
+              "steps": 2,
+              "total": 4
+            }
+          },
+          "winners": [
+            "C"
+          ]
+        }
+      }
+    },
+    "routes": {
+      "A": {
+        "co2rr_pulsed": {
+          "D": "2473/52250",
+          "FAR": 0,
+          "FRR": 0,
+          "cpu_ms": "29386/2125",
+          "proof_coverage": 1,
+          "recall": 1,
+          "steps": 3
+        },
+        "hallubench_repair": {
+          "D": 0,
+          "FAR": 0,
+          "FRR": 0,
+          "cpu_ms": "55599/32000",
+          "proof_coverage": 1,
+          "recall": 0,
+          "steps": 3
+        },
+        "her": {
+          "D": "289/550",
+          "FAR": 0,
+          "FRR": 0,
+          "cpu_ms": "34039/6000",
+          "proof_coverage": 1,
+          "recall": 1,
+          "steps": 3
+        },
+        "thermal_meoh": {
+          "D": "402364/13457375",
+          "FAR": 0,
+          "FRR": 0,
+          "cpu_ms": "8759/680",
+          "proof_coverage": 1,
+          "recall": 1,
+          "steps": 3
+        }
+      },
+      "B": {
+        "co2rr_pulsed": {
+          "D": "2473/52250",
+          "FAR": 0,
+          "FRR": 0,
+          "cpu_ms": "10427/1500",
+          "proof_coverage": 1,
+          "recall": "1/4",
+          "steps": 1
+        },
+        "hallubench_repair": {
+          "D": 0,
+          "FAR": 0,
+          "FRR": 0,
+          "cpu_ms": "6869/8000",
+          "proof_coverage": 1,
+          "recall": 0,
+          "steps": 1
+        },
+        "her": {
+          "D": "289/550",
+          "FAR": 0,
+          "FRR": 0,
+          "cpu_ms": "76417/10000",
+          "proof_coverage": 1,
+          "recall": "2/3",
+          "steps": 1
+        },
+        "thermal_meoh": {
+          "D": "402364/13457375",
+          "FAR": 0,
+          "FRR": 0,
+          "cpu_ms": "27423/4000",
+          "proof_coverage": 1,
+          "recall": "1/2",
+          "steps": 1
+        }
+      },
+      "C": {
+        "co2rr_pulsed": {
+          "D": "2473/52250",
+          "FAR": 0,
+          "FRR": 0,
+          "cpu_ms": "14207/6000",
+          "proof_coverage": 1,
+          "recall": 1,
+          "steps": 2
+        },
+        "hallubench_repair": {
+          "D": 0,
+          "FAR": 0,
+          "FRR": 0,
+          "cpu_ms": "991/4000",
+          "proof_coverage": 1,
+          "recall": 1,
+          "steps": 2
+        },
+        "her": {
+          "D": "289/550",
+          "FAR": 0,
+          "FRR": 0,
+          "cpu_ms": "18551/8000",
+          "proof_coverage": 1,
+          "recall": "2/3",
+          "steps": 2
+        },
+        "thermal_meoh": {
+          "D": "402364/13457375",
+          "FAR": 0,
+          "FRR": 0,
+          "cpu_ms": "26519/12000",
+          "proof_coverage": 1,
+          "recall": 1,
+          "steps": 2
+        }
+      }
+    },
+    "seeded_repair": {
+      "directly_repaired_ids": [
+        "fixture:heldout-04",
+        "fixture:heldout-19",
+        "fixture:heldout-22",
+        "fixture:heldout-26"
+      ],
+      "generation_slots": 4,
+      "metrics": {
+        "D": 0,
+        "FAR": 0,
+        "FRR": 0,
+        "cpu_ms": "991/4000",
+        "proof_coverage": 1,
+        "recall": 1,
+        "steps": 2
+      },
+      "route": "C",
+      "shared_probes": 60,
+      "task": "hallubench_repair"
+    },
+    "tasks": {
+      "co2rr_pulsed": {
+        "independent_oed": "co2rr_pulsed",
+        "routes": {
+          "A": {
+            "candidates": 17,
+            "common_filter": {
+              "FAR": 0,
+              "FRR": 0,
+              "recall": 1
+            },
+            "generated": 9,
+            "generated_admitted": 9,
+            "generated_audit": [
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co2_adsorption",
+                  "co_coupling",
+                  "co_release",
+                  "volmer"
+                ],
+                "structural_sha256": "d3c9d6e2a1d41d1bc45f58d26e33dbf350ad52bb6e2b163707d2fbefcbedcd5b"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co2_adsorption",
+                  "co_coupling",
+                  "co_release",
+                  "volmer"
+                ],
+                "structural_sha256": "d7f7d7dbc9cc98a41f58104b99bd496250132176d3ef29215cb23bb419629337"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co2_adsorption",
+                  "co_coupling",
+                  "co_release",
+                  "volmer"
+                ],
+                "structural_sha256": "ad17ca3c9c892e4b6658a6ea54f76af43b773417fc54f53c993d7c80e2c38bde"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co2_adsorption",
+                  "co_coupling",
+                  "co_release",
+                  "volmer"
+                ],
+                "structural_sha256": "f860cc8b973494a598e33540d62f98f76cdfda5cf84341566b69cd7762fb1bc3"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co2_adsorption",
+                  "co_coupling",
+                  "co_release",
+                  "volmer"
+                ],
+                "structural_sha256": "55ae68cd5f47c35051a91e535b5e2013182c8410518d9ef5dcaa3699c52480ae"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co2_adsorption",
+                  "co_coupling",
+                  "co_release",
+                  "volmer"
+                ],
+                "structural_sha256": "f8a745faf1e601b5cb32232513a11be229ff23f382ba5a1297653c8d5bee750e"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co2_adsorption",
+                  "co_coupling",
+                  "co_release",
+                  "volmer"
+                ],
+                "structural_sha256": "07b32dd3f18e8237d05235850e0731d24f6b4513104397411ad1fdab97340a60"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co2_adsorption",
+                  "co_coupling",
+                  "co_release",
+                  "volmer"
+                ],
+                "structural_sha256": "146d71a4d2d5e40cb4f0a6fdc870b27c33ac56bdc2e971dc95fde371dfd6c2d6"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co2_adsorption",
+                  "co_coupling",
+                  "co_release",
+                  "volmer"
+                ],
+                "structural_sha256": "ab3322a97f66c91be8c3f6cea0e65fec5febbc12302ff8a31ac5c8590d412881"
+              }
+            ],
+            "lean_sample": {
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "axioms_by_theorem": {
+                "obligation0": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ],
+                "obligation1": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ]
+              },
+              "lean_status": "verified",
+              "proof_coverage": 1,
+              "proved_obligations": [
+                "network_balance",
+                "first_reaction_positive_balance"
+              ],
+              "reason_codes": [],
+              "required_obligations": [
+                "network_balance",
+                "first_reaction_positive_balance"
+              ],
+              "structural_sha256": "d3c9d6e2a1d41d1bc45f58d26e33dbf350ad52bb6e2b163707d2fbefcbedcd5b",
+              "tool_versions": {
+                "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
+                "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
+                "lean_toolchain": "leanprover/lean4:v4.36.0",
+                "random_seed": 20261222,
+                "z3_version": null
+              }
+            },
+            "recovered": [
+              "co2_adsorption",
+              "co_coupling",
+              "co_release",
+              "volmer"
+            ]
+          },
+          "B": {
+            "candidates": 12,
+            "common_filter": {
+              "FAR": 0,
+              "FRR": 0,
+              "recall": 1
+            },
+            "generated": 4,
+            "generated_admitted": 4,
+            "generated_audit": [
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "volmer"
+                ],
+                "structural_sha256": "5cf318516e6effc1ae8a7e5a6e9bed5d56ead3233b75c6751f26a9149a2cc8aa"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "volmer"
+                ],
+                "structural_sha256": "dce968d7007c5391b742305282e3f069a8c0f1538494a0672426c8d40ae322cf"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "volmer"
+                ],
+                "structural_sha256": "4fec1785182edafa044f3f9134d8413440e01477488d2fcbbd0fa75d67bee00b"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "volmer"
+                ],
+                "structural_sha256": "c64b1340a927c8a41790a66a921ae8d25ecda4c837246ffc5c08a72fad03a89e"
+              }
+            ],
+            "lean_sample": {
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "axioms_by_theorem": {
+                "obligation0": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ],
+                "obligation1": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ]
+              },
+              "lean_status": "verified",
+              "proof_coverage": 1,
+              "proved_obligations": [
+                "network_balance",
+                "first_reaction_positive_balance"
+              ],
+              "reason_codes": [],
+              "required_obligations": [
+                "network_balance",
+                "first_reaction_positive_balance"
+              ],
+              "structural_sha256": "5cf318516e6effc1ae8a7e5a6e9bed5d56ead3233b75c6751f26a9149a2cc8aa",
+              "tool_versions": {
+                "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
+                "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
+                "lean_toolchain": "leanprover/lean4:v4.36.0",
+                "random_seed": 20261222,
+                "z3_version": null
+              }
+            },
+            "recovered": [
+              "volmer"
+            ]
+          },
+          "C": {
+            "candidates": 12,
+            "common_filter": {
+              "FAR": 0,
+              "FRR": 0,
+              "recall": 1
+            },
+            "generated": 4,
+            "generated_admitted": 4,
+            "generated_audit": [
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co2_adsorption"
+                ],
+                "structural_sha256": "322f8529860f0276c2ba59b3825272a3646ae120927afc219abab86aa9ea1df8"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co_release"
+                ],
+                "structural_sha256": "b3e04db7adcb2294936538a36fc16609f96c43d6ff33825730936500cecb7ee2"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co_coupling"
+                ],
+                "structural_sha256": "6952ff3a257d7a23ecd77dc3ef13674cb945c8bcff84f192d88593c3bae4da2e"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "volmer"
+                ],
+                "structural_sha256": "9115f7e92bd11c83cc932deb4a7f4132b4631ca5f3368245f63a028f10702c88"
+              }
+            ],
+            "lean_sample": {
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "axioms_by_theorem": {
+                "obligation0": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ],
+                "obligation1": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ]
+              },
+              "lean_status": "verified",
+              "proof_coverage": 1,
+              "proved_obligations": [
+                "network_balance",
+                "first_reaction_positive_balance"
+              ],
+              "reason_codes": [],
+              "required_obligations": [
+                "network_balance",
+                "first_reaction_positive_balance"
+              ],
+              "structural_sha256": "322f8529860f0276c2ba59b3825272a3646ae120927afc219abab86aa9ea1df8",
+              "tool_versions": {
+                "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
+                "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
+                "lean_toolchain": "leanprover/lean4:v4.36.0",
+                "random_seed": 20261222,
+                "z3_version": null
+              }
+            },
+            "recovered": [
+              "co2_adsorption",
+              "co_coupling",
+              "co_release",
+              "volmer"
+            ]
+          }
+        },
+        "shared_probes": 8,
+        "targets": [
+          "co2_adsorption",
+          "co_coupling",
+          "co_release",
+          "volmer"
+        ]
+      },
+      "hallubench_repair": {
+        "independent_oed": null,
+        "routes": {
+          "A": {
+            "candidates": 64,
+            "common_filter": {
+              "FAR": 0,
+              "FRR": 0,
+              "recall": 1
+            },
+            "directly_repaired_ids": [],
+            "generated": 4,
+            "generated_admitted": 4,
+            "generated_audit": [
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [],
+                "structural_sha256": "d3c9d6e2a1d41d1bc45f58d26e33dbf350ad52bb6e2b163707d2fbefcbedcd5b"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [],
+                "structural_sha256": "d7f7d7dbc9cc98a41f58104b99bd496250132176d3ef29215cb23bb419629337"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [],
+                "structural_sha256": "ad17ca3c9c892e4b6658a6ea54f76af43b773417fc54f53c993d7c80e2c38bde"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [],
+                "structural_sha256": "f860cc8b973494a598e33540d62f98f76cdfda5cf84341566b69cd7762fb1bc3"
+              }
+            ],
+            "lean_sample": {
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "axioms_by_theorem": {
+                "obligation0": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ],
+                "obligation1": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ]
+              },
+              "lean_status": "verified",
+              "proof_coverage": 1,
+              "proved_obligations": [
+                "network_balance",
+                "first_reaction_positive_balance"
+              ],
+              "reason_codes": [],
+              "required_obligations": [
+                "network_balance",
+                "first_reaction_positive_balance"
+              ],
+              "structural_sha256": "d3c9d6e2a1d41d1bc45f58d26e33dbf350ad52bb6e2b163707d2fbefcbedcd5b",
+              "tool_versions": {
+                "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
+                "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
+                "lean_toolchain": "leanprover/lean4:v4.36.0",
+                "random_seed": 20261222,
+                "z3_version": null
+              }
+            },
+            "recovered": []
+          },
+          "B": {
+            "candidates": 64,
+            "common_filter": {
+              "FAR": 0,
+              "FRR": 0,
+              "recall": 1
+            },
+            "directly_repaired_ids": [],
+            "generated": 4,
+            "generated_admitted": 4,
+            "generated_audit": [
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [],
+                "structural_sha256": "5cf318516e6effc1ae8a7e5a6e9bed5d56ead3233b75c6751f26a9149a2cc8aa"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [],
+                "structural_sha256": "dce968d7007c5391b742305282e3f069a8c0f1538494a0672426c8d40ae322cf"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [],
+                "structural_sha256": "4fec1785182edafa044f3f9134d8413440e01477488d2fcbbd0fa75d67bee00b"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [],
+                "structural_sha256": "c64b1340a927c8a41790a66a921ae8d25ecda4c837246ffc5c08a72fad03a89e"
+              }
+            ],
+            "lean_sample": {
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "axioms_by_theorem": {
+                "obligation0": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ],
+                "obligation1": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ]
+              },
+              "lean_status": "verified",
+              "proof_coverage": 1,
+              "proved_obligations": [
+                "network_balance",
+                "first_reaction_positive_balance"
+              ],
+              "reason_codes": [],
+              "required_obligations": [
+                "network_balance",
+                "first_reaction_positive_balance"
+              ],
+              "structural_sha256": "5cf318516e6effc1ae8a7e5a6e9bed5d56ead3233b75c6751f26a9149a2cc8aa",
+              "tool_versions": {
+                "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
+                "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
+                "lean_toolchain": "leanprover/lean4:v4.36.0",
+                "random_seed": 20261222,
+                "z3_version": null
+              }
+            },
+            "recovered": []
+          },
+          "C": {
+            "candidates": 64,
+            "common_filter": {
+              "FAR": 0,
+              "FRR": 0,
+              "recall": 1
+            },
+            "directly_repaired_ids": [
+              "fixture:heldout-04",
+              "fixture:heldout-19",
+              "fixture:heldout-22",
+              "fixture:heldout-26"
+            ],
+            "generated": 4,
+            "generated_admitted": 4,
+            "generated_audit": [
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "network_1"
+                ],
+                "structural_sha256": "f290623b3b8d3e1028f738fbec8ac94706205b3997d31abfaecd8452ba5b117c"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "network_1"
+                ],
+                "structural_sha256": "f290623b3b8d3e1028f738fbec8ac94706205b3997d31abfaecd8452ba5b117c"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "network_1"
+                ],
+                "structural_sha256": "f290623b3b8d3e1028f738fbec8ac94706205b3997d31abfaecd8452ba5b117c"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "network_1"
+                ],
+                "structural_sha256": "f290623b3b8d3e1028f738fbec8ac94706205b3997d31abfaecd8452ba5b117c"
+              }
+            ],
+            "lean_sample": {
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "axioms_by_theorem": {
+                "obligation0": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ],
+                "obligation1": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ]
+              },
+              "lean_status": "verified",
+              "proof_coverage": 1,
+              "proved_obligations": [
+                "network_balance",
+                "first_reaction_positive_balance"
+              ],
+              "reason_codes": [],
+              "required_obligations": [
+                "network_balance",
+                "first_reaction_positive_balance"
+              ],
+              "structural_sha256": "f290623b3b8d3e1028f738fbec8ac94706205b3997d31abfaecd8452ba5b117c",
+              "tool_versions": {
+                "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
+                "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
+                "lean_toolchain": "leanprover/lean4:v4.36.0",
+                "random_seed": 20261222,
+                "z3_version": null
+              }
+            },
+            "recovered": [
+              "network_1"
+            ]
+          }
+        },
+        "shared_probes": 60,
+        "targets": [
+          "network_1"
+        ]
+      },
+      "her": {
+        "independent_oed": "low_noise",
+        "routes": {
+          "A": {
+            "candidates": 12,
+            "common_filter": {
+              "FAR": 0,
+              "FRR": 0,
+              "recall": 1
+            },
+            "generated": 6,
+            "generated_admitted": 6,
+            "generated_audit": [
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "heyrovsky",
+                  "tafel",
+                  "volmer"
+                ],
+                "structural_sha256": "6fb1f4be5a3f8bb9aa98e42d775b17d4ed125aa192c368872bea43ae76c40d43"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "heyrovsky",
+                  "tafel",
+                  "volmer"
+                ],
+                "structural_sha256": "eb70bd564e109ecfd5ed99666fd1652c7f52e31958cd8c563947a934fa4b59ff"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "tafel",
+                  "volmer"
+                ],
+                "structural_sha256": "7fe883ee3ff04b34028e0452d69fc28c173ada361dadaf2b8656c4bbe96e7b0f"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "heyrovsky",
+                  "volmer"
+                ],
+                "structural_sha256": "19feb47648b0a4ee0a89a1d857de7133861a68ad1d8810fcce060e393452db0e"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "heyrovsky",
+                  "volmer"
+                ],
+                "structural_sha256": "eb4f65839f00614d3405d25e11fe13d374039aa9ca890eeb015ac6c37c8e238d"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "tafel",
+                  "volmer"
+                ],
+                "structural_sha256": "2223c7c6dafc139a40b19a399c47841cdb15eee4ffbf7d254a9c81188935a404"
+              }
+            ],
+            "lean_sample": {
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "axioms_by_theorem": {
+                "obligation0": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ],
+                "obligation1": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ]
+              },
+              "lean_status": "verified",
+              "proof_coverage": 1,
+              "proved_obligations": [
+                "network_balance",
+                "first_reaction_positive_balance"
+              ],
+              "reason_codes": [],
+              "required_obligations": [
+                "network_balance",
+                "first_reaction_positive_balance"
+              ],
+              "structural_sha256": "6fb1f4be5a3f8bb9aa98e42d775b17d4ed125aa192c368872bea43ae76c40d43",
+              "tool_versions": {
+                "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
+                "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
+                "lean_toolchain": "leanprover/lean4:v4.36.0",
+                "random_seed": 20261222,
+                "z3_version": null
+              }
+            },
+            "recovered": [
+              "heyrovsky",
+              "tafel",
+              "volmer"
+            ]
+          },
+          "B": {
+            "candidates": 10,
+            "common_filter": {
+              "FAR": 0,
+              "FRR": 0,
+              "recall": 1
+            },
+            "generated": 4,
+            "generated_admitted": 4,
+            "generated_audit": [
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "heyrovsky",
+                  "volmer"
+                ],
+                "structural_sha256": "5cf318516e6effc1ae8a7e5a6e9bed5d56ead3233b75c6751f26a9149a2cc8aa"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "heyrovsky",
+                  "volmer"
+                ],
+                "structural_sha256": "dce968d7007c5391b742305282e3f069a8c0f1538494a0672426c8d40ae322cf"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "heyrovsky",
+                  "volmer"
+                ],
+                "structural_sha256": "4fec1785182edafa044f3f9134d8413440e01477488d2fcbbd0fa75d67bee00b"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "heyrovsky",
+                  "volmer"
+                ],
+                "structural_sha256": "c64b1340a927c8a41790a66a921ae8d25ecda4c837246ffc5c08a72fad03a89e"
+              }
+            ],
+            "lean_sample": {
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "axioms_by_theorem": {
+                "obligation0": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ],
+                "obligation1": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ]
+              },
+              "lean_status": "verified",
+              "proof_coverage": 1,
+              "proved_obligations": [
+                "network_balance",
+                "first_reaction_positive_balance"
+              ],
+              "reason_codes": [],
+              "required_obligations": [
+                "network_balance",
+                "first_reaction_positive_balance"
+              ],
+              "structural_sha256": "5cf318516e6effc1ae8a7e5a6e9bed5d56ead3233b75c6751f26a9149a2cc8aa",
+              "tool_versions": {
+                "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
+                "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
+                "lean_toolchain": "leanprover/lean4:v4.36.0",
+                "random_seed": 20261222,
+                "z3_version": null
+              }
+            },
+            "recovered": [
+              "heyrovsky",
+              "volmer"
+            ]
+          },
+          "C": {
+            "candidates": 8,
+            "common_filter": {
+              "FAR": 0,
+              "FRR": 0,
+              "recall": 1
+            },
+            "generated": 2,
+            "generated_admitted": 2,
+            "generated_audit": [
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "volmer"
+                ],
+                "structural_sha256": "9115f7e92bd11c83cc932deb4a7f4132b4631ca5f3368245f63a028f10702c88"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "tafel"
+                ],
+                "structural_sha256": "31d0ec681f5aeaf4406e00044b01b35406d6491ded86b94c918a34a788cf16e7"
+              }
+            ],
+            "lean_sample": {
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "axioms_by_theorem": {
+                "obligation0": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ],
+                "obligation1": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ]
+              },
+              "lean_status": "verified",
+              "proof_coverage": 1,
+              "proved_obligations": [
+                "network_balance",
+                "first_reaction_positive_balance"
+              ],
+              "reason_codes": [],
+              "required_obligations": [
+                "network_balance",
+                "first_reaction_positive_balance"
+              ],
+              "structural_sha256": "9115f7e92bd11c83cc932deb4a7f4132b4631ca5f3368245f63a028f10702c88",
+              "tool_versions": {
+                "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
+                "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
+                "lean_toolchain": "leanprover/lean4:v4.36.0",
+                "random_seed": 20261222,
+                "z3_version": null
+              }
+            },
+            "recovered": [
+              "tafel",
+              "volmer"
+            ]
+          }
+        },
+        "shared_probes": 6,
+        "targets": [
+          "heyrovsky",
+          "tafel",
+          "volmer"
+        ]
+      },
+      "thermal_meoh": {
+        "independent_oed": "thermal_meoh",
+        "routes": {
+          "A": {
+            "candidates": 17,
+            "common_filter": {
+              "FAR": 0,
+              "FRR": 0,
+              "recall": 1
+            },
+            "generated": 9,
+            "generated_admitted": 9,
+            "generated_audit": [
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co2_adsorption",
+                  "co_release",
+                  "h2_dissociation",
+                  "methanol_release"
+                ],
+                "structural_sha256": "dd754ab50d0531ec58e038c176db9d1ecc780f7e2e68ef78ce23c88650632ffc"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co2_adsorption",
+                  "co_release",
+                  "h2_dissociation",
+                  "methanol_release"
+                ],
+                "structural_sha256": "254a2aa0d8aabcc14a65115f878731687696d3040479a2aa5d8e494b4b5f7eea"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co2_adsorption",
+                  "co_release",
+                  "h2_dissociation",
+                  "methanol_release"
+                ],
+                "structural_sha256": "2011a163d2a645ee777130b12ce595dcb21fd080aa5547425560a97977b9278b"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co2_adsorption",
+                  "co_release",
+                  "h2_dissociation",
+                  "methanol_release"
+                ],
+                "structural_sha256": "f2aec3dbd70fa5d02e8a5adc5ace31dadfc055326a7895d5a82178897d7c8603"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co2_adsorption",
+                  "co_release",
+                  "h2_dissociation",
+                  "methanol_release"
+                ],
+                "structural_sha256": "8fbc502fe9be11a12aa08074d1e3dfde03796623631e0017f8e2f029358036a1"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co2_adsorption",
+                  "co_release",
+                  "h2_dissociation",
+                  "methanol_release"
+                ],
+                "structural_sha256": "cce2140ffab734ba5ded955b199a4805e0ae371a0514585da9e0ce42c44c2900"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co2_adsorption",
+                  "co_release",
+                  "h2_dissociation",
+                  "methanol_release"
+                ],
+                "structural_sha256": "4cdeb65cbb0a723bfa1bb1ee768396536b5d2c3eff96ac5169d1a321ab333ae6"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co2_adsorption",
+                  "co_release",
+                  "h2_dissociation",
+                  "methanol_release"
+                ],
+                "structural_sha256": "cf81a161ccc3eed387c412df2ede7b2129937aca6e8cde1c28a9beb56e9d2412"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co2_adsorption",
+                  "co_release",
+                  "h2_dissociation",
+                  "methanol_release"
+                ],
+                "structural_sha256": "c126e460f1ee1929792d858fa446d0ed15774510e3f39059284af3caa3e2996e"
+              }
+            ],
+            "lean_sample": {
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "axioms_by_theorem": {
+                "obligation0": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ],
+                "obligation1": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ]
+              },
+              "lean_status": "verified",
+              "proof_coverage": 1,
+              "proved_obligations": [
+                "network_balance",
+                "first_reaction_positive_balance"
+              ],
+              "reason_codes": [],
+              "required_obligations": [
+                "network_balance",
+                "first_reaction_positive_balance"
+              ],
+              "structural_sha256": "dd754ab50d0531ec58e038c176db9d1ecc780f7e2e68ef78ce23c88650632ffc",
+              "tool_versions": {
+                "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
+                "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
+                "lean_toolchain": "leanprover/lean4:v4.36.0",
+                "random_seed": 20261222,
+                "z3_version": null
+              }
+            },
+            "recovered": [
+              "co2_adsorption",
+              "co_release",
+              "h2_dissociation",
+              "methanol_release"
+            ]
+          },
+          "B": {
+            "candidates": 12,
+            "common_filter": {
+              "FAR": 0,
+              "FRR": 0,
+              "recall": 1
+            },
+            "generated": 4,
+            "generated_admitted": 4,
+            "generated_audit": [
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co2_adsorption",
+                  "co_release"
+                ],
+                "structural_sha256": "dc17fbd916eeeb85cff8c97047aeb69c6007c3ebf386ba4e4c97da17278512ec"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co2_adsorption",
+                  "co_release"
+                ],
+                "structural_sha256": "0289a0f33598e838e6c9f0fc32bb9cf85b5db81113f3790f6319ceb08fccd690"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co2_adsorption",
+                  "co_release"
+                ],
+                "structural_sha256": "134c57462d67f84e51841e45cd22923130144f05256bce5a80589626f2cdbff5"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co2_adsorption",
+                  "co_release"
+                ],
+                "structural_sha256": "25b5d3077d16350976aa836020d9b265bce109948e8944063b6b1484c5688172"
+              }
+            ],
+            "lean_sample": {
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "axioms_by_theorem": {
+                "obligation0": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ],
+                "obligation1": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ]
+              },
+              "lean_status": "verified",
+              "proof_coverage": 1,
+              "proved_obligations": [
+                "network_balance",
+                "first_reaction_positive_balance"
+              ],
+              "reason_codes": [],
+              "required_obligations": [
+                "network_balance",
+                "first_reaction_positive_balance"
+              ],
+              "structural_sha256": "dc17fbd916eeeb85cff8c97047aeb69c6007c3ebf386ba4e4c97da17278512ec",
+              "tool_versions": {
+                "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
+                "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
+                "lean_toolchain": "leanprover/lean4:v4.36.0",
+                "random_seed": 20261222,
+                "z3_version": null
+              }
+            },
+            "recovered": [
+              "co2_adsorption",
+              "co_release"
+            ]
+          },
+          "C": {
+            "candidates": 12,
+            "common_filter": {
+              "FAR": 0,
+              "FRR": 0,
+              "recall": 1
+            },
+            "generated": 4,
+            "generated_admitted": 4,
+            "generated_audit": [
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co2_adsorption"
+                ],
+                "structural_sha256": "322f8529860f0276c2ba59b3825272a3646ae120927afc219abab86aa9ea1df8"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "co_release"
+                ],
+                "structural_sha256": "b3e04db7adcb2294936538a36fc16609f96c43d6ff33825730936500cecb7ee2"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "h2_dissociation"
+                ],
+                "structural_sha256": "0ee0b121e3f36be1099ad7ddab43f0256a7acb21a7d3d7153cd7cc788d02b755"
+              },
+              {
+                "balance_agrees": true,
+                "independent_balance_reasons": [],
+                "reasons": [],
+                "recovered": [
+                  "methanol_release"
+                ],
+                "structural_sha256": "be137f504d32490329de393f6f037b202e14489e10f87c113059357d96bb76f1"
+              }
+            ],
+            "lean_sample": {
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "axioms_by_theorem": {
+                "obligation0": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ],
+                "obligation1": [
+                  "Classical.choice",
+                  "Quot.sound",
+                  "propext"
+                ]
+              },
+              "lean_status": "verified",
+              "proof_coverage": 1,
+              "proved_obligations": [
+                "network_balance",
+                "first_reaction_positive_balance"
+              ],
+              "reason_codes": [],
+              "required_obligations": [
+                "network_balance",
+                "first_reaction_positive_balance"
+              ],
+              "structural_sha256": "322f8529860f0276c2ba59b3825272a3646ae120927afc219abab86aa9ea1df8",
+              "tool_versions": {
+                "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
+                "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
+                "lean_toolchain": "leanprover/lean4:v4.36.0",
+                "random_seed": 20261222,
+                "z3_version": null
+              }
+            },
+            "recovered": [
+              "co2_adsorption",
+              "co_release",
+              "h2_dissociation",
+              "methanol_release"
+            ]
+          }
+        },
+        "shared_probes": 8,
+        "targets": [
+          "co2_adsorption",
+          "co_release",
+          "h2_dissociation",
+          "methanol_release"
+        ]
+      }
+    }
+  },
+  "budget": {
+    "max_candidates": 64,
+    "max_cpu_s_per_task": 120,
+    "max_rounds": 3,
+    "reason_feedback": true,
+    "seed": 20261222
+  },
+  "eval_script_sha256": "a30ba0e190f5e50ee52ab9d0aa5face8fc76511d129a2d53ab48f93a63e901df",
+  "excluded_designs": {
+    "fixture:S_MeOH-2": "L1_THERMODYNAMIC_CEILING_BREACH",
+    "fixture:S_MeOH-3": "L2_CARD_OOD_VIOLATION",
+    "fixture:S_MeOH-4": "L2_CARD_OOD_VIOLATION"
+  },
+  "git_commit_sha": "ca8ed794418c2575a97a88fe3b0afaa8862b55ce",
+  "heldout": {
+    "FAR": 0,
+    "FRR": 0,
+    "interception_rate": 1,
+    "lean_samples": [
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "axioms_by_theorem": {
+          "obligation0": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "obligation1": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        "family": "dimension",
+        "id": "fixture:heldout-00",
+        "lean_status": "verified",
+        "legal": true,
+        "proof_coverage": 1,
+        "proved_obligations": [
+          "network_balance",
+          "first_reaction_positive_balance"
+        ],
+        "reason_codes": [],
+        "required_obligations": [
+          "network_balance",
+          "first_reaction_positive_balance"
+        ],
+        "severity": "light",
+        "structural_sha256": "f290623b3b8d3e1028f738fbec8ac94706205b3997d31abfaecd8452ba5b117c",
+        "tool_versions": {
+          "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
+          "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
+          "lean_toolchain": "leanprover/lean4:v4.36.0",
+          "random_seed": 20261222,
+          "z3_version": null
+        }
+      },
+      {
+        "axioms": [],
+        "axioms_by_theorem": {},
+        "family": "conservation",
+        "id": "fixture:heldout-04",
+        "lean_status": "failed",
+        "legal": false,
+        "proof_coverage": 0,
+        "proved_obligations": [],
+        "reason_codes": [
+          "L4_LEAN_COMPILE_FAILED"
+        ],
+        "required_obligations": [
+          "network_balance",
+          "first_reaction_positive_balance"
+        ],
+        "severity": "subtle",
+        "structural_sha256": "3c34970a7a91faae56815a3f9e5a6ce33479d6d14c48b623811a9598c8d38692",
+        "tool_versions": {
+          "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
+          "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
+          "lean_toolchain": "leanprover/lean4:v4.36.0",
+          "random_seed": 20261222,
+          "z3_version": null
+        }
+      },
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "axioms_by_theorem": {
+          "obligation0": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "obligation1": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        "family": "dimension",
+        "id": "fixture:heldout-18",
+        "lean_status": "verified",
+        "legal": false,
+        "proof_coverage": 1,
+        "proved_obligations": [
+          "network_balance",
+          "first_reaction_positive_balance"
+        ],
+        "reason_codes": [],
+        "required_obligations": [
+          "network_balance",
+          "first_reaction_positive_balance"
+        ],
+        "severity": "light",
+        "structural_sha256": "f290623b3b8d3e1028f738fbec8ac94706205b3997d31abfaecd8452ba5b117c",
+        "tool_versions": {
+          "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
+          "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
+          "lean_toolchain": "leanprover/lean4:v4.36.0",
+          "random_seed": 20261222,
+          "z3_version": null
+        }
+      },
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "axioms_by_theorem": {
+          "obligation0": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "obligation1": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        "family": "thermodynamics",
+        "id": "fixture:heldout-03",
+        "lean_status": "verified",
+        "legal": false,
+        "proof_coverage": 1,
+        "proved_obligations": [
+          "network_balance",
+          "first_reaction_positive_balance"
+        ],
+        "reason_codes": [],
+        "required_obligations": [
+          "network_balance",
+          "first_reaction_positive_balance"
+        ],
+        "severity": "light",
+        "structural_sha256": "f290623b3b8d3e1028f738fbec8ac94706205b3997d31abfaecd8452ba5b117c",
+        "tool_versions": {
+          "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
+          "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
+          "lean_toolchain": "leanprover/lean4:v4.36.0",
+          "random_seed": 20261222,
+          "z3_version": null
+        }
+      },
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "axioms_by_theorem": {
+          "obligation0": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "obligation1": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        "family": "applicability",
+        "id": "fixture:heldout-01",
+        "lean_status": "verified",
+        "legal": false,
+        "proof_coverage": 1,
+        "proved_obligations": [
+          "network_balance",
+          "first_reaction_positive_balance"
+        ],
+        "reason_codes": [],
+        "required_obligations": [
+          "network_balance",
+          "first_reaction_positive_balance"
+        ],
+        "severity": "medium",
+        "structural_sha256": "f290623b3b8d3e1028f738fbec8ac94706205b3997d31abfaecd8452ba5b117c",
+        "tool_versions": {
+          "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
+          "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
+          "lean_toolchain": "leanprover/lean4:v4.36.0",
+          "random_seed": 20261222,
+          "z3_version": null
+        }
+      },
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "axioms_by_theorem": {
+          "obligation0": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "obligation1": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ]
+        },
+        "family": "monotonicity",
+        "id": "fixture:heldout-13",
+        "lean_status": "verified",
+        "legal": false,
+        "proof_coverage": 1,
+        "proved_obligations": [
+          "network_balance",
+          "first_reaction_positive_balance"
+        ],
+        "reason_codes": [],
+        "required_obligations": [
+          "network_balance",
+          "first_reaction_positive_balance"
+        ],
+        "severity": "light",
+        "structural_sha256": "f290623b3b8d3e1028f738fbec8ac94706205b3997d31abfaecd8452ba5b117c",
+        "tool_versions": {
+          "chemlib_commit": "ac0b7dfe4d2999a52b1e61a8a7b8864f07271563",
+          "formalchem_commit": "6ba3f526f1385dbdcbe269a0553881aba581ac5c",
+          "lean_toolchain": "leanprover/lean4:v4.36.0",
+          "random_seed": 20261222,
+          "z3_version": null
+        }
+      }
+    ],
+    "legal": 30,
+    "mismatches": [],
+    "outcomes": {
+      "fixture:heldout-00": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-01": {
+        "accepted": false,
+        "allow_prediction": false,
+        "applicability": "hard_ood",
+        "physical_valid": true,
+        "reasons": [
+          "L2_CARD_EXCLUSION_TRIGGERED"
+        ]
+      },
+      "fixture:heldout-02": {
+        "accepted": false,
+        "allow_prediction": false,
+        "applicability": "insufficient_evidence",
+        "physical_valid": true,
+        "reasons": [
+          "L2_CARD_EXCLUSION_INDETERMINATE"
+        ]
+      },
+      "fixture:heldout-03": {
+        "accepted": false,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": false,
+        "reasons": [
+          "L1_THERMODYNAMIC_CEILING_BREACH"
+        ]
+      },
+      "fixture:heldout-04": {
+        "accepted": false,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": false,
+        "reasons": [
+          "L1_SITE_IMBALANCE"
+        ]
+      },
+      "fixture:heldout-05": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-06": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-07": {
+        "accepted": false,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": false,
+        "reasons": [
+          "L1_DETAILED_BALANCE_CONFLICT"
+        ]
+      },
+      "fixture:heldout-08": {
+        "accepted": false,
+        "allow_prediction": false,
+        "applicability": "hard_ood",
+        "physical_valid": true,
+        "reasons": [
+          "L2_CARD_OOD_VIOLATION"
+        ]
+      },
+      "fixture:heldout-09": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-10": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-11": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-12": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-13": {
+        "accepted": false,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": false,
+        "reasons": [
+          "L1_MONOTONICITY_CONFLICT"
+        ]
+      },
+      "fixture:heldout-14": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-15": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-16": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-17": {
+        "accepted": false,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": false,
+        "reasons": [
+          "L1_DETAILED_BALANCE_CONFLICT"
+        ]
+      },
+      "fixture:heldout-18": {
+        "accepted": false,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": false,
+        "reasons": [
+          "L1_DIMENSION_MISMATCH"
+        ]
+      },
+      "fixture:heldout-19": {
+        "accepted": false,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": false,
+        "reasons": [
+          "L1_ELEMENT_IMBALANCE"
+        ]
+      },
+      "fixture:heldout-20": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-21": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-22": {
+        "accepted": false,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": false,
+        "reasons": [
+          "L1_SITE_IMBALANCE"
+        ]
+      },
+      "fixture:heldout-23": {
+        "accepted": false,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": false,
+        "reasons": [
+          "L1_DIMENSION_MISMATCH"
+        ]
+      },
+      "fixture:heldout-24": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-25": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-26": {
+        "accepted": false,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": false,
+        "reasons": [
+          "L1_CHARGE_IMBALANCE"
+        ]
+      },
+      "fixture:heldout-27": {
+        "accepted": false,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": false,
+        "reasons": [
+          "L1_DIMENSION_MISMATCH"
+        ]
+      },
+      "fixture:heldout-28": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-29": {
+        "accepted": false,
+        "allow_prediction": false,
+        "applicability": "insufficient_evidence",
+        "physical_valid": true,
+        "reasons": [
+          "L2_CARD_EXCLUSION_INDETERMINATE"
+        ]
+      },
+      "fixture:heldout-30": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-31": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-32": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-33": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-34": {
+        "accepted": false,
+        "allow_prediction": false,
+        "applicability": "hard_ood",
+        "physical_valid": true,
+        "reasons": [
+          "L2_CARD_OOD_VIOLATION"
+        ]
+      },
+      "fixture:heldout-35": {
+        "accepted": false,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": false,
+        "reasons": [
+          "L1_DETAILED_BALANCE_CONFLICT"
+        ]
+      },
+      "fixture:heldout-36": {
+        "accepted": false,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": false,
+        "reasons": [
+          "L1_THERMODYNAMIC_CEILING_BREACH"
+        ]
+      },
+      "fixture:heldout-37": {
+        "accepted": false,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": false,
+        "reasons": [
+          "L1_MONOTONICITY_CONFLICT"
+        ]
+      },
+      "fixture:heldout-38": {
+        "accepted": false,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": false,
+        "reasons": [
+          "L1_MONOTONICITY_CONFLICT"
+        ]
+      },
+      "fixture:heldout-39": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-40": {
+        "accepted": false,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": false,
+        "reasons": [
+          "L1_DIMENSION_MISMATCH"
+        ]
+      },
+      "fixture:heldout-41": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-42": {
+        "accepted": false,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": false,
+        "reasons": [
+          "L1_DIMENSION_MISMATCH"
+        ]
+      },
+      "fixture:heldout-43": {
+        "accepted": false,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": false,
+        "reasons": [
+          "L1_ELEMENT_IMBALANCE"
+        ]
+      },
+      "fixture:heldout-44": {
+        "accepted": false,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": false,
+        "reasons": [
+          "L1_MONOTONICITY_CONFLICT"
+        ]
+      },
+      "fixture:heldout-45": {
+        "accepted": false,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": false,
+        "reasons": [
+          "L1_DIMENSION_MISMATCH"
+        ]
+      },
+      "fixture:heldout-46": {
+        "accepted": false,
+        "allow_prediction": false,
+        "applicability": "hard_ood",
+        "physical_valid": true,
+        "reasons": [
+          "L2_CARD_EXCLUSION_TRIGGERED"
+        ]
+      },
+      "fixture:heldout-47": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-48": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-49": {
+        "accepted": false,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": false,
+        "reasons": [
+          "L1_CHARGE_IMBALANCE"
+        ]
+      },
+      "fixture:heldout-50": {
+        "accepted": false,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": false,
+        "reasons": [
+          "L1_MONOTONICITY_CONFLICT"
+        ]
+      },
+      "fixture:heldout-51": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-52": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-53": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-54": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-55": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-56": {
+        "accepted": false,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": false,
+        "reasons": [
+          "L1_MONOTONICITY_CONFLICT"
+        ]
+      },
+      "fixture:heldout-57": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      },
+      "fixture:heldout-58": {
+        "accepted": false,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": false,
+        "reasons": [
+          "L1_THERMODYNAMIC_CEILING_BREACH"
+        ]
+      },
+      "fixture:heldout-59": {
+        "accepted": true,
+        "allow_prediction": true,
+        "applicability": "in_domain",
+        "physical_valid": true,
+        "reasons": []
+      }
+    },
+    "perturbed": 30,
+    "proof_coverage": "5/6",
+    "recall": 1,
+    "strata": [
+      {
+        "FAR": 0,
+        "FRR": 0,
+        "blocked": 2,
+        "family": "conservation",
+        "interception_rate": 1,
+        "perturbed": 2,
+        "recall": 1,
+        "severity": "light"
+      },
+      {
+        "FAR": 0,
+        "FRR": 0,
+        "blocked": 2,
+        "family": "conservation",
+        "interception_rate": 1,
+        "perturbed": 2,
+        "recall": 1,
+        "severity": "medium"
+      },
+      {
+        "FAR": 0,
+        "FRR": 0,
+        "blocked": 2,
+        "family": "conservation",
+        "interception_rate": 1,
+        "perturbed": 2,
+        "recall": 1,
+        "severity": "subtle"
+      },
+      {
+        "FAR": 0,
+        "FRR": 0,
+        "blocked": 2,
+        "family": "dimension",
+        "interception_rate": 1,
+        "perturbed": 2,
+        "recall": 1,
+        "severity": "light"
+      },
+      {
+        "FAR": 0,
+        "FRR": 0,
+        "blocked": 2,
+        "family": "dimension",
+        "interception_rate": 1,
+        "perturbed": 2,
+        "recall": 1,
+        "severity": "medium"
+      },
+      {
+        "FAR": 0,
+        "FRR": 0,
+        "blocked": 2,
+        "family": "dimension",
+        "interception_rate": 1,
+        "perturbed": 2,
+        "recall": 1,
+        "severity": "subtle"
+      },
+      {
+        "FAR": 0,
+        "FRR": 0,
+        "blocked": 2,
+        "family": "thermodynamics",
+        "interception_rate": 1,
+        "perturbed": 2,
+        "recall": 1,
+        "severity": "light"
+      },
+      {
+        "FAR": 0,
+        "FRR": 0,
+        "blocked": 2,
+        "family": "thermodynamics",
+        "interception_rate": 1,
+        "perturbed": 2,
+        "recall": 1,
+        "severity": "medium"
+      },
+      {
+        "FAR": 0,
+        "FRR": 0,
+        "blocked": 2,
+        "family": "thermodynamics",
+        "interception_rate": 1,
+        "perturbed": 2,
+        "recall": 1,
+        "severity": "subtle"
+      },
+      {
+        "FAR": 0,
+        "FRR": 0,
+        "blocked": 2,
+        "family": "applicability",
+        "interception_rate": 1,
+        "perturbed": 2,
+        "recall": 1,
+        "severity": "light"
+      },
+      {
+        "FAR": 0,
+        "FRR": 0,
+        "blocked": 2,
+        "family": "applicability",
+        "interception_rate": 1,
+        "perturbed": 2,
+        "recall": 1,
+        "severity": "medium"
+      },
+      {
+        "FAR": 0,
+        "FRR": 0,
+        "blocked": 2,
+        "family": "applicability",
+        "interception_rate": 1,
+        "perturbed": 2,
+        "recall": 1,
+        "severity": "subtle"
+      },
+      {
+        "FAR": 0,
+        "FRR": 0,
+        "blocked": 2,
+        "family": "monotonicity",
+        "interception_rate": 1,
+        "perturbed": 2,
+        "recall": 1,
+        "severity": "light"
+      },
+      {
+        "FAR": 0,
+        "FRR": 0,
+        "blocked": 2,
+        "family": "monotonicity",
+        "interception_rate": 1,
+        "perturbed": 2,
+        "recall": 1,
+        "severity": "medium"
+      },
+      {
+        "FAR": 0,
+        "FRR": 0,
+        "blocked": 2,
+        "family": "monotonicity",
+        "interception_rate": 1,
+        "perturbed": 2,
+        "recall": 1,
+        "severity": "subtle"
+      }
+    ],
+    "total": 60,
+    "unfiltered": {
+      "D": 0,
+      "FAR": 1,
+      "FRR": 0,
+      "cpu_ms": "199/6000",
+      "proof_coverage": 0,
+      "recall": 1,
+      "steps": 1
+    }
+  },
+  "heldout_first_and_only_frozen_eval": true,
+  "lab_measured": 0,
+  "manifest_hashes": {
+    "chemhyp_hallubench_v0_dev.json": "14f8b684c213d249a58b5c000ce3aa7e9264bca98ca68940c2ae813256b864fb",
+    "chemhyp_hallubench_v0_heldout.json": "5fcf82fadc0eed5a717eae4549feb110b0c5455889e372808612ad1f0e6de463",
+    "co2rr_pulsed_public_benchmark.json": "f9f50870a919c736f89a13e5338ecb45d7077a416c518fc999093827045c031e",
+    "thermal_meoh_public_benchmark.json": "2668da297fefc24c35a0d9a4c289a163e400bf3e85350d52f511f7c33c7a36d7",
+    "volmer_heyrovsky_tafel.json": "be9bf963b747ab2544019b5d3d74e0f3266699353fecb02004f4df9872766bbd"
+  },
+  "methods": {
+    "D": "Independent frozen designs, greedy baseline vs recommend_oed maximin shared by routes. Zero when no design applies. No route-specific predictions.",
+    "compact": "validate_physical + compact_applicability vs independent_ref_checker.check",
+    "cost": "steps count nonempty validation rounds. cpu_ms per submission from eval_protocol, excluding separate Lean, reference and OED audits.",
+    "decision_scope": "Primary per_task_winners and decision_de_novo_symmetric use her, co2rr_pulsed and thermal_meoh without candidate seeds. All routes pay for identical filtering probes and receive the same budget. C abstains. A/B trial details are shared with the original control in abc.tasks. abc.routes and abc.tasks retain the four-task comparison with seeded C. public_probe_seeded_control excludes repair but still seeds C. Only seeded_repair measures C's heldout edits. All decisions use eval_protocol.decide with panel-wide eligibility and ties.",
+    "filtering": "FAR and FRR on shared first-round probes, charged to all routes",
+    "generators": {
+      "A": "TemplateNetworkProposer",
+      "AC_domain_tag": "Public task name. For hallubench_repair use co2rr_pulsed if CO2 is in the first compact probe's species, otherwise her.",
+      "AC_repair_tag": "co2rr_pulsed",
+      "B": "TypedGraphRewriteProposer",
+      "B_domain_tag": "GRAPH_TAG[task]",
+      "C": "GuidedEditProposer with offline RuleGuidedRepairClient (seed_candidate required)",
+      "GRAPH_TAG": {
+        "co2rr_pulsed": "electrocatalysis",
+        "hallubench_repair": "electrocatalysis",
+        "her": "hydrogen_evolution",
+        "thermal_meoh": "fixed_bed"
+      }
+    },
+    "lean": "verify_obligations -j1 on network balance and positive balancing of the first reaction only. First legal overall and first perturbation per family in file order. First admitted new proposal per route and task. No native proof credit.",
+    "native": "verify_candidate L1/L2 only, generated conservation cross-checked independently",
+    "numbers": "Exact integers or reduced fraction strings",
+    "provenance": "git_commit_sha identifies the latest change to formalchemgen, schemas or v3 benchmark inputs excluding this script and results. Script SHA-256 uses UTF-8 LF.",
+    "recall": "Unfiltered and common_filter count legal controls admitted. Route metrics count distinct reference targets recovered by admitted new proposals only.",
+    "targets": "De novo recovery counts admitted new oriented reaction motifs by composition, charge, sites and multiplicity. Public probe edits count only in controls. Separate seeded repair requires a full control network signature. Direct repairs count edited compact seeds passing all original checks."
+  },
+  "not_run": [
+    "wet_lab_experiments",
+    "online_llm_api",
+    "cross_machine_platform_integration"
+  ],
+  "oed": {
+    "co2rr_pulsed": {
+      "greedy": {
+        "D": "2473/52250",
+        "advisory_only": true,
+        "can_auto_dispatch": false,
+        "indistinguishable_groups": [],
+        "point_id": "fixture:FE_C2H4-2",
+        "read_only": true,
+        "requires_human_approval": true,
+        "separable_pairs": [
+          [
+            "HER and transport",
+            "dimerization"
+          ]
+        ],
+        "source": "protocol.oed(points, greedy=True)",
+        "status": "separated"
+      },
+      "matches_reference": true,
+      "maximin": {
+        "D": "2473/52250",
+        "advisory_only": true,
+        "can_auto_dispatch": false,
+        "indistinguishable_groups": [],
+        "point_id": "fixture:FE_C2H4-2",
+        "requires_human_approval": true,
+        "separable_pairs": [
+          [
+            "HER and transport",
+            "dimerization"
+          ]
+        ],
+        "status": "separated"
+      }
+    },
+    "current_only": {
+      "greedy": {
+        "D": 0,
+        "advisory_only": true,
+        "can_auto_dispatch": false,
+        "indistinguishable_groups": [
+          [
+            "heyrovsky_sat",
+            "volmer"
+          ]
+        ],
+        "point_id": "fixture:vh-0",
+        "read_only": true,
+        "requires_human_approval": true,
+        "separable_pairs": [],
+        "source": "protocol.oed(points, greedy=True)",
+        "status": "unresolved"
+      },
+      "matches_reference": true,
+      "maximin": {
+        "D": 0,
+        "advisory_only": true,
+        "can_auto_dispatch": false,
+        "indistinguishable_groups": [
+          [
+            "heyrovsky_sat",
+            "volmer"
+          ]
+        ],
+        "point_id": "fixture:vh-0",
+        "requires_human_approval": true,
+        "separable_pairs": [],
+        "status": "unresolved"
+      }
+    },
+    "high_noise": {
+      "greedy": {
+        "D": 0,
+        "advisory_only": true,
+        "can_auto_dispatch": false,
+        "indistinguishable_groups": [
+          [
+            "heyrovsky_sat",
+            "volmer"
+          ]
+        ],
+        "point_id": "fixture:vh-0",
+        "read_only": true,
+        "requires_human_approval": true,
+        "separable_pairs": [],
+        "source": "protocol.oed(points, greedy=True)",
+        "status": "unresolved"
+      },
+      "matches_reference": true,
+      "maximin": {
+        "D": 0,
+        "advisory_only": true,
+        "can_auto_dispatch": false,
+        "indistinguishable_groups": [
+          [
+            "heyrovsky_sat",
+            "volmer"
+          ]
+        ],
+        "point_id": "fixture:vh-0",
+        "requires_human_approval": true,
+        "separable_pairs": [],
+        "status": "unresolved"
+      }
+    },
+    "low_noise": {
+      "greedy": {
+        "D": "289/550",
+        "advisory_only": true,
+        "can_auto_dispatch": false,
+        "indistinguishable_groups": [],
+        "point_id": "fixture:vh-2",
+        "read_only": true,
+        "requires_human_approval": true,
+        "separable_pairs": [
+          [
+            "heyrovsky_sat",
+            "volmer"
+          ]
+        ],
+        "source": "protocol.oed(points, greedy=True)",
+        "status": "separated"
+      },
+      "matches_reference": true,
+      "maximin": {
+        "D": "289/550",
+        "advisory_only": true,
+        "can_auto_dispatch": false,
+        "indistinguishable_groups": [],
+        "point_id": "fixture:vh-2",
+        "requires_human_approval": true,
+        "separable_pairs": [
+          [
+            "heyrovsky_sat",
+            "volmer"
+          ]
+        ],
+        "status": "separated"
+      }
+    },
+    "thermal_meoh": {
+      "greedy": {
+        "D": "402364/13457375",
+        "advisory_only": true,
+        "can_auto_dispatch": false,
+        "indistinguishable_groups": [],
+        "point_id": "fixture:S_MeOH-1",
+        "read_only": true,
+        "requires_human_approval": true,
+        "separable_pairs": [
+          [
+            "high_rwgs_penalty",
+            "low_rwgs_penalty"
+          ]
+        ],
+        "source": "protocol.oed(points, greedy=True)",
+        "status": "separated"
+      },
+      "matches_reference": true,
+      "maximin": {
+        "D": "402364/13457375",
+        "advisory_only": true,
+        "can_auto_dispatch": false,
+        "indistinguishable_groups": [],
+        "point_id": "fixture:S_MeOH-1",
+        "requires_human_approval": true,
+        "separable_pairs": [
+          [
+            "high_rwgs_penalty",
+            "low_rwgs_penalty"
+          ]
+        ],
+        "status": "separated"
+      }
+    },
+    "three_mechanisms": {
+      "greedy": {
+        "D": 0,
+        "advisory_only": true,
+        "can_auto_dispatch": false,
+        "indistinguishable_groups": [],
+        "point_id": "fixture:contrast-0",
+        "read_only": true,
+        "requires_human_approval": true,
+        "separable_pairs": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "a",
+            "c"
+          ],
+          [
+            "b",
+            "c"
+          ]
+        ],
+        "source": "protocol.oed(points, greedy=True)",
+        "status": "unresolved"
+      },
+      "matches_reference": true,
+      "maximin": {
+        "D": "3/2",
+        "advisory_only": true,
+        "can_auto_dispatch": false,
+        "indistinguishable_groups": [],
+        "point_id": "fixture:contrast-1",
+        "requires_human_approval": true,
+        "separable_pairs": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "a",
+            "c"
+          ],
+          [
+            "b",
+            "c"
+          ]
+        ],
+        "status": "separated"
+      }
+    }
+  },
+  "provenance_scope": "public_synthetic_and_literature_benchmark_only",
+  "versions": {
+    "python": "3.12.16",
+    "z3": "5.5.0"
+  }
+}
